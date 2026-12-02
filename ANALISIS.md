@@ -44,6 +44,8 @@ construcción.
 * **En una tang** `A`, un paso local está determinado por sus restricciones a las puntas (`Loc.ext_tang`): la tang
   se *inyecta* en las familias compatibles de las puntas, que son el valor en `A★` de la gavilla, por la cubierta
   de `J`.
+* **En la gavilla:** `S(A★)` es exactamente el pegado de las puntas (`sheaf_star`), y `S(A) → S(A★)` es inyectiva
+  (`tang_to_star_injective`) pero no sobreyectiva en general (`TipNet.tang_to_star_not_surjective`).
 * **No es una biyección.** Si una punta se calcula a partir de otras puntas, la tang impone esa ecuación y las
   familias compatibles no (`TipNet.tang_not_limit`). La tang es "la fusión con sus ecuaciones" y `A★` es "el
   límite desnudo". *(La v2 afirmaba que en la tang estaba el límite. Era falso; está corregido.)*
@@ -100,9 +102,10 @@ datos.
 
 ## 6. Lo que **no** está demostrado
 
-1. **La gavilla en `A★`.** No se construye explícitamente su valor como límite sobre las puntas; se usa la
-   equivalencia abstracta `cor_1`. Sólo se sabe que la tang se inyecta en las familias compatibles y que en
-   general no es sobreyectiva.
+1. **La gavilla en `A★`: resuelto** (`ToposIA/Star.lean`). Para toda gavilla en `(C, J)`, una sección en `A★` es
+   una familia compatible de secciones en las puntas, con pegado único (`sheaf_star`). En la gavilla de actividad,
+   los valores en `X` son los pasos locales (`ψ`, `ψ_res`), la restricción `S(A) → S(A★)` es inyectiva
+   (`tang_to_star_injective`) y en la red `tn` no es sobreyectiva (`tang_to_star_not_surjective`).
 2. **Recíproco del puente: demostrado** (`decided_iff_mutualInfo`, con ley de soporte completo). La hipótesis es
    necesaria en la prueba: una muestra de masa cero puede compartir estado con muestras del otro lado sin costo de
    información (ejemplo no formalizado).

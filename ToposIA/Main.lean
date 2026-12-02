@@ -5,7 +5,7 @@ import ToposIA.Learning
 import ToposIA.Bridge
 import ToposIA.NetGeneration
 import ToposIA.Errata
-import ToposIA.Examples
+import ToposIA.Star
 
 /-!
 # Topos-IA: the main theorem
@@ -20,7 +20,9 @@ weights `w`, and any finite dataset `Ω` with any probability law `p`:
    of a layer is its activity.
 3. **Data.** The observables form a cone over `X^w`; the states coarsen towards the outputs.
 4. **Gluing.** At every merge the states of the tang are the meet of the states of its tips (the tips are the
-   covering of `J` at `A★`).
+   covering of `J` at `A★`). For the activity gavilla, the section at `A★` is the gluing of the tips
+   (`sheaf_star`), and the restriction from the tang `A` to `A★` is injective (and not surjective in general,
+   `TipNet.tang_to_star_not_surjective`).
 5. **Internal logic.** The mixed states of a proposition form a subobject of `X^w`. The truth value of "some state
    is mixed" is the set of points that do not decide the proposition, and the topos forces "no state is mixed" at
    `y` iff every minimal point below `y` decides it.
@@ -38,7 +40,8 @@ weights `w`, and any finite dataset `Ω` with any probability law `p`:
   `log 2`, then `0` at `data xor noise`, then `log 2` again at the tang;
 * `XorNet.synergy`: a label decided by the tang and by neither tip;
 * `XorNet.excluded_middle_fails`: the internal logic is not Boolean on these data;
-* `TipNet.tang_not_limit`: the tang is not the limit of its tips.
+* `TipNet.tang_not_limit`, `TipNet.tang_to_star_not_surjective`: the tang is not the limit of its tips; in the
+  activity gavilla, `S(A) → S(A★)` is not surjective.
 -/
 
 open CategoryTheory
@@ -62,6 +65,8 @@ theorem topos_ia {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
     -- 4. gluing at every merge
     (∀ {a : G.V} (h : Conv a) ω ω',
       states f w ε (tang h) ω ω' ↔ ∀ x, G.adj x a → states f w ε (lpt x) ω ω') ∧
+    (∀ {a : G.V} (h : Conv a),
+      Function.Injective ((activitySheaf f w).obj.map (homOfLE (star_le_tang h)).op)) ∧
     -- 5. internal logic
     (∀ P : Set Ω, existsTruth (mixedStates f w ε P) = undecided f w ε P) ∧
     (∀ (P : Set Ω) (y : X G),
@@ -82,6 +87,7 @@ theorem topos_ia {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
    fun h => obs_comp f w ε h,
    fun b ω ω' => states_layer f w ε b ω ω',
    fun h => states_tang f w ε h,
+   fun h => tang_to_star_injective f w h,
    fun P => exists_mixed_eq_undecided f w ε P,
    fun P y => forces_not_mixed_iff f w ε P y,
    fun h _ hx => decided_mono f w ε h hx,

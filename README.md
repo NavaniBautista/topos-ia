@@ -44,5 +44,6 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 | `Bridge` | lógica ↔ información: decidir `P` ⇒ información completa sobre `P` |
 | `Invariance`, `Symmetry` | redes equivariantes |
 | `QLL`, `Learning` | lógica cuantitativa, átomos suaves, pérdida `C^n` |
+| `Star` | la gavilla de actividad en `A★`: pegado explícito de las puntas; `S(A) → S(A★)` inyectiva, no sobreyectiva |
 | `Examples` | red `dato xor ruido` (decidido, perdido, recuperado; sinergia; falla el tercero excluido) y red `tn` (la tang no es el límite) |
 | `Main` | el teorema `topos_ia` |

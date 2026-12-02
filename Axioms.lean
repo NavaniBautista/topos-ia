@@ -57,3 +57,8 @@ import ToposIA
 #print axioms Γ.same_block_of_Hs_eq_zero
 #print axioms Γ.XorNet.information_lost_and_recovered
 #print axioms Γ.XorNet.mutualInfo_xor
+#print axioms Γ.sheaf_star
+#print axioms Γ.sheaf_star_ext
+#print axioms Γ.ψ_res
+#print axioms Γ.tang_to_star_injective
+#print axioms Γ.TipNet.tang_to_star_not_surjective
