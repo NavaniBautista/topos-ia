@@ -113,13 +113,11 @@ def Γ.R : {G : Γ} → G.Fork → G.Fork → Prop  [body#597331740]
 def Γ.St : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → G.X → Type u_1  [body#1309234326]
 def Γ.S₃ : Γ.res.Fork  [body#3296321034]
 def Γ.Tip : {G : Γ} → G.V → Prop  [body#4083652832]
-def Γ.TipNet.adj : Fin 4 → Fin 4 → Prop  [body#806426560]
 def Γ.TipNet.f : (b : Fin 4) → Unit → ({ b' // Γ.TipNet.tn.adj b' b } → Bool) → Bool  [body#3094374912]
 def Γ.TipNet.fam : (i : Γ.Tips 3) → Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt ↑i)  [body#2859856557]
-def Γ.TipNet.instDecidableRelFinOfNatNatAdj : DecidableRel Γ.TipNet.adj  [body#3942019140]
 def Γ.TipNet.s₀ : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 0)  [body#47966681]
 def Γ.TipNet.s₂ : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 2)  [body#1010375296]
-def Γ.TipNet.tn : Γ  [body#4149581260]
+def Γ.TipNet.tn : Γ  [body#3059722395]
 def Γ.Tips : {G : Γ} → G.V → Type  [body#3383011132]
 def Γ.U : (G : Γ) → CategoryTheory.Functor G.X (TopologicalSpace.Opens G.XTop)  [body#3524999147]
 def Γ.V : Γ → Type  [body#1102162453]
@@ -127,11 +125,9 @@ def Γ.X : Γ → Type  [body#3231035248]
 def Γ.XTop : Γ → Type  [body#2570356454]
 def Γ.XorNet.P : Set (Bool × Bool)  [body#1023018132]
 def Γ.XorNet.Q : Set (Bool × Bool)  [body#2808249456]
-def Γ.XorNet.adj : Fin 4 → Fin 4 → Prop  [body#2969804711]
 def Γ.XorNet.f : (b : Fin 4) → Unit → ({ b' // Γ.XorNet.xn.adj b' b } → Bool) → Bool  [body#522270540]
-def Γ.XorNet.instDecidableRelFinOfNatNatAdj : DecidableRel Γ.XorNet.adj  [body#643230272]
 def Γ.XorNet.unif : Bool × Bool → ℝ  [body#1832635098]
-def Γ.XorNet.xn : Γ  [body#3602462872]
+def Γ.XorNet.xn : Γ  [body#2157150381]
 def Γ.XorNet.ε : Bool × Bool → (b : Fin 4) → Γ.Input b → Bool  [body#390578944]
 def Γ.Xw : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → CategoryTheory.Functor G.Xᵒᵖ Type  [body#4156805091]
 def Γ.activitySheaf : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) → ((b : G.V) → W b) → CategoryTheory.Sheaf G.J Type  [body#1272448027]
@@ -158,7 +154,6 @@ def Γ.imageOf : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → 
 def Γ.inputs : {G : Γ} →   {E W : G.V → Type} →     {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} →       {w : (b : G.V) → W b} → ↑(Γ.Xw f w).sections → (b : G.V) → Γ.Input b → E b  [body#3204555101]
 def Γ.instDecidableConv : {G : Γ} → (a : G.V) → Decidable (Γ.Conv a)  [body#1428815162]
 def Γ.instDecidableInput : {G : Γ} → (a : G.V) → Decidable (Γ.Input a)  [body#4227467758]
-def Γ.instDecidableRelFinOfNatNatResAdj : DecidableRel Γ.resAdj  [body#2245768657]
 def Γ.instDecidableRelForkE : {G : Γ} → DecidableRel Γ.E  [body#3454908307]
 def Γ.instDecidableTip : {G : Γ} → (a : G.V) → Decidable (Γ.Tip a)  [body#4240575478]
 def Γ.instFintypePth : {G : Γ} → (a b : G.V) → Fintype (G.Pth a b)  [body#3560138619]
@@ -174,11 +169,11 @@ def Γ.netStructure : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) →
 def Γ.noConfusion : {P : Sort u} → {t t' : Γ} → t = t' → Γ.noConfusionType P t t'  [body#755520440]
 def Γ.noConfusionType : Sort u → Γ → Γ → Sort u  [body#2511805653]
 def Γ.obs : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → (y : G.X) → Ω → Γ.Loc f w y  [body#1336413930]
+def Γ.ofEdges : ℕ → (l : List (ℕ × ℕ)) → (∀ e ∈ l, e.1 < e.2) → Γ  [body#2567216911]
 def Γ.one : (G : Γ) → CategoryTheory.Functor G.Xᵒᵖ Type  [body#4039672278]
 def Γ.pt : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → (b : G.V) → W b × ((b' : { b' // G.adj b' b }) → E ↑b')  [body#2172461450]
 def Γ.recOn : {motive : Γ → Sort u} →   (t : Γ) →     ((V : Type) →         [fin : Fintype V] →           [deq : DecidableEq V] →             (adj : V → V → Prop) →               [dec : DecidableRel adj] →                 (no_loop : ∀ (a : V), ¬adj a a) →                   (directed : ∀ (a b : V), Relation.ReflTransGen adj a b → Relation.ReflTransGen adj b a → a = b) →                     motive                       { V := V, fin := fin, deq := deq, adj := adj, dec := dec, no_loop := no_loop,                         directed := directed }) →       motive t  [body#4233456105]
-def Γ.res : Γ  [body#2610945483]
-def Γ.resAdj : Fin 4 → Fin 4 → Prop  [body#1509463914]
+def Γ.res : Γ  [body#672967469]
 def Γ.restrict : (G : Γ) → CategoryTheory.Functor (CategoryTheory.Functor G.Forkᵒᵖ Type) (CategoryTheory.Functor G.Xᵒᵖ Type)  [body#3553460764]
 def Γ.run : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → Ω → ↑(Γ.Xw f w).sections  [body#1529537749]
 def Γ.sectionsEquiv : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → ↑(Γ.Xw f w).sections ≃ { ξ // Γ.GlobalEq f w ξ }  [body#3993526944]
@@ -354,7 +349,6 @@ theorem Γ.TipNet.h₀ : Γ.lpt 0 ≤ Γ.tang Γ.TipNet.c3
 theorem Γ.TipNet.h₂ : Γ.lpt 2 ≤ Γ.tang Γ.TipNet.c3
 theorem Γ.TipNet.le_two : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → b = 2
 theorem Γ.TipNet.le_zero : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 0 → b = 0 ∨ b = 1
-theorem Γ.TipNet.sink : ∀ {c : Fin 4},   (∀ (d : Γ.TipNet.tn.V), ¬(Γ.TipNet.tn.adj c d ∧ ¬Γ.Conv d)) →     ∀ {u : Γ.TipNet.tn.Fork}, Γ.R (Γ.Fork.orig c) u → u = Γ.Fork.orig c
 theorem Γ.TipNet.tang_not_limit : ¬∃ s, Γ.Loc.res Γ.TipNet.h₂ s = Γ.TipNet.s₂ ∧ Γ.Loc.res Γ.TipNet.h₀ s = Γ.TipNet.s₀
 theorem Γ.TipNet.tang_to_star_not_surjective : ¬Function.Surjective     ⇑(CategoryTheory.ConcreteCategory.hom         ((Γ.activitySheaf Γ.TipNet.f fun x => ()).obj.map (CategoryTheory.homOfLE ⋯).op))
 theorem Γ.TipNet.tips_disjoint : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → Γ.lpt b ≤ Γ.lpt 0 → False
@@ -383,7 +377,6 @@ theorem Γ.XorNet.run_1 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (f
 theorem Γ.XorNet.run_2 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 2 = (ω.1 ^^ ω.2)
 theorem Γ.XorNet.run_3 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 3 = ω.1
 theorem Γ.XorNet.run_input : ∀ (ω : Bool × Bool) {b : Fin 4} (hb : Γ.Input b),   Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) b = Γ.XorNet.ε ω b hb
-theorem Γ.XorNet.sink : ∀ {c : Fin 4},   (∀ (d : Γ.XorNet.xn.V), ¬Γ.XorNet.xn.adj c d) → ∀ {u : Γ.XorNet.xn.Fork}, Γ.R (Γ.Fork.orig c) u → u = Γ.Fork.orig c
 theorem Γ.XorNet.synergy : ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.Q ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 1) Γ.XorNet.Q ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2) Γ.XorNet.Q
 theorem Γ.XorNet.undecided_nontrivial : Γ.lpt 2 ∈ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ∧   Γ.tang Γ.XorNet.c2 ∉ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P
 theorem Γ.XorNet.ε.congr_simp : ∀ (ω ω_1 : Bool × Bool),   ω = ω_1 → ∀ (b b_1 : Fin 4) (e_b : b = b_1) (x : Γ.Input b), Γ.XorNet.ε ω b x = Γ.XorNet.ε ω_1 b_1 ⋯
@@ -421,6 +414,7 @@ theorem Γ.divergence : ∀ {G : Γ} {x y z : G.X}, x ⋖ y → x ⋖ z → y = 
 theorem Γ.e.congr_simp : ∀ (u v : Γ.res.Fork) (h : Γ.E u v), Γ.e u v h = Γ.e u v h
 theorem Γ.entropy_monotone : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) {p : Ω → ℝ},   VigneauxSite.IsLaw p →     ∀ {x y : G.X}, x ≤ y → VigneauxSite.Hs p (Γ.states f w ε x) ≤ VigneauxSite.Hs p (Γ.states f w ε y)
 theorem Γ.entropy_tang_two : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) [inst : Fintype Ω] {a t₁ t₂ : G.V} (h : Γ.Conv a),   (∀ (x : G.V), G.adj x a ↔ x = t₁ ∨ x = t₂) →     ∀ {p : Ω → ℝ},       VigneauxSite.IsLaw p →         VigneauxSite.Hs p (Γ.states f w ε (Γ.tang h)) =           VigneauxSite.Hs p (Γ.states f w ε (Γ.lpt t₁)) +             VigneauxSite.act p (Γ.states f w ε (Γ.lpt t₁)) fun q => VigneauxSite.Hs q (Γ.states f w ε (Γ.lpt t₂))
+theorem Γ.eq_of_le_lpt : ∀ {G : Γ} {b c : G.V}, (∀ (d : G.V), ¬(G.adj c d ∧ ¬Γ.Conv d)) → Γ.lpt b ≤ Γ.lpt c → b = c
 theorem Γ.existsTruth_eq_range : ∀ {G : Γ} {F : CategoryTheory.Functor G.Xᵒᵖ Type} (S : CategoryTheory.Subfunctor F),   Γ.truthEquiv (CategoryTheory.Subfunctor.range (Γ.toOne S)) = Γ.existsTruth S
 theorem Γ.exists_inner : ∀ {G : Γ} {b : G.V}, ¬Γ.Input b → ∃ y, Γ.lpt b ≤ y ∧ Γ.Inner y b
 theorem Γ.exists_mixed_eq_undecided : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) (P : Set Ω),   Γ.existsTruth (Γ.mixedStates f w ε P) = Γ.undecided f w ε P
@@ -445,6 +439,7 @@ theorem Γ.isMax_cases : ∀ {G : Γ} {x : G.X}, IsMax x → (∃ a, ↑x = Γ.F
 theorem Γ.isMin_cases : ∀ {G : Γ} {x : G.X}, IsMin x → ∃ a, ↑x = Γ.Fork.orig a ∧ (Γ.Output a ∨ Γ.Tip a)
 theorem Γ.isSection_iff : ∀ {G : Γ} {E W : G.V → Type} {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} {w : (b : G.V) → W b}   (ε : (b : G.V) → (∀ (b' : G.V), ¬G.adj b' b) → E b) (ξ : (b : G.V) → E b),   Γ.IsSection f w ε ξ ↔ Γ.GlobalEq f w ξ ∧ ∀ (b : G.V) (h : Γ.Input b), ξ b = ε b h
 theorem Γ.jac.eq_def : ∀ {G : Γ} {E : G.V → Type} [inst : (b : G.V) → NormedAddCommGroup (E b)] [inst_1 : (b : G.V) → NormedSpace ℝ (E b)]   {W : G.V → Type} [inst_2 : (b : G.V) → NormedAddCommGroup (W b)] [inst_3 : (b : G.V) → NormedSpace ℝ (W b)]   (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w₀ : (b : G.V) → W b) {a : G.V} (x : G.V)   (x_1 : G.Pth a x),   Γ.jac f w₀ x_1 =     match x, x_1 with     | .(a), Γ.Pth.nil => ContinuousLinearMap.id ℝ (E a)     | x, p.snoc e => Γ.Dx f w₀ e ∘SL Γ.jac f w₀ p
+theorem Γ.le_lpt_cases : ∀ {G : Γ} {b c : G.V}, Γ.lpt b ≤ Γ.lpt c → b = c ∨ ∃ d, G.adj c d ∧ ¬Γ.Conv d ∧ Γ.lpt b ≤ Γ.lpt d
 theorem Γ.le_of_condEnt_eq_zero : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ},   VigneauxSite.IsLaw p → (∀ (ω : Ω), 0 < p ω) → ∀ {r L : Setoid Ω}, Γ.condEnt p L r = 0 → r ≤ L
 theorem Γ.le_star : ∀ {G : Γ} {V : G.Fork} {a : G.V} {h : Γ.Conv a},   V ≤ Γ.Fork.star a h → V = Γ.Fork.star a h ∨ ∃ x, G.adj x a ∧ V ≤ Γ.Fork.orig x
 theorem Γ.lemma_1_1 : ∀ {G : Γ} {E : G.V → Type} [inst : (b : G.V) → NormedAddCommGroup (E b)] [inst_1 : (b : G.V) → NormedSpace ℝ (E b)]   {W : G.V → Type} [inst_2 : (b : G.V) → NormedAddCommGroup (W b)] [inst_3 : (b : G.V) → NormedSpace ℝ (W b)]   {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} (w₀ : (b : G.V) → W b),   (∀ (b : G.V), Differentiable ℝ fun p => f b p.1 p.2) →     ∀ (a n : G.V), HasFDerivAt (fun v => Γ.fwd f (Function.update w₀ a v) n) (∑ γ, Γ.jac f w₀ γ ∘SL Γ.Dw f w₀ a) (w₀ a)

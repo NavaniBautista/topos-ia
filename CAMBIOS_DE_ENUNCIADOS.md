@@ -9,3 +9,6 @@ Todo cambio en `snapshot/statements.txt` (enunciados congelados, verificación V
 | 2026-12-02 | classical_shadow → `classicalShadow` | renombre | ídem | V4 |
 | 2026-12-02 | `ψ` | cambia el hash del cuerpo | usa `activitySheafRestrict` (renombre) | V1 |
 | 2026-12-02 | `Loc.eq_below` | **nuevo** | B3: la inducción "debajo de una capa", antes duplicada en `Loc.ext_layer` y `Loc.ext_tang`, ahora es un lema; los enunciados de ambos no cambian | V1 |
+| 2026-12-02 | `ofEdges`, `le_lpt_cases`, `eq_of_le_lpt` | **nuevos** | B1/B2: constructor de redes desde la lista de aristas (acíclica por construcción); lemas genéricos de "qué hay debajo de una capa" | V1 |
+| 2026-12-02 | `res`, `XorNet.xn`, `TipNet.tn` | cambia el cuerpo, no las aristas | ahora `ofEdges n [aristas]`; mismas listas de aristas (cotejado también por el oráculo V8) | V1 |
+| 2026-12-02 | resAdj, XorNet.adj, TipNet.adj (y sus instancias `DecidableRel`), XorNet.sink, TipNet.sink | **eliminados** | sustituidos por `ofEdges` y `eq_of_le_lpt`; ningún teorema los usaba fuera de los ejemplos | V1 |

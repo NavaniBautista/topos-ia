@@ -53,23 +53,8 @@ namespace Γ
 
 namespace XorNet
 
-/-- Edges: `0 → 2`, `1 → 2`, `0 → 3`. -/
-def adj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 2), (1, 2), (0, 3)]
-
-instance : DecidableRel adj := by unfold adj; infer_instance
-
-/-- The network. -/
-abbrev xn : Γ where
-  V := Fin 4
-  adj := adj
-  no_loop := by unfold adj; decide
-  directed a b h₁ h₂ := by
-    have key : ∀ x y, adj x y → x < y := by unfold adj; decide
-    have mono : ∀ {a b}, Relation.ReflTransGen adj a b → a ≤ b := fun h => by
-      induction h with
-      | refl => exact le_rfl
-      | tail _ e ih => exact ih.trans (key _ _ e).le
-    exact le_antisymm (mono h₁) (mono h₂)
+/-- The network: `0 → 2`, `1 → 2`, `0 → 3`. -/
+abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)
 
 lemma c2 : Conv (G := xn) 2 := by decide
 
@@ -102,12 +87,8 @@ lemma run_2 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 2 = 
   rw [← run_0 ω, ← run_1 ω]
 
 /-- Below the layer `2` there is only `2`. -/
-lemma le_two {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 2) : b = 2 := by
-  obtain ⟨c, hc, p⟩ := reach_orig (show R (G := xn) (.orig 2) (.orig b) from h)
-  cases hc
-  rcases p.cases_head with h' | ⟨d, e, -⟩
-  · exact h'.symm
-  · exact absurd e (by revert d; unfold xn adj; decide)
+lemma le_two {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 2) : b = 2 :=
+  eq_of_le_lpt (by unfold Conv; decide) h
 
 theorem decided_data : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) P := by
   rw [decided_iff_separates]
@@ -247,38 +228,18 @@ end Numbers
 /-- `Q = "d xor n = true"`. -/
 def Q : Set (Bool × Bool) := {ω | xor ω.1 ω.2 = true}
 
-lemma sink {c : Fin 4} (hc : ∀ d, ¬ xn.adj c d) {u : Fork xn} (h : R (.orig c) u) :
-    u = .orig c := by
-  rcases h.cases_head with h' | ⟨v, e, -⟩
-  · exact h'.symm
-  · cases v <;> simp only [E] at e
-    exact absurd e.1 (hc _)
-
-/-- Below the noise layer `1` there is only `1` (its edge into the convergent `2` is replaced by the
-fork). -/
-lemma le_one {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 1) : b = 1 := by
-  rcases (show R (G := xn) (.orig 1) (.orig b) from h).cases_head with h' | ⟨v, e, -⟩
-  · cases h'; rfl
-  · cases v with
-    | orig c =>
-      have : xn.adj 1 c ∧ ¬ Conv (G := xn) c := by simpa [Γ.E] using e
-      have key : ∀ c : Fin 4, ¬ (xn.adj 1 c ∧ ¬ Conv (G := xn) c) := by unfold Conv; decide
-      exact absurd this (key c)
-    | _ => simp [Γ.E] at e
+/-- Below the noise layer `1` there is only `1` (its edge into the convergent `2` is replaced by
+the fork). -/
+lemma le_one {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 1) : b = 1 :=
+  eq_of_le_lpt (by unfold Conv; decide) h
 
 /-- Below the data layer `0` there are only `0` and its copy `3`. -/
 lemma le_zero {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 0) : b = 0 ∨ b = 3 := by
-  rcases (show R (G := xn) (.orig 0) (.orig b) from h).cases_head with h' | ⟨v, e, p⟩
-  · cases h'; exact .inl rfl
-  · cases v with
-    | orig c =>
-      have : xn.adj 0 c ∧ ¬ Conv (G := xn) c := by simpa [Γ.E] using e
-      have key : ∀ c : Fin 4, xn.adj 0 c ∧ ¬ Conv (G := xn) c → c = 3 := by unfold Conv; decide
-      have hc : c = 3 := key c this
-      subst hc
-      have := sink (by decide) p
-      cases this; exact .inr rfl
-    | _ => simp [Γ.E] at e
+  rcases le_lpt_cases h with rfl | ⟨d, e, hd, h'⟩
+  · exact .inl rfl
+  · obtain rfl : d = 3 :=
+      (by unfold Conv; decide : ∀ d : Fin 4, xn.adj 0 d → ¬ Conv (G := xn) d → d = 3) d e hd
+    exact .inr (eq_of_le_lpt (by unfold Conv; decide) h')
 
 lemma run_3 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 3 = ω.1 := by
   rw [run_globalEq (G := xn) f (fun _ => ()) ε ω 3 (by decide)]
@@ -322,24 +283,9 @@ namespace Γ
 
 namespace TipNet
 
-/-- Edges: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from `0, 1`) and is
-itself a tip of the convergent layer `3` (from `0, 2`). -/
-def adj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)]
-
-instance : DecidableRel adj := by unfold adj; infer_instance
-
-/-- The network `tn`. -/
-abbrev tn : Γ where
-  V := Fin 4
-  adj := adj
-  no_loop := by unfold adj; decide
-  directed a b h₁ h₂ := by
-    have key : ∀ x y, adj x y → x < y := by unfold adj; decide
-    have mono : ∀ {a b}, Relation.ReflTransGen adj a b → a ≤ b := fun h => by
-      induction h with
-      | refl => exact le_rfl
-      | tail _ e ih => exact ih.trans (key _ _ e).le
-    exact le_antisymm (mono h₁) (mono h₂)
+/-- The network `tn`: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from
+`0, 1`) and is itself a tip of the convergent layer `3` (from `0, 2`). -/
+abbrev tn : Γ := ofEdges 4 [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)] (by decide)
 
 lemma c3 : Conv (G := tn) 3 := by decide
 
@@ -348,31 +294,17 @@ def f (b : Fin 4) (_ : Unit) (ins : {b' // tn.adj b' b} → Bool) : Bool :=
   if h : b = 1 then ins ⟨0, h ▸ by decide⟩
   else if h2 : b = 2 then ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩ else false
 
-lemma sink {c : Fin 4} (hc : ∀ d, ¬ (tn.adj c d ∧ ¬ Conv (G := tn) d)) {u : Fork tn}
-    (h : R (.orig c) u) : u = .orig c := by
-  rcases h.cases_head with h' | ⟨v, e, -⟩
-  · exact h'.symm
-  · cases v with
-    | orig d => exact absurd (by simpa [Γ.E] using e) (hc d)
-    | _ => simp [Γ.E] at e
+/-- Below the tip `2` there is only `2`. -/
+lemma le_two {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) : b = 2 :=
+  eq_of_le_lpt (by unfold Conv; decide) h
 
-lemma le_two {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) : b = 2 := by
-  have key : ∀ d : Fin 4, ¬ (tn.adj 2 d ∧ ¬ Conv (G := tn) d) := by unfold Conv; decide
-  have := sink key (show R (G := tn) (.orig 2) (.orig b) from h)
-  cases this; rfl
-
+/-- Below the tip `0` there are only `0` and its copy `1`. -/
 lemma le_zero {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 0) : b = 0 ∨ b = 1 := by
-  rcases (show R (G := tn) (.orig 0) (.orig b) from h).cases_head with h' | ⟨v, e, p⟩
-  · cases h'; exact .inl rfl
-  · cases v with
-    | orig c =>
-      have e' : tn.adj 0 c ∧ ¬ Conv (G := tn) c := by simpa [Γ.E] using e
-      have k1 : ∀ c : Fin 4, tn.adj 0 c ∧ ¬ Conv (G := tn) c → c = 1 := by unfold Conv; decide
-      obtain rfl := k1 c e'
-      have k2 : ∀ d : Fin 4, ¬ (tn.adj 1 d ∧ ¬ Conv (G := tn) d) := by unfold Conv; decide
-      have := sink k2 p
-      cases this; exact .inr rfl
-    | _ => simp [Γ.E] at e
+  rcases le_lpt_cases h with rfl | ⟨d, e, hd, h'⟩
+  · exact .inl rfl
+  · obtain rfl : d = 1 :=
+      (by unfold Conv; decide : ∀ d : Fin 4, tn.adj 0 d → ¬ Conv (G := tn) d → d = 1) d e hd
+    exact .inr (eq_of_le_lpt (by unfold Conv; decide) h')
 
 lemma h₂ : lpt (G := tn) 2 ≤ tang c3 := tip_le_tang c3 (by decide)
 lemma h₀ : lpt (G := tn) 0 ≤ tang c3 := tip_le_tang c3 (by decide)

@@ -364,23 +364,22 @@ end Topos
 
 Layer 3 is convergent with tips 1 and 2; the input 0 is not a tip, as the paper recommends. -/
 
-/-- Edges of the residual block. -/
-def resAdj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 1), (1, 2), (2, 3), (1, 3)]
-
-instance : DecidableRel resAdj := by unfold resAdj; infer_instance
+/-- The network on the layers `0, …, n-1` with the edges `l`, each from a lower to a higher layer
+(so it is acyclic by construction). -/
+abbrev ofEdges (n : ℕ) (l : List (ℕ × ℕ)) (h : ∀ e ∈ l, e.1 < e.2) : Γ where
+  V := Fin n
+  adj x y := (x.val, y.val) ∈ l
+  no_loop a ha := lt_irrefl _ (h _ ha)
+  directed a b h₁ h₂ := by
+    have mono : ∀ {a b : Fin n}, ReflTransGen (fun x y : Fin n => (x.val, y.val) ∈ l) a b → a ≤ b :=
+      fun p => by
+        induction p with
+        | refl => exact le_rfl
+        | tail _ e ih => exact ih.trans (h _ e).le
+    exact le_antisymm (mono h₁) (mono h₂)
 
 /-- The residual block. -/
-abbrev res : Γ where
-  V := Fin 4
-  adj := resAdj
-  no_loop := by unfold resAdj; decide
-  directed a b h₁ h₂ := by
-    have key : ∀ x y, resAdj x y → x < y := by unfold resAdj; decide
-    have mono : ∀ {a b}, ReflTransGen resAdj a b → a ≤ b := fun h => by
-      induction h with
-      | refl => exact le_rfl
-      | tail _ e ih => exact ih.trans (key _ _ e).le
-    exact le_antisymm (mono h₁) (mono h₂)
+abbrev res : Γ := ofEdges 4 [(0, 1), (1, 2), (2, 3), (1, 3)] (by decide)
 
 lemma c3 : Conv (G := res) 3 := by decide
 

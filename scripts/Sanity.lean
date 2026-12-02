@@ -39,22 +39,7 @@ example := network_loss_contDiff (G := xn) (E := fun _ => ℝ) (W := fun _ => �
 namespace Chain
 
 /-- The network `0 → 1`. -/
-def adj (x y : Fin 2) : Prop := x = 0 ∧ y = 1
-
-instance : DecidableRel adj := by unfold adj; infer_instance
-
-/-- The chain. -/
-abbrev ch : Γ where
-  V := Fin 2
-  adj := adj
-  no_loop := by unfold adj; decide
-  directed a b h₁ h₂ := by
-    have key : ∀ x y, adj x y → x < y := by unfold adj; decide
-    have mono : ∀ {a b}, Relation.ReflTransGen adj a b → a ≤ b := fun h => by
-      induction h with
-      | refl => exact le_rfl
-      | tail _ e ih => exact ih.trans (key _ _ e).le
-    exact le_antisymm (mono h₁) (mono h₂)
+abbrev ch : Γ := ofEdges 2 [(0, 1)] (by decide)
 
 /-- Layer `1` copies layer `0`; the input layer `0` returns `false` (its map is never used). -/
 def g (b : Fin 2) (_ : Unit) (ins : {b' // ch.adj b' b} → Bool) : Bool :=
