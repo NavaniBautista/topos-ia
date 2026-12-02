@@ -11,8 +11,8 @@ convergent, with tips `1` and `2`):
 * `product_not_functorial`: **on the poset, BB's description of the functioning at a tang (§1.3: "over `A★` and `A`
   we put the product of all the incoming sets", with projections as restrictions) is not a presheaf.** The two
   arrows `A₃ → 1 → 2` and `A₃ → 2` must agree, which forces `proj₂ = f₂ ∘ proj₁` on the whole product; with
-  `Bool × Bool` and `f₂ = id` this is false (`product_not_functorial_bool`). This is why `ToposIA.Functioning`
-  puts at the tang the *compatible* families (a limit), not the product;
+  `Bool × Bool` and `f₂ = id` this is false (`product_not_functorial_bool`). `ToposIA.Functioning` puts at the
+  tang the local forward passes on `↓A` instead, which is functorial by construction;
 * `not_irreducible`, `not_joined_minimal`: two clauses of Thm 1.2 are false as stated.
 -/
 

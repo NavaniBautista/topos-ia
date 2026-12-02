@@ -165,8 +165,8 @@ theorem coboundary_eq_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid 
 
 /-- **Shannon entropy is a non-trivial class.** If some observable `Y ∈ S` has non-zero entropy for some
 law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local 0-cochain:
-`[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`) and with
-`InfoCohomology.prop_3_6_global` (BB's model, where the absorbing element is transported). -/
+`[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This is the easy half of
+Vigneaux's computation of `H¹`; that `H¹` is spanned by `H` is not proved here. -/
 theorem entropy_class_ne_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {Y : Setoid Ω} (hY : Y ∈ S)
     {p : Ω → ℝ} (hp : IsLaw p) (hH : Hs p Y ≠ 0) :
     ¬ ∃ g, Cochain0 S g ∧

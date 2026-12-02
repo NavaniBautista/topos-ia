@@ -3,7 +3,7 @@ import ToposIA.Site
 /-!
 # Belfiore–Bennequin §1.4: backpropagation (Lemma 1.1)
 
-The network is a finite directed acyclic graph `Γ` (as in `DnnFork.lean`). Each layer `b` has a
+The network is a finite directed acyclic graph `Γ` (as in `ToposIA.Site`). Each layer `b` has a
 space of states `X_b` and a space of weights `W_b` (finite-dimensional normed spaces; the paper
 asks for smooth manifolds). Its smooth dynamics
 `f_b : W_b × ∏_{b' → b} X_{b'} → X_b` reads the incoming layers. The input data `ξ₀` are fixed and

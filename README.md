@@ -8,6 +8,7 @@ sobre ese sitio, y los datos que la recorren forman un cono sobre ella. De ese �
 siguiente:
 
 * **pegado:** en cada fusión, lo que sabe la tang es lo que saben sus puntas juntas;
+* **el estado de una capa es su actividad**, y la retropropagación deriva una sección global;
 * **lógica interna:** "existe un estado mezclado" es un subobjeto, y su valor de verdad es el conjunto de capas que
   no deciden;
 * **lógica e información** a lo largo de la red;
@@ -40,7 +41,8 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 | `Gluing` | estados, entropía e información en las fusiones |
 | `Graded`, `DoubleNeg`, `Logic`, `Internal` | decidir, verdad graduada, subobjetos y valores de verdad del topos |
 | `Entropy`, `VigneauxSite`, `Conditioning`, `Information` | entropía, información mutua, regla de la cadena |
+| `Bridge` | lógica ↔ información: decidir `P` ⇒ información completa sobre `P` |
 | `Invariance`, `Symmetry` | redes equivariantes |
 | `QLL`, `Learning` | lógica cuantitativa, átomos suaves, pérdida `C^n` |
-| `Examples` | red `dato xor ruido`: decidido, perdido, recuperado; sinergia |
+| `Examples` | red `dato xor ruido` (decidido, perdido, recuperado; sinergia; falla el tercero excluido) y red `tn` (la tang no es el límite) |
 | `Main` | el teorema `topos_ia` |

@@ -42,3 +42,13 @@ import ToposIA
 #print axioms Γ.lemma_1_1
 #print axioms Invariance.finrank_invWeights
 #print axioms Γ.XorNet.synergy
+#print axioms Γ.Loc.ext_layer
+#print axioms Γ.Loc.ext_tang
+#print axioms Γ.states_layer
+#print axioms Γ.TipNet.tang_not_limit
+#print axioms Γ.XorNet.excluded_middle_fails
+#print axioms Γ.XorNet.excluded_middle_ne_top
+#print axioms Γ.decided_iff_le_label
+#print axioms Γ.mutualInfo_of_decided
+#print axioms Γ.fwd_section
+#print axioms Γ.condEnt_of_decided

@@ -25,6 +25,9 @@ For `P = "d = true"`:
 
 And for `Q = "d xor n"` (`synergy`): neither branch (data, noise) decides `Q`, the tang that glues them does.
 
+`excluded_middle_fails`: for `U = "P is undecided"`, `U ∨ ¬U` is false at the tang, so the internal logic is not
+Boolean on these data. `TipNet.tang_not_limit` (below) shows that the tang is not the limit of its tips.
+
 So along the network the same proposition is decided, lost, and recovered by gluing. This is what the topos is
 about: the convergent layer alone has lost `P`, its tang has not.
 -/
@@ -122,6 +125,19 @@ theorem undecided_nontrivial :
     lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧ tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P :=
   ⟨not_decided_xor, fun h => h decided_tang⟩
 
+/-- **The logic of the topos is not Boolean on these data.** For the truth value `U = "P is undecided"`, the
+excluded middle `U ∨ ¬U` fails at the tang of `2`: the tang decides `P` (so `U` is false there), but a point below it
+(the layer `d xor n`) does not (so `¬U` is false there too). -/
+theorem excluded_middle_fails :
+    tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
+  rintro (h | h)
+  · exact h decided_tang
+  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (pt_le_tang c2) not_decided_xor
+
+theorem excluded_middle_ne_top :
+    undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
+  fun h => excluded_middle_fails (h ▸ LowerSet.mem_top)
+
 /-! ## Synergy: a label that only the gluing knows -/
 
 /-- `Q = "d xor n = true"`. -/
@@ -190,5 +206,108 @@ theorem synergy :
     exact hω' (show xor ω'.1 ω'.2 = true by rw [← h0, ← h1]; exact hω)
 
 end XorNet
+
+end Γ
+
+namespace Γ
+
+/-! ## The tang is not the limit of its tips -/
+
+namespace TipNet
+
+/-- Edges: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from `0, 1`) and is itself a tip
+of the convergent layer `3` (from `0, 2`). -/
+def adj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)]
+
+instance : DecidableRel adj := by unfold adj; infer_instance
+
+abbrev tn : Γ where
+  V := Fin 4
+  adj := adj
+  no_loop := by unfold adj; decide
+  directed a b h₁ h₂ := by
+    have key : ∀ x y, adj x y → x < y := by unfold adj; decide
+    have mono : ∀ {a b}, Relation.ReflTransGen adj a b → a ≤ b := fun h => by
+      induction h with
+      | refl => exact le_rfl
+      | tail _ e ih => exact ih.trans (key _ _ e).le
+    exact le_antisymm (mono h₁) (mono h₂)
+
+lemma c3 : Conv (G := tn) 3 := by decide
+
+/-- `1 = copy of 0`, `2 = 0 ∧ 1`, the rest constant. -/
+def f (b : Fin 4) (_ : Unit) (ins : {b' // tn.adj b' b} → Bool) : Bool :=
+  if h : b = 1 then ins ⟨0, h ▸ by decide⟩
+  else if h2 : b = 2 then ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩ else false
+
+lemma sink {c : Fin 4} (hc : ∀ d, ¬ (tn.adj c d ∧ ¬ Conv (G := tn) d)) {u : Fork tn}
+    (h : R (.orig c) u) : u = .orig c := by
+  rcases h.cases_head with h' | ⟨v, e, -⟩
+  · exact h'.symm
+  · cases v with
+    | orig d => exact absurd (by simpa [Γ.E] using e) (hc d)
+    | _ => simp [Γ.E] at e
+
+lemma le_two {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) : b = 2 := by
+  have key : ∀ d : Fin 4, ¬ (tn.adj 2 d ∧ ¬ Conv (G := tn) d) := by unfold Conv; decide
+  have := sink key (show R (G := tn) (.orig 2) (.orig b) from h)
+  cases this; rfl
+
+lemma le_zero {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 0) : b = 0 ∨ b = 1 := by
+  rcases (show R (G := tn) (.orig 0) (.orig b) from h).cases_head with h' | ⟨v, e, p⟩
+  · cases h'; exact .inl rfl
+  · cases v with
+    | orig c =>
+      have e' : tn.adj 0 c ∧ ¬ Conv (G := tn) c := by simpa [Γ.E] using e
+      have k1 : ∀ c : Fin 4, tn.adj 0 c ∧ ¬ Conv (G := tn) c → c = 1 := by unfold Conv; decide
+      obtain rfl := k1 c e'
+      have k2 : ∀ d : Fin 4, ¬ (tn.adj 1 d ∧ ¬ Conv (G := tn) d) := by unfold Conv; decide
+      have := sink k2 p
+      cases this; exact .inr rfl
+    | _ => simp [Γ.E] at e
+
+lemma h₂ : lpt (G := tn) 2 ≤ tang c3 := tip_le_tang c3 (by decide)
+lemma h₀ : lpt (G := tn) 0 ≤ tang c3 := tip_le_tang c3 (by decide)
+
+/-- The tip `2` with activity `true`. -/
+def s₂ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) :=
+  ⟨fun _ => true, fun b hin => by
+    obtain ⟨b, hb⟩ := b
+    obtain rfl := le_two hb
+    exact absurd (hin.2 0 (by exact (by decide : tn.adj 0 2))) fun h => by
+      have := le_two h; exact absurd this (by decide)⟩
+
+/-- The tip `0` with activity `false` (and its copy `1`). -/
+def s₀ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) :=
+  ⟨fun _ => false, fun b hin => by
+    obtain ⟨b, hb⟩ := b
+    rcases le_zero hb with rfl | rfl
+    · exact absurd (show Input (G := tn) 0 by unfold Input; decide) hin.1
+    · simp [f]⟩
+
+/-- The two tips share no layer, so `(s₂, s₀)` is a compatible family. -/
+lemma tips_disjoint {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) (h' : lpt (G := tn) b ≤ lpt (G := tn) 0) : False := by
+  obtain rfl := le_two h
+  rcases le_zero h' with h | h <;> exact absurd h (by decide)
+
+/-- **The tang is not the limit of its tips.** The compatible family `(s₂, s₀)` of the tips of `3` is not the
+restriction of any local forward pass at the tang: at the tang, layer `2 = 0 ∧ 1` is computed from the other tip,
+and `true ≠ false ∧ false`. -/
+theorem tang_not_limit :
+    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3), s.res h₂ = s₂ ∧ s.res h₀ = s₀ := by
+  rintro ⟨s, e₂, e₀⟩
+  have v2 : s.1 ⟨2, h₂⟩ = true := congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) => r.1 ⟨(2 : Fin 4), le_rfl⟩) e₂
+  have v0 : s.1 ⟨0, h₀⟩ = false := congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) => r.1 ⟨(0 : Fin 4), le_rfl⟩) e₀
+  have hin : Inner (G := tn) (tang c3) 2 := by
+    refine ⟨fun hi => hi 0 (by decide), fun b' e => ?_⟩
+    have k : ∀ b' : Fin 4, tn.adj b' 2 → b' = 0 ∨ b' = 1 := by decide
+    rcases k b' e with rfl | rfl
+    · exact h₀
+    · exact (pt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans h₀
+  have := s.2 ⟨2, h₂⟩ hin
+  rw [v2] at this
+  simp [f, v0] at this
+
+end TipNet
 
 end Γ

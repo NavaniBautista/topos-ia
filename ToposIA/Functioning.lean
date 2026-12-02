@@ -7,18 +7,22 @@ A network is a graph `G : Γ` with, at every layer `b`, a space of activities `E
 layer map `f b : W b → (activities of the predecessors) → E b`. Belfiore–Bennequin (§1.2–1.3) want the activities
 to form a presheaf `X^w` on the site of the network, whose global sections are the forward passes. Their
 description of `X^w` at a fork (the product of the activities of the tips) is not functorial when two tips are
-comparable (`Γ.res_product_false` in the earlier development). The right object is the presheaf of **local forward
+comparable (`Γ.product_not_functorial`, `ToposIA.Errata`). The right object is the presheaf of **local forward
 passes**:
 
 * `Loc f w y`: families of activities on the layers below `y` that satisfy the layer equation at every layer whose
-  inputs all lie below `y` (the layers at the top of `↓y` are free). At a tang this is the set of *compatible*
-  families of the tips (a limit over the tips, not their product).
+  inputs all lie below `y` (the layers at the top of `↓y` are free). At a tang it injects into the compatible
+  families of the tips (`Loc.ext_tang`) but is in general smaller than that limit: it also imposes the equations of
+  tips computed from other tips (`TipNet.tang_not_limit`). At an ordinary layer it is determined by the activity of
+  the layer (`Loc.ext_layer`).
 * `Xw f w : (X G)ᵒᵖ ⥤ Type` restricts families; functoriality is definitional.
 
 Main results.
 
 * `sectionsEquiv`: the global sections of `X^w` are exactly the families satisfying every layer equation;
 * `section_input_unique`: given the input activities there is exactly one global section (the forward pass);
+* `fwd_section`: the forward pass of `ToposIA.Backprop`, the one Lemma 1.1 differentiates, is the global section of
+  `X^w` with `fwd` at the inputs;
 * `activitySheaf`: by Prop. 1.1 (iii) `X^w` extends uniquely to a sheaf on the site `(C, J)`, so the functioning
   lives in the topos of the network.
 -/
@@ -179,5 +183,22 @@ noncomputable def activitySheaf : Sheaf (J G) (Type) := cor_1.inverse.obj (Xw f 
 noncomputable def activitySheaf_restrict :
     (restrict G).obj ((sheafToPresheaf (J G) (Type)).obj (activitySheaf f w)) ≅ Xw f w :=
   cor_1.counitIso.app (Xw f w)
+
+/-! ## Backpropagation differentiates a global section -/
+
+/-- The forward pass `fwd` of `ToposIA.Backprop` (inputs absorbed into the layer maps of the input layers, BB §1.4)
+satisfies every layer equation. -/
+theorem fwd_globalEq : GlobalEq f w (fwd f w) := fun b _ => fwd_eq f w b
+
+/-- **The forward pass that Lemma 1.1 differentiates is a global section of `X^w`**: the one with `fwd` at the
+inputs. So backpropagation (`lemma_1_1`) is the derivative, in the weights, of a global section of the functioning
+presheaf. -/
+theorem fwd_section : ∃! s : (Xw f w).sections, val s = fwd f w := by
+  set ξ : {ξ : ∀ b, E b // GlobalEq f w ξ} := ⟨fwd f w, fwd_globalEq (f := f) (w := w)⟩
+  have h : val ((sectionsEquiv (f := f) (w := w)).symm ξ) = fwd f w :=
+    congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ξ)
+  refine ⟨_, h, fun s hs => (sectionsEquiv (f := f) (w := w)).injective (Subtype.ext ?_)⟩
+  rw [Equiv.apply_symm_apply]
+  exact hs
 
 end Γ

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Belfiore–Bennequin, Lemma 3.2 with graded truth (Appendix A with `Ω = [0,1]`; roadmap C7)
+# Belfiore–Bennequin, Lemma 3.2 with graded truth (Appendix A with `Ω = [0,1]`)
 
 In the model of Lemma 2.4 (`λ = f(−)`, `τ' = f⁻¹(−)` for the map `f : X' → X` from samples to states),
 Lemma 3.2 for a proposition `P'` ("`λ¬P'` excludes `λP'`") fails as soon as one state contains samples
@@ -15,7 +15,7 @@ of `P'` and of `¬P'` (`lemma_3_2_model_false`). Here:
   states can only increase it (`defect_le_comp`): a data-processing inequality, so along a map of state
   spaces decidedness can only be lost. Injective state maps decide everything (`defect_injective`).
 
-The experiments measure exactly `δ/μ` (the mixing fraction of E9, E13, E16–E18, uniform weights).
+On a network, `ToposIA.Logic` applies this with `f = obs y`.
 -/
 
 open Finset
