@@ -34,6 +34,8 @@ weights `w`, and any finite dataset `Ω` with any probability law `p`:
 `ToposIA.Examples` shows that the statements are not vacuous and that the gaps are real:
 * `XorNet.nonvacuous`: on a network with a noise input, a proposition is decided at the data layer, lost at
   `data xor noise`, and recovered by gluing at the tang;
+* `XorNet.information_lost_and_recovered`: in numbers, with the uniform law, the information about the data is
+  `log 2`, then `0` at `data xor noise`, then `log 2` again at the tang;
 * `XorNet.synergy`: a label decided by the tang and by neither tip;
 * `XorNet.excluded_middle_fails`: the internal logic is not Boolean on these data;
 * `TipNet.tang_not_limit`: the tang is not the limit of its tips.

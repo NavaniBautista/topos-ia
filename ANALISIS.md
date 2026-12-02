@@ -76,6 +76,8 @@ datos.
 **Red `xn`.** Datos `d` (capa 0), **ruido** `n` (capa 1), `2 = d xor n` y `3 = d`.
 
 * `nonvacuous`: `P = "d"` se decide en los datos, se pierde en `d xor n` y se recupera en la tang por pegado.
+* `information_lost_and_recovered`: **en números**, con la ley uniforme, la información sobre el dato es `log 2`
+  en la capa de datos, **`0`** en `d xor n` (cifrado de un solo uso) y `log 2` otra vez en la tang.
 * `synergy`: `Q = "d xor n"` no lo decide ninguna rama, pero sí la tang.
 * `excluded_middle_fails`: para `U = "P no está decidido"`, `U ∨ ¬U` es falso en la tang. **La lógica interna no es
   booleana sobre estos datos.**
@@ -104,8 +106,7 @@ datos.
 2. **Recíproco del puente: demostrado** (`decided_iff_mutualInfo`, con ley de soporte completo). La hipótesis es
    necesaria en la prueba: una muestra de masa cero puede compartir estado con muestras del otro lado sin costo de
    información (ejemplo no formalizado).
-3. **Números.** En el ejemplo no se calcula ninguna entropía (por ejemplo `I(d xor n ; d) = 0`). La pérdida de
-   información sólo se muestra en su forma lógica (`not_decided_xor`).
+3. **Números: resuelto** (`information_lost_and_recovered`): `log 2 → 0 → log 2` a lo largo de la red `xn`.
 4. **Sin ruido es vacío.** Con capas inyectivas, sin ruido ni cuantización, toda capa separa todas las muestras. Es
    un hecho, no un defecto.
 5. **Agrupamientos.** La monotonía no vale para agrupamientos arbitrarios hechos en cada capa por separado; sí vale

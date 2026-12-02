@@ -1,5 +1,6 @@
 import ToposIA.Gluing
 import ToposIA.Learning
+import ToposIA.Bridge
 
 /-!
 # A concrete network: the theorems are not vacuous
@@ -22,6 +23,9 @@ For `P = "d = true"`:
 * `decided_data`: the data layer decides `P`;
 * `not_decided_xor`: the layer `2 = d xor n` does **not** decide `P` (one-time pad);
 * `decided_tang`: the tang of `2`, which glues the two tips (`ToposIA.Gluing`), decides `P` again.
+
+In numbers (`information_lost_and_recovered`, uniform law): `I(data layer ; d) = log 2`, `I(d xor n ; d) = 0`,
+`I(tang ; d) = log 2`.
 
 And for `Q = "d xor n"` (`synergy`): neither branch (data, noise) decides `Q`, the tang that glues them does.
 
@@ -137,6 +141,77 @@ theorem excluded_middle_fails :
 theorem excluded_middle_ne_top :
     undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
   fun h => excluded_middle_fails (h ▸ LowerSet.mem_top)
+
+/-! ## Numbers: information lost and recovered -/
+
+section Numbers
+
+open VigneauxSite Real
+open scoped Classical
+
+/-- The uniform law on `data × noise`. -/
+noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 4
+
+lemma isLaw_unif : IsLaw unif :=
+  ⟨fun _ => by norm_num [unif], by simp [unif]⟩
+
+lemma H_data : Entropy.H unif (fun ω : Bool × Bool => ω.1) = log 2 := by
+  have h1 : (Finset.univ.filter fun x : Bool × Bool => x.1 = false).card = 2 := by decide
+  have h2 : (Finset.univ.filter fun x : Bool × Bool => x.1 = true).card = 2 := by decide
+  simp [Entropy.H, Entropy.mass, unif, Real.negMulLog, h1, h2]
+  rw [show (2 : ℝ) * 4⁻¹ = 2⁻¹ by norm_num, Real.log_inv]; ring
+
+lemma avg_xor_data :
+    Entropy.avg unif (fun ω : Bool × Bool => xor ω.1 ω.2) (fun q => Entropy.H q (fun ω => ω.1)) = log 2 := by
+  have h1 : (Finset.univ.filter fun x : Bool × Bool => ¬ x.1 = x.2).card = 2 := by decide
+  have h2 : (Finset.univ.filter fun x : Bool × Bool => x.1 = x.2).card = 2 := by decide
+  simp [Entropy.avg, Entropy.H, Entropy.mass, Entropy.cond, unif, h1, h2, Real.negMulLog]
+  norm_num [Finset.sum_filter, Fintype.sum_prod_type]
+  rw [one_div, Real.log_inv]; ring
+
+lemma label_iff (ω ω' : Bool × Bool) :
+    Quotient.mk (labelOf P) ω' = Quotient.mk (labelOf P) ω ↔ ω'.1 = ω.1 := by
+  rw [Quotient.eq]
+  change (ω' ∈ P) = (ω ∈ P) ↔ _
+  simp only [P, Set.mem_ofPred_eq]
+  cases ω'.1 <;> cases ω.1 <;> simp
+
+lemma Hs_label (q : Bool × Bool → ℝ) : Hs q (labelOf P) = Entropy.H q (fun ω : Bool × Bool => ω.1) :=
+  H_congr_ker q label_iff
+
+/-- **The entropy of the data bit is `log 2`.** -/
+theorem entropy_P : Hs unif (labelOf P) = log 2 := by rw [Hs_label, H_data]
+
+/-- **The layer `d xor n` has no information at all about the data** (one-time pad): `I(d xor n ; d) = 0`. -/
+theorem mutualInfo_xor : mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 := by
+  have hk : ∀ ω ω' : Bool × Bool,
+      Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω =
+        Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω' ↔
+      xor ω.1 ω.2 = xor ω'.1 ω'.2 := by
+    intro ω ω'
+    rw [Quotient.eq, states_layer, run_2, run_2]
+  unfold mutualInfo condEnt act
+  rw [Entropy.avg_congr_ker unif hk]
+  simp_rw [Hs_label]
+  rw [avg_xor_data, H_data, sub_self]
+
+/-- **The data layer and the tang have full information**: `I = H(d) = log 2`. -/
+theorem mutualInfo_data_tang :
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang c2)) (labelOf P) = log 2 := by
+  rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data, mutualInfo_of_decided _ _ _ isLaw_unif decided_tang,
+    entropy_P]
+  exact ⟨rfl, rfl⟩
+
+/-- **In numbers: `log 2` bits of the data, then `0`, then `log 2` again after gluing.** -/
+theorem information_lost_and_recovered :
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 ∧
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang c2)) (labelOf P) = log 2 ∧
+    0 < log (2 : ℝ) :=
+  ⟨mutualInfo_data_tang.1, mutualInfo_xor, mutualInfo_data_tang.2, log_pos one_lt_two⟩
+
+end Numbers
 
 /-! ## Synergy: a label that only the gluing knows -/
 

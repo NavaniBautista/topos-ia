@@ -55,3 +55,5 @@ import ToposIA
 #print axioms Γ.le_of_condEnt_eq_zero
 #print axioms Γ.decided_iff_mutualInfo
 #print axioms Γ.same_block_of_Hs_eq_zero
+#print axioms Γ.XorNet.information_lost_and_recovered
+#print axioms Γ.XorNet.mutualInfo_xor
