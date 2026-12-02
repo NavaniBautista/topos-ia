@@ -7,11 +7,15 @@ import ToposIA.Learning
 states depend smoothly. Here those soft states are built from the network itself:
 
 * `fwd_contDiff`: **the forward pass is `C^m` in all the weights jointly** when every layer map is `C^m` (by
-  well-founded induction on the network; BB's Lemma 1.1, `lemma_1_1`, is the derivative in one layer's weights);
+  well-founded induction on the network; BB's Lemma 1.1, `lemma_1_1`, is the derivative in one layer's weights).
+  For ReLU networks the layer maps are only continuous: take `m = 0`, and the loss is continuous, not differentiable;
 * `softAssign`, `softAssign_contDiff`: soft states by a softmax of scores, smooth when the scores are;
 * `network_loss_contDiff`: **for any network with `C^m` layer maps, any finite dataset (each sample entering the
   input layers, as in BB §1.4), any point `y` and any `C^m` scores on the activities of `y` (e.g.
   `−β ‖x − μ_c‖²` for centroids `μ_c`), the loss "`y` decides `P`" is `C^m` in the weights.**
+
+The absorbed forward pass `fwd (F ω)` is the run of `ω` in the functioning presheaf (`run_eq_fwd`), so the scores
+are computed from the same activities whose kernels are the states of `y` (`states_layer_fwd`).
 
 On hard assignments the soft atoms are the mixing atoms of the states of `y` (`softAtoms_hard`), whose QLL formula is
 true iff `y` decides `P` (`decided_iff_semB`). That the softmax tends to the hard assignment as the scores sharpen

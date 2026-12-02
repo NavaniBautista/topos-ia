@@ -12,6 +12,7 @@ The topos of the network is `Sh(C, J) ≃ PSh(X)` (`cor_1`). Here the data and t
 * `mixedStates P = D_P ⊓ D_¬P`: the subobject of **mixed states**, a meet in the Heyting algebra `Sub(X^w)`.
 * `truthEquiv`: the subobjects of the terminal presheaf, which are the global truth values of the topos, are the
   lower sets of `X`.
+* `existsTruth_eq_range`: the truth value `∃ s ∈ S` is the categorical image of `S → 1`;
 * `exists_mixed_eq_undecided`: **the truth value of `∃ s, s is mixed` is the set of points that do not decide `P`.**
   This is the Kripke–Joyal reading of `undecided` (`ToposIA.Logic`), now a theorem.
 * `forces_not_mixed_iff`: the topos forces `¬ ∃ s mixed` at stage `y` iff every minimal point below `y` (an output
@@ -76,6 +77,19 @@ def truthEquiv : Subfunctor (one G) ≃o LowerSet (X G) where
 of stages where `S` has an element. -/
 def existsTruth {F : (X G)ᵒᵖ ⥤ Type} (S : Subfunctor F) : LowerSet (X G) :=
   ⟨{y | (S.obj (op y)).Nonempty}, fun _ _ hxy ⟨_, hs⟩ => ⟨_, S.map (homOfLE hxy).op hs⟩⟩
+
+/-- The unique map from a subobject to the terminal presheaf. -/
+def toOne {F : (X G)ᵒᵖ ⥤ Type} (S : Subfunctor F) : S.toFunctor ⟶ one G where
+  app _ := ↾ fun _ => PUnit.unit
+
+/-- **`existsTruth` is the categorical image**: the image (`Subfunctor.range`) of `S → 1`, read as a lower set. -/
+theorem existsTruth_eq_range {F : (X G)ᵒᵖ ⥤ Type} (S : Subfunctor F) :
+    truthEquiv (Subfunctor.range (toOne S)) = existsTruth S := by
+  ext y
+  change PUnit.unit ∈ Set.range _ ↔ (S.obj (op y)).Nonempty
+  constructor
+  · rintro ⟨s, -⟩; exact ⟨s.1, s.2⟩
+  · rintro ⟨s, hs⟩; exact ⟨⟨s, hs⟩, rfl⟩
 
 /-- **`∃ s mixed` is the undecidedness of `P`.** -/
 theorem exists_mixed_eq_undecided (P : Set Ω) :

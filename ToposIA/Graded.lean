@@ -5,7 +5,7 @@ import Mathlib
 
 In the model of Lemma 2.4 (`λ = f(−)`, `τ' = f⁻¹(−)` for the map `f : X' → X` from samples to states),
 Lemma 3.2 for a proposition `P'` ("`λ¬P'` excludes `λP'`") fails as soon as one state contains samples
-of `P'` and of `¬P'` (`lemma_3_2_model_false`). Here:
+of `P'` and of `¬P'`. Here:
 
 * **the crisp criterion** (`lemma_3_2_iff`): Lemma 3.2 holds for `P'` iff no state is **mixed**, iff `P'`
   is saturated (`f⁻¹(f P') = P'`);

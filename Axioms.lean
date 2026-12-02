@@ -64,3 +64,6 @@ import ToposIA
 #print axioms Γ.TipNet.tang_to_star_not_surjective
 #print axioms Γ.fwd_contDiff
 #print axioms Γ.network_loss_contDiff
+#print axioms Γ.run_eq_fwd
+#print axioms Γ.states_layer_fwd
+#print axioms Γ.existsTruth_eq_range
