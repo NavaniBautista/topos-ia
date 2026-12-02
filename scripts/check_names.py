@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native_decide",
-          "build.sh", "README.md", "ANALISIS.md", "PLAN.md", "check_names.py", "mutation.py"}
+          "weak.linter.mathlibStandardSet", "build.sh", "README.md", "ANALISIS.md", "PLAN.md", "check_names.py", "mutation.py"}
 OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL DoubleNeg Generation NetGeneration "
          "Invariance")
 
