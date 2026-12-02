@@ -22,8 +22,6 @@ We work with finite (real) truth values, on the fragment `¬, ∧, ∨` of their
 The paper states the limit (its Table 1 and §3, and Capucci et al. Thm 4.8 for provability). The rate is
 our addition. Its proof: `∩ᵖ` is within `log 2 / p` of `max`, and `max` is 1-Lipschitz for the sup norm
 (`abs_max_sub_max_le_max`), so the errors add up along the formula.
-
-`LSEEntropy.lse_temp_isGreatest` shows that `∩ᵖ` is the maximum regularized by `(1/p)·H`, Shannon's entropy.
 -/
 
 open Real

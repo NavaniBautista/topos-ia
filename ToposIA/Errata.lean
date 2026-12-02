@@ -3,14 +3,20 @@ import ToposIA.Site
 /-!
 # Errata of Belfiore–Bennequin §1
 
-On the residual network `res` of `ToposIA.Site` (layers `0 → 1 → 2`, and `0, 2 → 3`):
+On the residual block `res` of `ToposIA.Site` (`0 → 1 → 2 → 3` with the skip connection `1 → 3`; layer `3` is
+convergent, with tips `1` and `2`):
 
 * `not_thin`: in the *free* category on `Γ̄` the category `C_X` is not thin, so the site must be read as a poset
   (which is what `ToposIA.Site` does);
+* `product_not_functorial`: **on the poset, BB's description of the functioning at a tang (§1.3: "over `A★` and `A`
+  we put the product of all the incoming sets", with projections as restrictions) is not a presheaf.** The two
+  arrows `A₃ → 1 → 2` and `A₃ → 2` must agree, which forces `proj₂ = f₂ ∘ proj₁` on the whole product; with
+  `Bool × Bool` and `f₂ = id` this is false (`product_not_functorial_bool`). This is why `ToposIA.Functioning`
+  puts at the tang the *compatible* families (a limit), not the product;
 * `not_irreducible`, `not_joined_minimal`: two clauses of Thm 1.2 are false as stated.
 -/
 
-open Relation
+open Relation CategoryTheory Opposite
 
 namespace Γ
 
@@ -47,5 +53,31 @@ theorem not_joined_minimal :
     IsMax x₀ ∧ IsMax A₃ ∧ x₀ ≠ A₃ ∧ x₁ ≤ x₀ ∧ x₁ ≤ A₃ ∧ ¬ IsMin x₁ :=
   ⟨input_isMax (by decide) (by decide), tang_isMax, by simp [x₀, A₃],
    (lt_of_E (by decide)).le, x₁_lt_A₃.le, fun h => x₂_lt_x₁.not_ge (h x₂_lt_x₁.le)⟩
+
+/-- **BB's product at a tang is not functorial on the poset.** Let `F` be any presheaf on `X res` whose value at the
+tang `A₃` is the product `E₁ × E₂` of the values at the tips `1` and `2`, with the projections as restrictions, and
+whose restriction from `1` to `2` is a layer map `g`. Then every pair `(a, b)` satisfies `b = g a`. -/
+theorem product_not_functorial {E₁ E₂ : Type} (g : E₁ → E₂) (F : (X res)ᵒᵖ ⥤ Type)
+    (eA : F.obj (op A₃) ≃ E₁ × E₂) (e₁ : F.obj (op x₁) ≃ E₁) (e₂ : F.obj (op x₂) ≃ E₂)
+    (h₁ : ∀ s, e₁ (F.map (homOfLE x₁_lt_A₃.le).op s) = (eA s).1)
+    (h₂ : ∀ s, e₂ (F.map (homOfLE (x₂_lt_x₁.le.trans x₁_lt_A₃.le)).op s) = (eA s).2)
+    (h₁₂ : ∀ s, e₂ (F.map (homOfLE x₂_lt_x₁.le).op s) = g (e₁ s)) :
+    ∀ p : E₁ × E₂, p.2 = g p.1 := by
+  intro p
+  have hc : (homOfLE (x₂_lt_x₁.le.trans x₁_lt_A₃.le)) = homOfLE x₂_lt_x₁.le ≫ homOfLE x₁_lt_A₃.le :=
+    Subsingleton.elim _ _
+  have := h₂ (eA.symm p)
+  rw [hc, op_comp, Functor.map_comp_apply, h₁₂, h₁, Equiv.apply_symm_apply] at this
+  exact this.symm
+
+/-- … so with `Bool` and the identity layer, no such presheaf exists. -/
+theorem product_not_functorial_bool :
+    ¬ ∃ (F : (X res)ᵒᵖ ⥤ Type) (eA : F.obj (op A₃) ≃ Bool × Bool) (e₁ : F.obj (op x₁) ≃ Bool)
+      (e₂ : F.obj (op x₂) ≃ Bool),
+      (∀ s, e₁ (F.map (homOfLE x₁_lt_A₃.le).op s) = (eA s).1) ∧
+      (∀ s, e₂ (F.map (homOfLE (x₂_lt_x₁.le.trans x₁_lt_A₃.le)).op s) = (eA s).2) ∧
+      (∀ s, e₂ (F.map (homOfLE x₂_lt_x₁.le).op s) = e₁ s) := by
+  rintro ⟨F, eA, e₁, e₂, h₁, h₂, h₁₂⟩
+  exact absurd (product_not_functorial id F eA e₁ e₂ h₁ h₂ h₁₂ (true, false)) (by decide)
 
 end Γ

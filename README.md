@@ -2,38 +2,45 @@
 
 Jorge Navani Bautista Serrano, investigador independiente.
 
-Una red neuronal es un grafo acíclico de capas. Siguiendo a Belfiore–Bennequin, el grafo define un **sitio** y un
-**topos** (`Sh(X)`). Aquí la red con sus pesos **funciona** como una pregavilla sobre ese sitio. Los datos que
-recorren la red forman un cono sobre ella, y de ese único objeto se demuestran:
+Una red neuronal es un grafo acíclico de capas. Siguiendo a Belfiore–Bennequin (con sus errores del §1 corregidos y
+demostrados), el grafo define un **sitio** y un **topos**. La red con sus pesos **funciona** como una pregavilla
+sobre ese sitio, y los datos que la recorren forman un cono sobre ella. De ese único objeto se demuestra lo
+siguiente:
 
-* **la lógica**: qué proposiciones decide cada capa;
-* **la información**: cuánta entropía e información mutua tiene cada capa;
-* **la simetría**: qué decide una capa invariante;
-* **el aprendizaje**: la lógica como pérdida diferenciable.
+* **pegado:** en cada fusión, lo que sabe la tang es lo que saben sus puntas juntas;
+* **lógica interna:** "existe un estado mezclado" es un subobjeto, y su valor de verdad es el conjunto de capas que
+  no deciden;
+* **lógica e información** a lo largo de la red;
+* **simetría** en redes equivariantes;
+* **una pérdida suave** cuyo límite es "la capa decide `P`".
 
-El teorema que lo reúne todo es `Γ.topos_ia` en `ToposIA/Main.lean`.
+Un ejemplo concreto, con ruido como entrada, muestra que estos teoremas no son vacíos. El teorema que reúne todo es
+`Γ.topos_ia` (`ToposIA/Main.lean`).
 
-Ver [ANALISIS.md](ANALISIS.md) para tres cosas: qué estaba mal en la versión anterior, el diseño nuevo y sus límites.
+Ver [ANALISIS.md](ANALISIS.md) para tres cosas: los errores corregidos, la tabla de resultados y lo que **no** está
+demostrado. El plan está en [PLAN.md](PLAN.md).
 
 ## Compilar y verificar
 
 ```sh
+lake exe cache get
 ./build.sh      # compila, prohíbe sorry/axiomas, audita axiomas, re-verifica con leanchecker
 ```
 
-Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`. Las dependencias se obtienen con `lake exe cache get`.
+Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 
 ## Mapa de módulos
 
 | Módulo | Contenido |
 |---|---|
-| `Site` | el sitio `(C, J)` de bifurcaciones, `Sh(C,J) ≃ Sh(X)`, Teorema 1.2 |
-| `Errata` | erratas de BB §1 |
-| `Generation`, `NetGeneration` | `J` es la topología generada por las bifurcaciones (Caramello–Lafforgue) |
+| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; errores de BB §1 (incluido el producto en la tang) |
+| `Generation`, `NetGeneration` | `J` es la topología generada por las bifurcaciones |
 | `Backprop`, `Functioning` | pregavilla de funcionamiento `X^w`; secciones globales = pasos hacia adelante |
-| `Data` | observables `obs` (cono sobre `X^w`) y estados `states` |
-| `Graded`, `DoubleNeg`, `Logic` | lógica de la red: decidir, verdad graduada, sombra clásica |
-| `Entropy`, `VigneauxSite`, `Conditioning`, `Information` | entropía, información mutua, clase de información |
-| `Invariance`, `Symmetry` | simetría de grupos e invariancia de lo decidido |
-| `QLL`, `LSEEntropy`, `VJP`, `Learning` | lógica cuantitativa, pérdida, retropropagación |
+| `Data` | observables (cono sobre `X^w`) y estados |
+| `Gluing` | estados, entropía e información en las fusiones |
+| `Graded`, `DoubleNeg`, `Logic`, `Internal` | decidir, verdad graduada, subobjetos y valores de verdad del topos |
+| `Entropy`, `VigneauxSite`, `Conditioning`, `Information` | entropía, información mutua, regla de la cadena |
+| `Invariance`, `Symmetry` | redes equivariantes |
+| `QLL`, `Learning` | lógica cuantitativa, átomos suaves, pérdida `C^n` |
+| `Examples` | red `dato xor ruido`: decidido, perdido, recuperado; sinergia |
 | `Main` | el teorema `topos_ia` |

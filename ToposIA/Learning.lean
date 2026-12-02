@@ -15,14 +15,37 @@ Main results.
 * `decided_loss_approx`: the smooth value at hardness `p` is within `k · log 2 / p` of the sharp one, `k` the number
   of states.
 
-**Caveat.** The value is smooth *in the atoms*, but the atoms are integer counts built from exact equality of states,
-so this is **not** a loss differentiable in the weights `w`. Making it trainable needs soft states (e.g. soft
-cluster assignments), which is not formalized here.
+**Trainability.** The atoms above are integer counts, so they do not vary with the weights. A trainable version uses
+**soft states**: a soft assignment `k(θ) : Ω → Fin K → ℝ` of samples to `K` states, depending on parameters `θ`
+(e.g. a softmax over cluster scores computed from the activities).
+
+* `semP_contDiff`: the smooth QLL semantics is `C^n` in the atoms, for every `n`;
+* `softAtoms`: soft mixing atoms `(Σ_{ω∈P} k ω c)(Σ_{ω∉P} k ω c)`;
+* `softAtoms_hard`: on the hard assignment of the states of `y` they are exactly the mixing atoms `atoms y P`;
+* `loss_contDiff`: **the loss `θ ↦ ⟦⋀_c m_c⟧_p (k θ)` is `C^n` in `θ` as soon as `k` is**.
+
+So the hard criterion "`y` decides `P`" (`decided_iff_semInf`) is the hard, `p → ∞` corner of a smooth loss, with the
+rate `k · log 2 / p` of `decided_loss_approx`.
 -/
 
 open Finset
 
 namespace QLL
+
+/-- The smooth semantics is smooth in the atoms. -/
+theorem semP_contDiff {n : ℕ} {m : WithTop ℕ∞} (p : ℝ) (φ : Formula n) :
+    ContDiff ℝ m fun y : Fin n → ℝ => semP p y φ := by
+  induction φ with
+  | atom i => exact contDiff_apply ℝ ℝ i
+  | neg φ ih => exact ih.neg
+  | and φ ψ hφ hψ =>
+    simp only [semP, capP]
+    refine ContDiff.div_const (ContDiff.log ?_ fun y => (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne') _
+    exact ((contDiff_const.mul hφ).exp).add ((contDiff_const.mul hψ).exp)
+  | or φ ψ hφ hψ =>
+    simp only [semP, cupP]
+    refine (ContDiff.div_const (ContDiff.log ?_ fun y => (add_pos (Real.exp_pos _) (Real.exp_pos _)).ne') _).neg
+    exact ((contDiff_const.mul hφ).exp).add ((contDiff_const.mul hψ).exp)
 
 variable {k : ℕ}
 
@@ -132,5 +155,46 @@ theorem decided_loss_approx {p : ℝ} (hp : 0 < p) (y : X G) (P : Set Ω) (i) :
       ≤ Fintype.card (St f w ε y) * (Real.log 2 / p) := by
   have := QLL.approx hp (atoms f w ε y P) (decidedFormula f w ε y i)
   rwa [decidedFormula, QLL.size_andAll] at this
+
+/-! ## Soft states and a trainable loss -/
+
+section Soft
+
+variable {Ω : Type*} [Fintype Ω] {K : ℕ}
+
+/-- Soft mixing atoms of a soft assignment `k : Ω → Fin K → ℝ`. -/
+noncomputable def softAtoms (k : Ω → Fin K → ℝ) (P : Set Ω) : Fin K → ℝ := fun c =>
+  (∑ ω, if ω ∈ P then k ω c else 0) * (∑ ω, if ω ∈ P then 0 else k ω c)
+
+/-- **The loss is smooth in the parameters** whenever the soft assignment is. -/
+theorem loss_contDiff {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ] {m : WithTop ℕ∞}
+    (k : Θ → Ω → Fin K → ℝ) (hk : ∀ ω c, ContDiff ℝ m fun θ => k θ ω c) (P : Set Ω) (p : ℝ)
+    (φ : QLL.Formula K) : ContDiff ℝ m fun θ => QLL.semP p (softAtoms (k θ) P) φ := by
+  refine (QLL.semP_contDiff p φ).comp (contDiff_pi.2 fun c => ?_)
+  simp only [softAtoms]
+  refine ContDiff.mul (ContDiff.sum fun ω _ => ?_) (ContDiff.sum fun ω _ => ?_)
+  · split_ifs
+    exacts [hk ω c, contDiff_const]
+  · split_ifs
+    exacts [contDiff_const, hk ω c]
+
+end Soft
+
+/-- The hard assignment of the states of `y`, indexed by `Fin k`. -/
+noncomputable def hard (y : X G) : Ω → Fin (Fintype.card (St f w ε y)) → ℝ := fun ω i =>
+  if (⟦ω⟧ : St f w ε y) = (Fintype.equivFin _).symm i then 1 else 0
+
+/-- **On hard assignments the soft atoms are the mixing atoms.** -/
+theorem softAtoms_hard (y : X G) (P : Set Ω) : softAtoms (hard f w ε y) P = atoms f w ε y P := by
+  funext i
+  simp only [softAtoms, hard, atoms, mixing]
+  push_cast
+  congr 1
+  · rw [Finset.card_filter]; push_cast
+    refine Finset.sum_congr rfl fun ω _ => ?_
+    by_cases h1 : ω ∈ P <;> by_cases h2 : (⟦ω⟧ : St f w ε y) = (Fintype.equivFin _).symm i <;> simp [h1, h2]
+  · rw [Finset.card_filter]; push_cast
+    refine Finset.sum_congr rfl fun ω _ => ?_
+    by_cases h1 : ω ∈ P <;> by_cases h2 : (⟦ω⟧ : St f w ε y) = (Fintype.equivFin _).symm i <;> simp [h1, h2]
 
 end Γ
