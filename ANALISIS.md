@@ -112,6 +112,22 @@ datos.
 | teórico de topos | el "∃" interno está definido a mano | cierto | `existsTruth_eq_range`: es la imagen categórica (`Subfunctor.range`) de `S → 1` |
 | teórico de topos | los "valores de verdad globales" se calculan en `PSh(X)`, no en `Sh(C,J)` | cierto, pero equivalentes | nota: la equivalencia `cor_1` preserva el objeto terminal y sus subobjetos; esa transferencia no está formalizada |
 
+## 5c. Revisión de código completa y licencia
+
+* **Licencia:** GPL-3.0-or-later (texto oficial en `LICENSE`) y encabezado de copyright en cada archivo.
+* **Estilo:** se activó el conjunto estándar de linters de Mathlib (`weak.linter.mathlibStandardSet`). Las 339
+  advertencias se corrigieron:
+  * 313 líneas de más de 100 caracteres (reacomodo verificado palabra por palabra y particiones de código revisadas
+    a mano);
+  * 9 `simp` flexibles, ahora `simp only`;
+  * 6 `show`, ahora `change`;
+  * 7 `open scoped Classical`, ahora `open scoped Classical in` sólo en las 36 declaraciones que lo necesitan;
+  * 3 hipótesis de instancia que no se usaban en el enunciado.
+* **`build.sh`** trata toda advertencia como error (`lake build --wfail`) y verifica que exista cada nombre citado
+  en la documentación (`scripts/check_names.py`, 128 nombres).
+* **Mutaciones:** `scripts/mutation.py` restaura cada archivo sin tocar git; los 7 mutantes siguen muriendo después
+  de la revisión.
+
 ## 6. Lo que **no** está demostrado
 
 1. **La gavilla en `A★`: resuelto** (`ToposIA/Star.lean`). Para toda gavilla en `(C, J)`, una sección en `A★` es
