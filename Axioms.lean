@@ -62,3 +62,5 @@ import ToposIA
 #print axioms Γ.ψ_res
 #print axioms Γ.tang_to_star_injective
 #print axioms Γ.TipNet.tang_to_star_not_surjective
+#print axioms Γ.fwd_contDiff
+#print axioms Γ.network_loss_contDiff

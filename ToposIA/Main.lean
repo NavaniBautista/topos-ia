@@ -6,6 +6,7 @@ import ToposIA.Bridge
 import ToposIA.NetGeneration
 import ToposIA.Errata
 import ToposIA.Star
+import ToposIA.Trainable
 
 /-!
 # Topos-IA: the main theorem
@@ -30,8 +31,8 @@ weights `w`, and any finite dataset `Ω` with any probability law `p`:
    information with any label all grow towards the inputs. **Deciding is having full information**: a point that
    decides `P` has information `H(P)` about it, and conversely when the law charges every sample.
 7. **Learning.** "`y` decides `P`" is the Boolean truth of a quantitative-logic formula; on hard states the soft
-   atoms are its atoms (and the soft loss is smooth in any parameters on which the soft states depend smoothly,
-   `loss_contDiff`).
+   atoms are its atoms; and for a network with smooth layer maps the soft loss is smooth in the weights
+   (`network_loss_contDiff`, through `fwd_contDiff`).
 
 `ToposIA.Examples` shows that the statements are not vacuous and that the gaps are real:
 * `XorNet.nonvacuous`: on a network with a noise input, a proposition is decided at the data layer, lost at

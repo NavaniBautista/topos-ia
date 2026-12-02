@@ -28,3 +28,17 @@ Fuera de alcance, y declarado así en `ANALISIS.md`:
 
 F0–F7 terminadas. Una variación respecto al plan: además se demostró la **sinergia** en el ejemplo
 (`XorNet.synergy`), porque `Gluing` la afirmaba. Lo que quedó fuera está en `ANALISIS.md` §5.
+
+## Estado final de los huecos (2 de diciembre de 2026)
+
+Cerrados después de v2:
+* la gavilla en `A★` (`Star`);
+* el recíproco del puente (`Bridge`);
+* los números (`Examples`);
+* la pérdida desde los pesos (`Trainable`).
+
+Quedan fuera de alcance:
+* `Ω` infinito;
+* la convergencia del entrenamiento;
+* la mitad difícil de Vigneaux;
+* el límite softmax → asignación dura.

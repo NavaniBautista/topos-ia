@@ -68,7 +68,7 @@ minimales.
 | 6 | Lógica e información a lo largo de la red: lo decidido, `H` y la información mutua con cualquier etiqueta crecen hacia las entradas | `decided_mono`, `entropy_monotone`, `mutualInfo_monotone`, `truth_monotone` |
 | 7 | **Puente lógica ↔ información**: `y` decide `P` si y sólo si sus estados refinan la etiqueta de `P`; entonces `H(P ∣ y) = 0` e `I(y ; P) = H(P)`. **Recíproco**: si la ley carga todas las muestras, `I(y ; P) = H(P)` implica que `y` decide `P`. Decidir es tener información completa | `decided_iff_le_label`, `mutualInfo_of_decided`, `le_of_condEnt_eq_zero`, `decided_iff_mutualInfo` |
 | 8 | Simetría: en una red equivariante `run (h•ω) = h • run ω`, los estados son invariantes y lo decidido es estable | `run_smul`, `states_smul`, `decided_smul` |
-| 9 | Aprendizaje: decidir ⟺ verdad booleana de una fórmula QLL, con error `k·log 2/p`; átomos suaves = duros en asignaciones duras; pérdida `C^n` en los parámetros | `decided_iff_semB`, `decided_loss_approx`, `softAtoms_hard`, `loss_contDiff` |
+| 9 | Aprendizaje: decidir ⟺ verdad booleana de una fórmula QLL, con error `k·log 2/p`; átomos suaves = duros en asignaciones duras; el paso hacia adelante y la pérdida son `C^m` en los pesos de la red | `decided_iff_semB`, `decided_loss_approx`, `softAtoms_hard`, `fwd_contDiff`, `network_loss_contDiff` |
 
 `Γ.topos_ia` (`ToposIA/Main.lean`) reúne los puntos 1–9 para toda red, todos los pesos y todo conjunto finito de
 datos.
@@ -115,7 +115,11 @@ datos.
 5. **Agrupamientos.** La monotonía no vale para agrupamientos arbitrarios hechos en cada capa por separado; sí vale
    para agrupamientos que son función de lo que ve la capa (`decided_of_coarsening`).
 6. **Vigneaux.** Sólo está la mitad fácil (`[H] ≠ 0` equivale a `H ≠ 0`).
-7. **Pérdida y pesos.** No se construye la asignación suave a partir de los pesos de una red concreta.
+7. **Pérdida y pesos: resuelto** (`ToposIA/Trainable.lean`). El paso hacia adelante es `C^m` en todos los pesos
+   a la vez si las capas lo son (`fwd_contDiff`). Los estados suaves son un softmax de puntajes de la actividad de
+   `y` (por ejemplo `−β‖x − μ_c‖²`), y la pérdida "`y` decide `P`" es `C^m` en los pesos
+   (`network_loss_contDiff`). Falta un detalle: que el softmax tienda a la asignación dura cuando los puntajes se
+   afilan no está formalizado.
 8. **Fuera de alcance:** `Ω` infinito y la convergencia del entrenamiento.
 
 ## 7. Autores
