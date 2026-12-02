@@ -1,11 +1,16 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Entropy
 
 /-!
 # Conditioning reduces entropy
 
-`H(Y | X) ≤ H(Y)`: averaging the entropies of the conditional laws gives at most the entropy of the law (Jensen's
-inequality for the concave `t ↦ −t log t`). This is what makes the information of a layer about a label grow up the
-site of a network (`ToposIA.Information`).
+`H(Y | X) ≤ H(Y)`: averaging the entropies of the conditional laws gives at most the entropy of the
+law (Jensen's inequality for the concave `t ↦ −t log t`). This is what makes the information of a
+layer about a label grow up the site of a network (`ToposIA.Information`).
 -/
 
 open Finset Real
@@ -60,7 +65,8 @@ lemma avg_eq_sum [Fintype α] [DecidableEq α] (p : Ω → ℝ) (X : Ω → α) 
 
 omit [Fintype α] [Fintype β] in
 /-- The conditional law at a sample depends only on the partition of the observable. -/
-lemma cond_congr_ker (p : Ω → ℝ) {X : Ω → α} {Y : Ω → β} (h : ∀ ω ω', X ω = X ω' ↔ Y ω = Y ω') (ω : Ω) :
+lemma cond_congr_ker (p : Ω → ℝ) {X : Ω → α} {Y : Ω → β}
+    (h : ∀ ω ω', X ω = X ω' ↔ Y ω = Y ω') (ω : Ω) :
     cond p X (X ω) = cond p Y (Y ω) := by
   funext ω'
   have hm : mass p X (X ω) = mass p Y (Y ω) := by

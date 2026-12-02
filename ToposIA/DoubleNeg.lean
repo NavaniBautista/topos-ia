@@ -1,12 +1,17 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import Mathlib
 
 /-!
 # The classical shadow of the logic of a network: double negation on a finite poset
 
 On the poset `X` of a network with the lower Alexandrov topology (BB §1.5: the opens are the lower
-sets), the truth values of the topos `Sh(X)` are the lower sets, a Heyting algebra. Caicedo (*Lógica de
-los haces de estructuras*, 1995, Thm 3.2) reads double negation geometrically: `⊩ ¬¬φ` at `x` iff `φ`
-is forced on a dense set around `x`. On a finite poset this becomes:
+sets), the truth values of the topos `Sh(X)` are the lower sets, a Heyting algebra. Caicedo (*Lógica
+de los haces de estructuras*, 1995, Thm 3.2) reads double negation geometrically: `⊩ ¬¬φ` at `x` iff
+`φ` is forced on a dense set around `x`. On a finite poset this becomes:
 
 * `mem_compl_iff`: `x ∈ ¬U` iff no point below `x` lies in `U`.
 * `mem_compl_compl_iff` (finite, or well-founded, posets): `x ∈ ¬¬U` iff **every minimal point below
@@ -14,12 +19,12 @@ is forced on a dense set around `x`. On a finite poset this becomes:
 * `dense_iff`: `¬¬U = ⊤` (`U` is dense) iff `U` contains all the minimal points.
 * `regularEquiv`: the regular truth values (`¬¬U = U`) are in order-preserving bijection with the
   subsets of the minimal points. The truth values of the double-negation subtopos are `𝒫(Min X)`, a
-  Boolean algebra, and the "classical shadow" of the network's logic lives on its minimal points (in BB,
-  the output layers and the tips; Thm 1.2).
+  Boolean algebra, and the "classical shadow" of the network's logic lives on its minimal points (in
+  BB, the output layers and the tips; Thm 1.2).
 
-*Idea.* `¬V` is the largest lower set disjoint from `V`, so `x ∈ ¬¬U` iff every `y ≤ x` sees some point
-of `U` below it. In a well-founded poset every `y` sits above a minimal point. A minimal point sees only
-itself, so the condition reduces to the minimal points.
+*Idea.* `¬V` is the largest lower set disjoint from `V`, so `x ∈ ¬¬U` iff every `y ≤ x` sees some
+point of `U` below it. In a well-founded poset every `y` sits above a minimal point. A minimal point
+sees only itself, so the condition reduces to the minimal points.
 -/
 
 namespace DoubleNeg
@@ -42,8 +47,8 @@ lemma exists_isMin_le [WellFoundedLT α] (x : α) : ∃ m ≤ x, IsMin m := by
   obtain ⟨m, hm, hmin⟩ := exists_minimal_le_of_wellFoundedLT (fun _ => True) x trivial
   exact ⟨m, hm, fun c hc => hmin.2 trivial hc⟩
 
-/-- **Double negation on a well-founded (e.g. finite) poset**: `x ∈ ¬¬U` iff every minimal point below
-`x` lies in `U`. -/
+/-- **Double negation on a well-founded (e.g. finite) poset**: `x ∈ ¬¬U` iff every minimal point
+below `x` lies in `U`. -/
 theorem mem_compl_compl_iff [WellFoundedLT α] (U : LowerSet α) (x : α) :
     x ∈ Uᶜᶜ ↔ ∀ m ≤ x, IsMin m → m ∈ U := by
   rw [mem_compl_compl_iff']
@@ -86,11 +91,11 @@ def regularEquiv [WellFoundedLT α] :
   left_inv U := by
     apply Subtype.ext
     ext x
-    show (∀ m ≤ x, (hm : IsMin m) → m ∈ U.1) ↔ x ∈ U.1
+    change (∀ m ≤ x, (hm : IsMin m) → m ∈ U.1) ↔ x ∈ U.1
     rw [← mem_compl_compl_iff, U.2]
   right_inv S := by
     ext ⟨m, hm⟩
-    show (∀ n ≤ m, (hn : IsMin n) → (⟨n, hn⟩ : {m : α // IsMin m}) ∈ S) ↔ _
+    change (∀ n ≤ m, (hn : IsMin n) → (⟨n, hn⟩ : {m : α // IsMin m}) ∈ S) ↔ _
     constructor
     · intro h; exact h m le_rfl hm
     · intro h n hnm hn
@@ -99,7 +104,7 @@ def regularEquiv [WellFoundedLT α] :
   map_rel_iff' {U V} := by
     constructor
     · intro h
-      show U.1 ≤ V.1
+      change U.1 ≤ V.1
       intro x hx
       have hx' : x ∈ U.1ᶜᶜ := by rw [U.2]; exact hx
       have hV : x ∈ V.1ᶜᶜ := (mem_compl_compl_iff V.1 x).2 fun m hmx hm =>

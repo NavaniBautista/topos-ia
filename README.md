@@ -25,7 +25,10 @@ demostrado. El plan está en [PLAN.md](PLAN.md).
 
 ```sh
 lake exe cache get
-./build.sh      # compila, prohíbe sorry/axiomas, audita axiomas, re-verifica con leanchecker
+./build.sh                    # compila con los linters de Mathlib (advertencia = error), prohíbe
+                              # sorry/axiomas, audita axiomas, re-verifica con leanchecker y
+                              # comprueba que cada nombre citado en la documentación exista
+python3 scripts/mutation.py   # (lento) pruebas de mutación: romper definiciones clave debe fallar
 ```
 
 Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
@@ -47,3 +50,15 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 | `Star` | la gavilla de actividad en `A★`: pegado explícito de las puntas; `S(A) → S(A★)` inyectiva, no sobreyectiva |
 | `Examples` | red `dato xor ruido` (decidido, perdido, recuperado; sinergia; falla el tercero excluido) y red `tn` (la tang no es el límite) |
 | `Main` | el teorema `topos_ia` |
+
+## Licencia
+
+Copyright (C) 2026 Jorge Navani Bautista Serrano.
+
+Este programa es software libre: puede redistribuirlo y/o modificarlo bajo los términos de la
+**Licencia Pública General de GNU** publicada por la Free Software Foundation, ya sea la versión 3 de
+la Licencia o (a su elección) cualquier versión posterior (**GPL-3.0-or-later**).
+
+Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA GARANTÍA; ni siquiera
+la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA UN PROPÓSITO PARTICULAR. Vea el texto
+completo en [LICENSE](LICENSE) (versión oficial en inglés).

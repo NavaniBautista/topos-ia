@@ -1,18 +1,24 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Site
 
 /-!
 # Errata of Belfiore–Bennequin §1
 
-On the residual block `res` of `ToposIA.Site` (`0 → 1 → 2 → 3` with the skip connection `1 → 3`; layer `3` is
-convergent, with tips `1` and `2`):
+On the residual block `res` of `ToposIA.Site` (`0 → 1 → 2 → 3` with the skip connection `1 → 3`;
+layer `3` is convergent, with tips `1` and `2`):
 
-* `not_thin`: in the *free* category on `Γ̄` the category `C_X` is not thin, so the site must be read as a poset
-  (which is what `ToposIA.Site` does);
-* `product_not_functorial`: **on the poset, BB's description of the functioning at a tang (§1.3: "over `A★` and `A`
-  we put the product of all the incoming sets", with projections as restrictions) is not a presheaf.** The two
-  arrows `A₃ → 1 → 2` and `A₃ → 2` must agree, which forces `proj₂ = f₂ ∘ proj₁` on the whole product; with
-  `Bool × Bool` and `f₂ = id` this is false (`product_not_functorial_bool`). `ToposIA.Functioning` puts at the
-  tang the local forward passes on `↓A` instead, which is functorial by construction;
+* `not_thin`: in the *free* category on `Γ̄` the category `C_X` is not thin, so the site must be
+  read as a poset (which is what `ToposIA.Site` does);
+* `product_not_functorial`: **on the poset, BB's description of the functioning at a tang (§1.3:
+  "over `A★` and `A` we put the product of all the incoming sets", with projections as restrictions)
+  is not a presheaf.** The two arrows `A₃ → 1 → 2` and `A₃ → 2` must agree, which forces `proj₂ = f₂
+  ∘ proj₁` on the whole product; with `Bool × Bool` and `f₂ = id` this is false
+  (`product_not_functorial_bool`). `ToposIA.Functioning` puts at the tang the local forward passes
+  on `↓A` instead, which is functorial by construction;
 * `not_irreducible`, `not_joined_minimal`: two clauses of Thm 1.2 are false as stated.
 -/
 
@@ -54,9 +60,10 @@ theorem not_joined_minimal :
   ⟨input_isMax (by decide) (by decide), tang_isMax, by simp [x₀, A₃],
    (lt_of_E (by decide)).le, x₁_lt_A₃.le, fun h => x₂_lt_x₁.not_ge (h x₂_lt_x₁.le)⟩
 
-/-- **BB's product at a tang is not functorial on the poset.** Let `F` be any presheaf on `X res` whose value at the
-tang `A₃` is the product `E₁ × E₂` of the values at the tips `1` and `2`, with the projections as restrictions, and
-whose restriction from `1` to `2` is a layer map `g`. Then every pair `(a, b)` satisfies `b = g a`. -/
+/-- **BB's product at a tang is not functorial on the poset.** Let `F` be any presheaf on `X res`
+whose value at the tang `A₃` is the product `E₁ × E₂` of the values at the tips `1` and `2`, with
+the projections as restrictions, and whose restriction from `1` to `2` is a layer map `g`. Then
+every pair `(a, b)` satisfies `b = g a`. -/
 theorem product_not_functorial {E₁ E₂ : Type} (g : E₁ → E₂) (F : (X res)ᵒᵖ ⥤ Type)
     (eA : F.obj (op A₃) ≃ E₁ × E₂) (e₁ : F.obj (op x₁) ≃ E₁) (e₂ : F.obj (op x₂) ≃ E₂)
     (h₁ : ∀ s, e₁ (F.map (homOfLE x₁_lt_A₃.le).op s) = (eA s).1)

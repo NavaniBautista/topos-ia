@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Gluing
 import ToposIA.Learning
 import ToposIA.Invariance
@@ -5,15 +10,19 @@ import ToposIA.Invariance
 /-!
 # Symmetry: equivariant networks
 
-A group `H` acts on the samples and on every activity space. The network is **equivariant** when every layer
-commutes with the action (`f b (w b) (h • ins) = h • f b (w b) ins`) and the inputs of `h • ω` are `h` applied to the
-inputs of `ω`. Convolutions and translations are the standard example (`Invariance.translation_invariant_iff_conv`).
+A group `H` acts on the samples and on every activity space. The network is **equivariant** when
+every layer commutes with the action (`f b (w b) (h • ins) = h • f b (w b) ins`) and the inputs of
+`h • ω` are `h` applied to the inputs of `ω`. Convolutions and translations are the standard example
+(`Invariance.translation_invariant_iff_conv`).
 
-* `run_smul`: the forward pass of `h • ω` is `h` applied to the forward pass of `ω` (by uniqueness of the section);
+* `run_smul`: the forward pass of `h • ω` is `h` applied to the forward pass of `ω` (by uniqueness
+  of the section);
 * `states_smul`: the states of every point of the site are invariant under `H`;
-* `decided_smul`: **what a point decides is stable under the symmetry**: if `y` decides `P`, it decides `h • P`;
-* `decided_invariant`: if moreover the observable of `y` is invariant (e.g. after global pooling), every proposition
-  that `y` decides is an invariant set, an element of the Boolean algebra of `H`-sets (`Invariance.invariantSets`).
+* `decided_smul`: **what a point decides is stable under the symmetry**: if `y` decides `P`, it
+  decides `h • P`;
+* `decided_invariant`: if moreover the observable of `y` is invariant (e.g. after global pooling),
+  every proposition that `y` decides is an invariant set, an element of the Boolean algebra of
+  `H`-sets (`Invariance.invariantSets`).
 -/
 
 open CategoryTheory Pointwise
@@ -40,7 +49,8 @@ theorem run_smul (h : H) (ω : Ω) (b : G.V) :
     simp only [ξ]
     rw [run_globalEq f w ε ω b hb, ← hf]
   set s := (sectionsEquiv (f := f) (w := w)).symm ⟨ξ, hξ⟩
-  have hs : val s = ξ := congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ⟨ξ, hξ⟩)
+  have hs : val s = ξ :=
+    congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ⟨ξ, hξ⟩)
   have hin : inputs s = ε (h • ω) := by
     funext b hb
     change val s b = _
@@ -60,7 +70,8 @@ theorem states_smul (h : H) (y : X G) (ω ω' : Ω) :
   rw [run_smul f w ε hf hε, run_smul f w ε hf hε, smul_left_cancel_iff]
 
 /-- **What a point decides is stable under the symmetry.** -/
-theorem decided_smul (h : H) {y : X G} {P : Set Ω} (hP : Decided f w ε y P) : Decided f w ε y (h • P) := by
+theorem decided_smul (h : H) {y : X G} {P : Set Ω} (hP : Decided f w ε y P) :
+    Decided f w ε y (h • P) := by
   rw [decided_iff_separates] at hP ⊢
   rintro _ ω' ⟨a, ha, rfl⟩ hω' e
   have hb : h⁻¹ • ω' ∉ P := fun hb => hω' ⟨_, hb, smul_inv_smul h ω'⟩
@@ -69,8 +80,9 @@ theorem decided_smul (h : H) {y : X G} {P : Set Ω} (hP : Decided f w ε y P) : 
 
 end Equivariant
 
-/-- **An invariant point decides only invariant propositions.** If the observable of `y` does not change under the
-action (`obs y (h • ω) = obs y ω`), every proposition decided at `y` is an `H`-invariant set. -/
+/-- **An invariant point decides only invariant propositions.** If the observable of `y` does not
+change under the action (`obs y (h • ω) = obs y ω`), every proposition decided at `y` is an
+`H`-invariant set. -/
 theorem decided_invariant {H : Type*} [Group H] [MulAction H Ω] {y : X G}
     (hinv : ∀ (h : H) ω, obs f w ε y (h • ω) = obs f w ε y ω) {P : Set Ω} (hP : Decided f w ε y P) :
     P ∈ Invariance.invariantSets H Ω := by

@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Data
 import ToposIA.Graded
 import ToposIA.DoubleNeg
@@ -5,21 +10,27 @@ import ToposIA.DoubleNeg
 /-!
 # The logic of a network on data
 
-A proposition about the data is a set of samples `P : Set Ω`. A point `y` of the site **decides** `P` when no state
-of `y` contains samples of `P` and of its negation (`Decided`). This is Belfiore–Bennequin's Lemma 3.2 read in the
-network: the image of `¬P` excludes the image of `P` (`decided_iff_lemma_3_2`).
+A proposition about the data is a set of samples `P : Set Ω`. A point `y` of the site **decides**
+`P` when no state of `y` contains samples of `P` and of its negation (`Decided`). This is
+Belfiore–Bennequin's Lemma 3.2 read in the network: the image of `¬P` excludes the image of `P`
+(`decided_iff_lemma_3_2`).
 
 Main results.
 
-* `decided_iff_saturated`, `decided_iff_lemma_3_2`: three equivalent readings of "the layer knows `P`";
-* `decided_mono`: decided propositions propagate **up** the site: if `x ≤ y` decides `P`, so does `y`;
-* `undecided`: the points that do not decide `P` form an open of `X` (a global truth value of `Sh(X)`, informally);
+* `decided_iff_saturated`, `decided_iff_lemma_3_2`: three equivalent readings of "the layer knows
+  `P`";
+* `decided_mono`: decided propositions propagate **up** the site: if `x ≤ y` decides `P`, so does
+  `y`;
+* `undecided`: the points that do not decide `P` form an open of `X` (a global truth value of
+  `Sh(X)`, informally);
 * `decided_of_coarsening`: states obtained by clustering what a point sees can only decide less;
-* `decided_compl`, `decided_union`, `decided_inter`, `decided_univ`: at each point the decided propositions form a
-  Boolean algebra (the truth of a layer is classical on what it decides);
-* `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of Lemma 3.2 can only grow up the site;
-* `classical_shadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their regular part is
-  the Boolean algebra of subsets of the minimal points, which are the outputs and the tips (Thm 1.2).
+* `decided_compl`, `decided_union`, `decided_inter`, `decided_univ`: at each point the decided
+  propositions form a Boolean algebra (the truth of a layer is classical on what it decides);
+* `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of Lemma 3.2 can only grow up the
+  site;
+* `classical_shadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their
+  regular part is the Boolean algebra of subsets of the minimal points, which are the outputs and
+  the tips (Thm 1.2).
 -/
 
 open CategoryTheory Opposite
@@ -29,7 +40,8 @@ namespace Γ
 variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
   (w : ∀ b, W b) {Ω : Type*} (ε : Ω → ∀ b, Input b → E b)
 
-/-- **The point `y` of the site decides the proposition `P`**: no state of `y` mixes `P` and `¬P`. -/
+/-- **The point `y` of the site decides the proposition `P`**: no state of `y` mixes `P` and `¬P`.
+-/
 def Decided (y : X G) (P : Set Ω) : Prop := Graded.mixed (obs f w ε y) P = ∅
 
 /-- `y` decides `P` iff `P` is a union of states of `y` (a function of what `y` sees). -/
@@ -37,14 +49,15 @@ theorem decided_iff_saturated (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ obs f w ε y ⁻¹' (obs f w ε y '' P) = P :=
   (Graded.lemma_3_2_iff _ P).2
 
-/-- **Lemma 3.2 of Belfiore–Bennequin in the network**: `y` decides `P` iff the image of `¬P` excludes the image of
-`P`. -/
+/-- **Lemma 3.2 of Belfiore–Bennequin in the network**: `y` decides `P` iff the image of `¬P`
+excludes the image of `P`. -/
 theorem decided_iff_lemma_3_2 (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ obs f w ε y '' Pᶜ ⊆ (obs f w ε y '' P)ᶜ :=
   (Graded.lemma_3_2_iff _ P).1.symm
 
 /-- **Decided propositions propagate up the site.** -/
-theorem decided_mono {x y : X G} (h : x ≤ y) {P : Set Ω} (hx : Decided f w ε x P) : Decided f w ε y P := by
+theorem decided_mono {x y : X G} (h : x ≤ y) {P : Set Ω} (hx : Decided f w ε x P) :
+    Decided f w ε y P := by
   have hsub := Graded.mixed_comp (obs f w ε y) (Loc.res h) P
   rw [← obs_comp f w ε h] at hsub
   unfold Decided at hx ⊢
@@ -61,23 +74,26 @@ theorem decided_union {y : X G} {P Q : Set Ω} (hP : Decided f w ε y P) (hQ : D
 
 theorem decided_inter {y : X G} {P Q : Set Ω} (hP : Decided f w ε y P) (hQ : Decided f w ε y Q) :
     Decided f w ε y (P ∩ Q) := by
-  have := decided_compl f w ε (decided_union f w ε (decided_compl f w ε hP) (decided_compl f w ε hQ))
+  have :=
+      decided_compl f w ε (decided_union f w ε (decided_compl f w ε hP) (decided_compl f w ε hQ))
   rwa [← Set.compl_inter, compl_compl] at this
 
 theorem decided_univ (y : X G) : Decided f w ε y (Set.univ : Set Ω) := by
   unfold Decided Graded.mixed; simp
 
-/-- **Clustering is safe for decisions.** If the states used in practice (for example k-means clusters of the
-activities) are a function `g` of what `y` sees, every proposition they decide is decided by `y`. -/
+/-- **Clustering is safe for decisions.** If the states used in practice (for example k-means
+clusters of the activities) are a function `g` of what `y` sees, every proposition they decide is
+decided by `y`. -/
 theorem decided_of_coarsening {y : X G} {S : Type*} (g : Loc f w y → S) {P : Set Ω}
     (h : Graded.mixed (g ∘ obs f w ε y) P = ∅) : Decided f w ε y P := by
   have hsub := Graded.mixed_comp (obs f w ε y) g P
   rw [h] at hsub
   exact Set.image_eq_empty.1 (Set.subset_empty_iff.1 hsub)
 
-/-- **Undecidedness is an open of the network.** The points of the site that do not decide `P` form a lower set
-of `X`, i.e. an open of the Alexandrov space of the network. By standard topos theory the opens are the global truth
-values of `Sh(X)` (subobjects of the terminal gavilla); that identification is **not** formalized here. -/
+/-- **Undecidedness is an open of the network.** The points of the site that do not decide `P` form
+a lower set of `X`, i.e. an open of the Alexandrov space of the network. By standard topos theory
+the opens are the global truth values of `Sh(X)` (subobjects of the terminal gavilla); that
+identification is **not** formalized here. -/
 def undecided (P : Set Ω) : LowerSet (X G) where
   carrier := {y | ¬ Decided f w ε y P}
   lower' := fun _ _ hba ha hb => ha (decided_mono f w ε hba hb)
@@ -97,7 +113,8 @@ theorem defect_antitone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P
   exact Graded.defect_le_comp _ hμ (Loc.res h) P
 
 /-- **The graded truth of Lemma 3.2 can only increase up the site.** -/
-theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) (hm : 0 < Graded.mass μ) {x y : X G} (h : x ≤ y) (P : Set Ω) :
+theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) (hm : 0 < Graded.mass μ) {x y : X G} (h : x ≤ y)
+    (P : Set Ω) :
     Graded.truth (obs f w ε x) (w := μ) P ≤ Graded.truth (obs f w ε y) (w := μ) P := by
   unfold Graded.truth
   have := div_le_div_of_nonneg_right (defect_antitone f w ε μ hμ h P) hm.le
@@ -112,12 +129,14 @@ end Graded
 
 /-! ## The classical shadow of the topos `Sh(X)` -/
 
-/-- **The classical shadow of the network's logic.** The regular truth values of `Sh(X)` (lower sets `U` with
-`¬¬U = U`) are exactly the subsets of the minimal points of the site. -/
+/-- **The classical shadow of the network's logic.** The regular truth values of `Sh(X)` (lower sets
+`U` with `¬¬U = U`) are exactly the subsets of the minimal points of the site. -/
 noncomputable def classical_shadow : {U : LowerSet (X G) // Uᶜᶜ = U} ≃o Set {m : X G // IsMin m} :=
   DoubleNeg.regularEquiv
 
-/-- … and the minimal points are output layers or tips (Thm 1.2), where the network's logic becomes Boolean. -/
-theorem minimal_points {m : X G} (hm : IsMin m) : ∃ a, m.1 = .orig a ∧ (Output a ∨ Tip a) := isMin_cases hm
+/-- … and the minimal points are output layers or tips (Thm 1.2), where the network's logic becomes
+Boolean. -/
+theorem minimal_points {m : X G} (hm : IsMin m) : ∃ a,
+    m.1 = .orig a ∧ (Output a ∨ Tip a) := isMin_cases hm
 
 end Γ

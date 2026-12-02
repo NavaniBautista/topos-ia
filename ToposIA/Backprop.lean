@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Site
 
 /-!
@@ -168,7 +173,7 @@ theorem lemma_1_1 (hf : ∀ b, Differentiable ℝ fun p : W b × (∀ b' : {b' /
       simp [jac, Dw, Pth.equiv]
     · have : IsEmpty (PLift (a = b)) := ⟨fun h => hab h.down⟩
       rw [Fintype.sum_empty]
-      simp [Pi.single_eq_of_ne' hab]
+      simp only [Pi.single_eq_of_ne' hab, zero_apply]
       exact (map_zero (L f w₀ b)).symm
   · refine Finset.sum_congr rfl fun b' _ => ?_
     rw [ContinuousLinearMap.pi_apply, sum_apply, map_sum]; rfl

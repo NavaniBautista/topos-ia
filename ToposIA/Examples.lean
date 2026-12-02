@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Gluing
 import ToposIA.Learning
 import ToposIA.Bridge
@@ -5,10 +10,11 @@ import ToposIA.Bridge
 /-!
 # A concrete network: the theorems are not vacuous
 
-Noise is modelled as **one more input layer**: a stochastic network is a deterministic network some of whose inputs
-are random. The sample space is then `data × noise`, and a proposition about the data is a set that ignores the
-noise. With continuous, injective layers and no noise every layer separates every sample (all propositions are
-decided everywhere), so noise or quantization is what makes the logic and the information non-trivial.
+Noise is modelled as **one more input layer**: a stochastic network is a deterministic network some
+of whose inputs are random. The sample space is then `data × noise`, and a proposition about the
+data is a set that ignores the noise. With continuous, injective layers and no noise every layer
+separates every sample (all propositions are decided everywhere), so noise or quantization is what
+makes the logic and the information non-trivial.
 
 The network `xn` (all activities in `Bool`):
 
@@ -24,16 +30,18 @@ For `P = "d = true"`:
 * `not_decided_xor`: the layer `2 = d xor n` does **not** decide `P` (one-time pad);
 * `decided_tang`: the tang of `2`, which glues the two tips (`ToposIA.Gluing`), decides `P` again.
 
-In numbers (`information_lost_and_recovered`, uniform law): `I(data layer ; d) = log 2`, `I(d xor n ; d) = 0`,
-`I(tang ; d) = log 2`.
+In numbers (`information_lost_and_recovered`, uniform law): `I(data layer ; d) = log 2`, `I(d xor n
+; d) = 0`, `I(tang ; d) = log 2`.
 
-And for `Q = "d xor n"` (`synergy`): neither branch (data, noise) decides `Q`, the tang that glues them does.
+And for `Q = "d xor n"` (`synergy`): neither branch (data, noise) decides `Q`, the tang that glues
+them does.
 
-`excluded_middle_fails`: for `U = "P is undecided"`, `U ∨ ¬U` is false at the tang, so the internal logic is not
-Boolean on these data. `TipNet.tang_not_limit` (below) shows that the tang is not the limit of its tips.
+`excluded_middle_fails`: for `U = "P is undecided"`, `U ∨ ¬U` is false at the tang, so the internal
+logic is not Boolean on these data. `TipNet.tang_not_limit` (below) shows that the tang is not the
+limit of its tips.
 
-So along the network the same proposition is decided, lost, and recovered by gluing. This is what the topos is
-about: the convergent layer alone has lost `P`, its tang has not.
+So along the network the same proposition is decided, lost, and recovered by gluing. This is what
+the topos is about: the convergent layer alone has lost `P`, its tang has not.
 -/
 
 open CategoryTheory
@@ -74,8 +82,10 @@ def ε (ω : Bool × Bool) (b : Fin 4) (_ : Input (G := xn) b) : Bool := if b = 
 def P : Set (Bool × Bool) := {ω | ω.1 = true}
 
 
-lemma run_input (ω : Bool × Bool) {b : Fin 4} (hb : Input (G := xn) b) : val (run (G := xn) f (fun _ => ()) ε ω) b = ε ω b hb :=
-  by have h := congrFun (congrFun (run_inputs (G := xn) f (fun _ => ()) ε ω) b) hb; simpa [inputs] using h
+lemma run_input (ω : Bool × Bool) {b : Fin 4} (hb : Input (G := xn) b) :
+    val (run (G := xn) f (fun _ => ()) ε ω) b = ε ω b hb := by
+  have h := congrFun (congrFun (run_inputs (G := xn) f (fun _ => ()) ε ω) b) hb
+  simpa [inputs] using h
 
 lemma run_0 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 0 = ω.1 := by
   rw [run_input ω (by decide)]; rfl
@@ -124,16 +134,19 @@ theorem nonvacuous :
     Decided (G := xn) f (fun _ => ()) ε (tang c2) P :=
   ⟨decided_data, not_decided_xor, decided_tang⟩
 
-/-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the topos. -/
+/-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the
+topos. -/
 theorem undecided_nontrivial :
-    lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧ tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P :=
+    lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧
+      tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P :=
   ⟨not_decided_xor, fun h => h decided_tang⟩
 
-/-- **The logic of the topos is not Boolean on these data.** For the truth value `U = "P is undecided"`, the
-excluded middle `U ∨ ¬U` fails at the tang of `2`: the tang decides `P` (so `U` is false there), but a point below it
-(the layer `d xor n`) does not (so `¬U` is false there too). -/
+/-- **The logic of the topos is not Boolean on these data.** For the truth value `U = "P is
+undecided"`, the excluded middle `U ∨ ¬U` fails at the tang of `2`: the tang decides `P` (so `U` is
+false there), but a point below it (the layer `d xor n`) does not (so `¬U` is false there too). -/
 theorem excluded_middle_fails :
-    tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
+    tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔
+      (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
   rintro (h | h)
   · exact h decided_tang
   · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (pt_le_tang c2) not_decided_xor
@@ -147,7 +160,6 @@ theorem excluded_middle_ne_top :
 section Numbers
 
 open VigneauxSite Real
-open scoped Classical
 
 /-- The uniform law on `data × noise`. -/
 noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 4
@@ -158,14 +170,22 @@ lemma isLaw_unif : IsLaw unif :=
 lemma H_data : Entropy.H unif (fun ω : Bool × Bool => ω.1) = log 2 := by
   have h1 : (Finset.univ.filter fun x : Bool × Bool => x.1 = false).card = 2 := by decide
   have h2 : (Finset.univ.filter fun x : Bool × Bool => x.1 = true).card = 2 := by decide
-  simp [Entropy.H, Entropy.mass, unif, Real.negMulLog, h1, h2]
+  simp only [Entropy.H, Fintype.univ_bool, negMulLog, Entropy.mass, unif, one_div,
+    Finset.sum_const, nsmul_eq_mul, neg_mul, Finset.sum_neg_distrib, Finset.mem_singleton,
+    Bool.true_eq_false, not_false_eq_true, Finset.sum_insert, h2, Nat.cast_ofNat,
+    Finset.sum_singleton, h1, neg_add_rev]
   rw [show (2 : ℝ) * 4⁻¹ = 2⁻¹ by norm_num, Real.log_inv]; ring
 
 lemma avg_xor_data :
-    Entropy.avg unif (fun ω : Bool × Bool => xor ω.1 ω.2) (fun q => Entropy.H q (fun ω => ω.1)) = log 2 := by
+    Entropy.avg unif (fun ω : Bool × Bool => xor ω.1 ω.2) (fun q => Entropy.H q (fun ω => ω.1)) =
+      log 2 := by
   have h1 : (Finset.univ.filter fun x : Bool × Bool => ¬ x.1 = x.2).card = 2 := by decide
   have h2 : (Finset.univ.filter fun x : Bool × Bool => x.1 = x.2).card = 2 := by decide
-  simp [Entropy.avg, Entropy.H, Entropy.mass, Entropy.cond, unif, h1, h2, Real.negMulLog]
+  simp only [Entropy.avg, Fintype.univ_bool, Entropy.mass, unif, one_div, Finset.sum_const,
+    nsmul_eq_mul, Entropy.H, negMulLog, Entropy.cond, neg_mul, Finset.sum_neg_distrib,
+    Finset.mem_singleton, Bool.true_eq_false, not_false_eq_true, Finset.sum_insert,
+    Finset.sum_singleton, neg_add_rev, bne_iff_ne, ne_eq, h1, Nat.cast_ofNat, ite_not,
+    bne_eq_false_iff_eq, h2]
   norm_num [Finset.sum_filter, Fintype.sum_prod_type]
   rw [one_div, Real.log_inv]; ring
 
@@ -176,14 +196,19 @@ lemma label_iff (ω ω' : Bool × Bool) :
   simp only [P, Set.mem_ofPred_eq]
   cases ω'.1 <;> cases ω.1 <;> simp
 
-lemma Hs_label (q : Bool × Bool → ℝ) : Hs q (labelOf P) = Entropy.H q (fun ω : Bool × Bool => ω.1) :=
+open scoped Classical in
+lemma Hs_label (q : Bool × Bool → ℝ) :
+    Hs q (labelOf P) = Entropy.H q (fun ω : Bool × Bool => ω.1) :=
   H_congr_ker q label_iff
 
 /-- **The entropy of the data bit is `log 2`.** -/
 theorem entropy_P : Hs unif (labelOf P) = log 2 := by rw [Hs_label, H_data]
 
-/-- **The layer `d xor n` has no information at all about the data** (one-time pad): `I(d xor n ; d) = 0`. -/
-theorem mutualInfo_xor : mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 := by
+open scoped Classical in
+/-- **The layer `d xor n` has no information at all about the data** (one-time pad):
+`I(d xor n ; d) = 0`. -/
+theorem mutualInfo_xor :
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 := by
   have hk : ∀ ω ω' : Bool × Bool,
       Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω =
         Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω' ↔
@@ -199,7 +224,8 @@ theorem mutualInfo_xor : mutualInfo unif (states (G := xn) f (fun _ => ()) ε (l
 theorem mutualInfo_data_tang :
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang c2)) (labelOf P) = log 2 := by
-  rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data, mutualInfo_of_decided _ _ _ isLaw_unif decided_tang,
+  rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data,
+      mutualInfo_of_decided _ _ _ isLaw_unif decided_tang,
     entropy_P]
   exact ⟨rfl, rfl⟩
 
@@ -218,13 +244,15 @@ end Numbers
 /-- `Q = "d xor n = true"`. -/
 def Q : Set (Bool × Bool) := {ω | xor ω.1 ω.2 = true}
 
-lemma sink {c : Fin 4} (hc : ∀ d, ¬ xn.adj c d) {u : Fork xn} (h : R (.orig c) u) : u = .orig c := by
+lemma sink {c : Fin 4} (hc : ∀ d, ¬ xn.adj c d) {u : Fork xn} (h : R (.orig c) u) :
+    u = .orig c := by
   rcases h.cases_head with h' | ⟨v, e, -⟩
   · exact h'.symm
-  · cases v <;> simp [Γ.E] at e
+  · cases v <;> simp only [E] at e
     exact absurd e.1 (hc _)
 
-/-- Below the noise layer `1` there is only `1` (its edge into the convergent `2` is replaced by the fork). -/
+/-- Below the noise layer `1` there is only `1` (its edge into the convergent `2` is replaced by the
+fork). -/
 lemma le_one {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 1) : b = 1 := by
   rcases (show R (G := xn) (.orig 1) (.orig b) from h).cases_head with h' | ⟨v, e, -⟩
   · cases h'; rfl
@@ -269,7 +297,8 @@ theorem synergy :
     · rw [run_3, run_3]
   · rw [decided_iff_separates]
     intro h
-    refine h (true, false) (false, false) rfl (by simp [Q]) ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
+    refine h (true, false) (false, false) rfl (by simp [Q])
+      ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
     obtain rfl := le_one hb
     rw [run_1, run_1]
   · rw [decided_iff_separates]
@@ -290,8 +319,8 @@ namespace Γ
 
 namespace TipNet
 
-/-- Edges: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from `0, 1`) and is itself a tip
-of the convergent layer `3` (from `0, 2`). -/
+/-- Edges: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from `0, 1`) and is
+itself a tip of the convergent layer `3` (from `0, 2`). -/
 def adj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)]
 
 instance : DecidableRel adj := by unfold adj; infer_instance
@@ -361,18 +390,24 @@ def s₀ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) :=
     · simp [f]⟩
 
 /-- The two tips share no layer, so `(s₂, s₀)` is a compatible family. -/
-lemma tips_disjoint {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) (h' : lpt (G := tn) b ≤ lpt (G := tn) 0) : False := by
+lemma tips_disjoint {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2)
+    (h' : lpt (G := tn) b ≤ lpt (G := tn) 0) : False := by
   obtain rfl := le_two h
   rcases le_zero h' with h | h <;> exact absurd h (by decide)
 
-/-- **The tang is not the limit of its tips.** The compatible family `(s₂, s₀)` of the tips of `3` is not the
-restriction of any local forward pass at the tang: at the tang, layer `2 = 0 ∧ 1` is computed from the other tip,
-and `true ≠ false ∧ false`. -/
+/-- **The tang is not the limit of its tips.** The compatible family `(s₂, s₀)` of the tips of `3`
+is not the restriction of any local forward pass at the tang: at the tang, layer `2 = 0 ∧ 1` is
+computed from the other tip, and `true ≠ false ∧ false`. -/
 theorem tang_not_limit :
-    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3), s.res h₂ = s₂ ∧ s.res h₀ = s₀ := by
+    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3),
+        s.res h₂ = s₂ ∧ s.res h₀ = s₀ := by
   rintro ⟨s, e₂, e₀⟩
-  have v2 : s.1 ⟨2, h₂⟩ = true := congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) => r.1 ⟨(2 : Fin 4), le_rfl⟩) e₂
-  have v0 : s.1 ⟨0, h₀⟩ = false := congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) => r.1 ⟨(0 : Fin 4), le_rfl⟩) e₀
+  have v2 : s.1 ⟨2, h₂⟩ = true :=
+    congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) =>
+      r.1 ⟨(2 : Fin 4), le_rfl⟩) e₂
+  have v0 : s.1 ⟨0, h₀⟩ = false :=
+    congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) =>
+      r.1 ⟨(0 : Fin 4), le_rfl⟩) e₀
   have hin : Inner (G := tn) (tang c3) 2 := by
     refine ⟨fun hi => hi 0 (by decide), fun b' e => ?_⟩
     have k : ∀ b' : Fin 4, tn.adj b' 2 → b' = 0 ∨ b' = 1 := by decide

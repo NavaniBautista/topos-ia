@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA
 
 /-! Axiom audit: every main result may only use `propext`, `Classical.choice` and `Quot.sound`. -/

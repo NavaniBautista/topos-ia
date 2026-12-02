@@ -1,37 +1,42 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Entropy
 
 /-!
 # Shannon entropy is a non-trivial class: locally a coboundary, globally not
 
 Vigneaux, *Information structures and their cohomology* (TAC 35, 2020), §1.3, in the **concrete
-classical** case (his Ex. 2.1.1: observables are partitions of a finite set `Ω`) with **all** laws on `Ω`.
+classical** case (his Ex. 2.1.1: observables are partitions of a finite set `Ω`) with **all** laws
+on `Ω`.
 
-* Observables are partitions `r : Setoid Ω`. The joint observable of `r` and `s` is the common refinement
-  `r ⊓ s`, the certainty `⊤` is the trivial partition, and `X ≤ Y` means that `X` refines `Y`. So
-  `S_X = {Y | X ≤ Y}`, and `X` is absorbing in `S_X` (`Y ⊓ X = X`).
+* Observables are partitions `r : Setoid Ω`. The joint observable of `r` and `s` is the common
+  refinement `r ⊓ s`, the certainty `⊤` is the trivial partition, and `X ≤ Y` means that `X` refines
+  `Y`. So `S_X = {Y | X ≤ Y}`, and `X` is absorbing in `S_X` (`Y ⊓ X = X`).
 * A law is `p : Ω → ℝ`, non-negative with total mass `1` (`IsLaw`).
 * `Hs p r` is the entropy of the partition, and `act p r f = ∑_blocks P(block) f(P | block)` is
   averaged conditioning (`Entropy.avg`).
 
-We compute the cohomology with the cochains of Vigneaux's eq. (15). (That they compute
-`Ext(ℝ_S, F₁)` is Vigneaux, Props 3.2.1–3.2.2, not formalized here.) In degree 1 the cochain `f_X[Y] = H(Y)`
+We compute the cohomology with the cochains of Vigneaux's eq. (15). (That they compute `Ext(ℝ_S,
+F₁)` is Vigneaux, Props 3.2.1–3.2.2, not formalized here.) In degree 1 the cochain `f_X[Y] = H(Y)`
 is a **cocycle** (`cocycle`, Shannon's chain rule). The two halves of the dichotomy are:
 
 * **Locally trivial** (`local_coboundary`): for each fixed `X`, `H = δψ_X` on the monoid `S_X`, with
-  `ψ_X = −H(X; ·)`. This is the contracting homotopy (3.37) with the absorbing element `X`, i.e. BB15's
-  pattern `H = −δS`.
-* **Globally non-trivial** (`coboundary_eq_zero`, `entropy_class_ne_zero`): a 0-cochain that is natural
-  (`g_X = g_Y` along `X ≤ Y`) and local (`g_Y(P)` depends only on the law of `Y`) is constant on laws, because
-  `⊤ ∈ S`. Its coboundary therefore vanishes, and `H`, which is not identically zero, is not a coboundary:
-  `[H] ≠ 0` in `H¹`. The local primitives `ψ_X` cannot be glued, because the absorbing element `X` of
-  `S_X` is not the absorbing element of `S_Y`.
+  `ψ_X = −H(X; ·)`. This is the contracting homotopy (3.37) with the absorbing element `X`, i.e.
+  BB15's pattern `H = −δS`.
+* **Globally non-trivial** (`coboundary_eq_zero`, `entropy_class_ne_zero`): a 0-cochain that is
+  natural (`g_X = g_Y` along `X ≤ Y`) and local (`g_Y(P)` depends only on the law of `Y`) is
+  constant on laws, because `⊤ ∈ S`. Its coboundary therefore vanishes, and `H`, which is not
+  identically zero, is not a coboundary: `[H] ≠ 0` in `H¹`. The local primitives `ψ_X` cannot be
+  glued, because the absorbing element `X` of `S_X` is not the absorbing element of `S_Y`.
 -/
 
 open Finset Real
 
 namespace VigneauxSite
 
-open scoped Classical
 
 variable {Ω : Type*} [Fintype Ω]
 
@@ -40,9 +45,11 @@ structure IsLaw (p : Ω → ℝ) : Prop where
   nonneg : ∀ ω, 0 ≤ p ω
   sum_one : ∑ ω, p ω = 1
 
+open scoped Classical in
 /-- Entropy of a partition. -/
 noncomputable def Hs (p : Ω → ℝ) (r : Setoid Ω) : ℝ := Entropy.H p (Quotient.mk r)
 
+open scoped Classical in
 /-- Averaged conditioning by a partition. -/
 noncomputable def act (p : Ω → ℝ) (r : Setoid Ω) (f : (Ω → ℝ) → ℝ) : ℝ :=
   Entropy.avg p (Quotient.mk r) f
@@ -67,7 +74,7 @@ lemma H_eq_sum (p : Ω → ℝ) (X : Ω → α) :
   exact sum_congr rfl fun _ _ => by ring
 
 omit [Fintype α] in
-lemma mass_congr_ker {β : Type*} [Fintype β] [DecidableEq β] (p : Ω → ℝ) {X : Ω → α} {Y : Ω → β}
+lemma mass_congr_ker {β : Type*} [DecidableEq β] (p : Ω → ℝ) {X : Ω → α} {Y : Ω → β}
     (h : ∀ ω ω', X ω' = X ω ↔ Y ω' = Y ω) (ω : Ω) :
     Entropy.mass p X (X ω) = Entropy.mass p Y (Y ω) := by
   unfold Entropy.mass
@@ -81,6 +88,7 @@ lemma H_congr_ker {β : Type*} [Fintype β] [DecidableEq β] (p : Ω → ℝ) {X
 
 end Kernel
 
+open scoped Classical in
 /-- The joint observable of two partitions is their common refinement. -/
 lemma Hs_inf (p : Ω → ℝ) (r s : Setoid Ω) :
     Hs p (r ⊓ s) = Entropy.H p (Entropy.pair (Quotient.mk r) (Quotient.mk s)) := by
@@ -91,12 +99,14 @@ lemma Hs_inf (p : Ω → ℝ) (r s : Setoid Ω) :
 
 /-! ## The cocycle and the local coboundary -/
 
-/-- **Shannon's chain rule for partitions**: `H(r ⊓ s) = H(r) + r.H(s)`. With `f_X[Y] = H(Y)` this is
-the 1-cocycle equation (17) of Vigneaux, at every object `X` and every `Y, Z ∈ S_X`. -/
+open scoped Classical in
+/-- **Shannon's chain rule for partitions**: `H(r ⊓ s) = H(r) + r.H(s)`. With `f_X[Y] = H(Y)` this
+is the 1-cocycle equation (17) of Vigneaux, at every object `X` and every `Y, Z ∈ S_X`. -/
 theorem cocycle {p : Ω → ℝ} (hp : IsLaw p) (r s : Setoid Ω) :
     Hs p (r ⊓ s) = Hs p r + act p r (fun q => Hs q s) := by
   rw [Hs_inf, Entropy.chain_rule hp.nonneg]; rfl
 
+open scoped Classical in
 /-- **Locally a coboundary** (BB15's `H = −δS` pattern; the contraction (3.37) with the absorbing
 element `X`). On the monoid `S_X`, `H(Y) = Y.ψ_X − ψ_X` with `ψ_X = −H(X; ·)`, for every `Y ≥ X`. -/
 theorem local_coboundary {p : Ω → ℝ} (hp : IsLaw p) {X Y : Setoid Ω} (hXY : X ≤ Y) :
@@ -109,6 +119,7 @@ theorem local_coboundary {p : Ω → ℝ} (hp : IsLaw p) {X Y : Setoid Ω} (hXY 
 
 /-! ## Globally not a coboundary -/
 
+open scoped Classical in
 omit [Fintype Ω] in
 /-- Conditioning a law on an event of positive mass gives a law. -/
 lemma isLaw_cond [Fintype Ω] {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) (c : Quotient r)
@@ -121,6 +132,7 @@ lemma isLaw_cond [Fintype Ω] {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) (c
   · have := Entropy.sum_mass_cond (p := p) (Quotient.mk r) (fun ω : Ω => ω) hc
     rwa [Entropy.sum_mass] at this
 
+open scoped Classical in
 /-- Averaging a function that is constant on laws returns that constant. -/
 lemma act_const {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) {g : (Ω → ℝ) → ℝ} {c : ℝ}
     (hg : ∀ q, IsLaw q → g q = c) : act p r g = c := by
@@ -132,14 +144,16 @@ lemma act_const {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) {g : (Ω → ℝ
         · rw [hg _ (isLaw_cond hp r x h)]]
   rw [← sum_mul, Entropy.sum_mass, hp.sum_one, one_mul]
 
+open scoped Classical in
 /-- A **0-cochain** of the structure `S`: a value `g X P` for each observable `X ∈ S` and law `P`,
-which is **natural** (`g_X = g_Y` along each arrow `X → Y` of `S`, i.e. `X ≤ Y`) and **local** (`g_Y(P)`
-depends only on the law of `Y`). -/
+which is **natural** (`g_X = g_Y` along each arrow `X → Y` of `S`, i.e. `X ≤ Y`) and **local**
+(`g_Y(P)` depends only on the law of `Y`). -/
 structure Cochain0 (S : Set (Setoid Ω)) (g : Setoid Ω → (Ω → ℝ) → ℝ) : Prop where
   natural : ∀ X ∈ S, ∀ Y ∈ S, X ≤ Y → ∀ q, IsLaw q → g X q = g Y q
   local' : ∀ Y ∈ S, ∀ q q', IsLaw q → IsLaw q' →
     (∀ c, Entropy.mass q (Quotient.mk Y) c = Entropy.mass q' (Quotient.mk Y) c) → g Y q = g Y q'
 
+open scoped Classical in
 /-- On the certainty `⊤` every law has the same image (total mass `1`). -/
 lemma mass_top {q : Ω → ℝ} (hq : IsLaw q) (c : Quotient (⊤ : Setoid Ω)) :
     Entropy.mass q (Quotient.mk ⊤) c = 1 := by
@@ -150,6 +164,7 @@ lemma mass_top {q : Ω → ℝ} (hq : IsLaw q) (c : Quotient (⊤ : Setoid Ω)) 
     | h a => exact Quotient.sound trivial]
   exact hq.sum_one
 
+open scoped Classical in
 /-- A natural, local 0-cochain is constant on laws, because the structure contains `⊤`. -/
 lemma cochain0_const {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω → (Ω → ℝ) → ℝ}
     (hg : Cochain0 S g) {p₀ : Ω → ℝ} (h₀ : IsLaw p₀) {X : Setoid Ω} (hX : X ∈ S) :
@@ -157,16 +172,18 @@ lemma cochain0_const {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω →
   rw [hg.natural X hX ⊤ htop le_top q hq]
   exact hg.local' ⊤ htop q p₀ hq h₀ fun c => by rw [mass_top hq, mass_top h₀]
 
+open scoped Classical in
 /-- **Every 1-coboundary vanishes**: `(δg)_X[Y] = Y.g_X − g_X = 0` for a natural, local `g`. -/
 theorem coboundary_eq_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω → (Ω → ℝ) → ℝ}
     (hg : Cochain0 S g) {X : Setoid Ω} (hX : X ∈ S) (Y : Setoid Ω) {p : Ω → ℝ} (hp : IsLaw p) :
     act p Y (g X) - g X p = 0 := by
   rw [act_const hp Y (cochain0_const htop hg hp hX), cochain0_const htop hg hp hX p hp, sub_self]
 
-/-- **Shannon entropy is a non-trivial class.** If some observable `Y ∈ S` has non-zero entropy for some
-law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local 0-cochain:
-`[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This is the easy half of
-Vigneaux's computation of `H¹`; that `H¹` is spanned by `H` is not proved here. -/
+open scoped Classical in
+/-- **Shannon entropy is a non-trivial class.** If some observable `Y ∈ S` has non-zero entropy for
+some law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local 0-cochain:
+`[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This is the easy
+half of Vigneaux's computation of `H¹`; that `H¹` is spanned by `H` is not proved here. -/
 theorem entropy_class_ne_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {Y : Setoid Ω} (hY : Y ∈ S)
     {p : Ω → ℝ} (hp : IsLaw p) (hH : Hs p Y ≠ 0) :
     ¬ ∃ g, Cochain0 S g ∧
@@ -174,16 +191,18 @@ theorem entropy_class_ne_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {Y : Seto
   rintro ⟨g, hg, hδ⟩
   exact hH (by rw [hδ Y hY Y hY le_rfl p hp, coboundary_eq_zero htop hg hY Y hp])
 
-/-- An observable with two blocks of positive mass has positive entropy, so the theorem applies to any
-structure with a non-trivial observable (e.g. a fair coin). -/
+open scoped Classical in
+/-- An observable with two blocks of positive mass has positive entropy, so the theorem applies to
+any structure with a non-trivial observable (e.g. a fair coin). -/
 example : Hs (fun _ : Bool => (1 / 2 : ℝ)) (Setoid.ker id) ≠ 0 := by
   rw [Hs, H_eq_sum]
   have hm : ∀ b : Bool, Entropy.mass (fun _ : Bool => (1 / 2 : ℝ)) (Quotient.mk (Setoid.ker id))
       (Quotient.mk (Setoid.ker id) b) = 1 / 2 := by
     intro b
     unfold Entropy.mass
-    rw [show (univ.filter fun ω : Bool => Quotient.mk (Setoid.ker id) ω = Quotient.mk (Setoid.ker id) b)
-        = {b} from by ext ω; simp [Quotient.eq, Setoid.ker_def]]
+    rw [show (univ.filter fun ω : Bool =>
+        Quotient.mk (Setoid.ker id) ω = Quotient.mk (Setoid.ker id) b) = {b} by
+      ext ω; simp [Quotient.eq, Setoid.ker_def]]
     simp
   simp only [hm, Fintype.sum_bool]
   have : log (1 / 2 : ℝ) ≠ 0 := by

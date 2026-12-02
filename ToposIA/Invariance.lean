@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import Mathlib
 
 /-!
@@ -6,11 +11,11 @@ import Mathlib
 A layer with a symmetry is a `G`-set; the topos of `G`-sets is the "fibre" of the stack of §2.
 
 * `invariantSets`: the subobjects of a `G`-set `X` (the `G`-invariant subsets) form a **Boolean
-  algebra**. This is the paper's "the presheaves on a groupoid form a Boolean topos". Its atoms are the
-  orbits (`isAtom_iff`), the paper's "atoms `Zᵢ` made of irreducible `Gₐ`-sets".
-* Lemma 2.1 (`invariantSets_le`, `image_mem`, `forallImage_mem`): restriction along `φ : G' →* G` is a
-  morphism of Boolean algebras (an inclusion of Boolean subalgebras of `Set X`). The quantifiers `∃_h`
-  and `∀_h` along an equivariant map preserve invariance, so restriction commutes with them.
+  algebra**. This is the paper's "the presheaves on a groupoid form a Boolean topos". Its atoms are
+  the orbits (`isAtom_iff`), the paper's "atoms `Zᵢ` made of irreducible `Gₐ`-sets".
+* Lemma 2.1 (`invariantSets_le`, `image_mem`, `forallImage_mem`): restriction along `φ : G' →* G` is
+  a morphism of Boolean algebras (an inclusion of Boolean subalgebras of `Set X`). The quantifiers
+  `∃_h` and `∀_h` along an equivariant map preserve invariance, so restriction commutes with them.
 * The practical side, "compatible with the actions … implies that the linear part is made by
   convolutions" (§2.1):
   - `layer_equivariant_iff`: a linear layer `R^X → R^Y` is `G`-equivariant iff its weights satisfy
@@ -111,9 +116,10 @@ def layer (W : Y → X → R) (v : X → R) : Y → R := fun y => ∑ x, W y x *
 variable {R}
 
 /-- **A layer is `G`-equivariant iff its weights are `G`-invariant**, `(g v)(x) = v (g⁻¹ x)`. -/
-theorem layer_equivariant_iff [DecidableEq X] (W : Y → X → R) :
+theorem layer_equivariant_iff (W : Y → X → R) :
     (∀ (g : G) (v : X → R), layer R W (fun x => v (g⁻¹ • x)) = fun y => layer R W v (g⁻¹ • y)) ↔
       ∀ (g : G) y x, W (g • y) (g • x) = W y x := by
+  classical
   constructor
   · intro h g y x
     have := congrFun (h g (Pi.single x 1)) (g • y)
@@ -145,13 +151,17 @@ def weightsEquiv : invWeights (G := G) (X := X) (Y := Y) (R := R) ≃ₗ[R]
   left_inv _ := rfl
   right_inv φ := funext fun q => Quotient.inductionOn' q fun _ => rfl
 
+omit [Fintype X] in
 /-- **The number of free parameters of an equivariant layer is the number of orbits on `Y × X`.** -/
-theorem finrank_invWeights {K : Type*} [Field K] [Fintype Y] :
+theorem finrank_invWeights {K : Type*} [Field K] [Finite X] [Finite Y] :
     Module.finrank K (invWeights (G := G) (X := X) (Y := Y) (R := K)) =
       Nat.card (orbitRel.Quotient G (Y × X)) := by
   classical
+  have := Fintype.ofFinite X
+  have := Fintype.ofFinite Y
   have : Fintype (orbitRel.Quotient G (Y × X)) := Fintype.ofFinite _
-  rw [(weightsEquiv G X Y K).finrank_eq, Module.finrank_fintype_fun_eq_card, Nat.card_eq_fintype_card]
+  rw [(weightsEquiv G X Y K).finrank_eq, Module.finrank_fintype_fun_eq_card,
+      Nat.card_eq_fintype_card]
 
 /-- **CNNs (§2.1)**: a layer on a group `A` that commutes with translations is a convolution. -/
 theorem translation_invariant_iff_conv {A S : Type*} [AddGroup A] (W : A → A → S) :

@@ -1,25 +1,30 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Learning
 import ToposIA.Information
 
 /-!
 # Logic ↔ information
 
-A proposition `P` is also a partition of the samples, its **label** `labelOf P` (in `P` or not). The two readings of
-a point `y` of the site meet here:
+A proposition `P` is also a partition of the samples, its **label** `labelOf P` (in `P` or not). The
+two readings of a point `y` of the site meet here:
 
 * `decided_iff_le_label`: `y` decides `P` iff the states of `y` refine the label of `P`;
-* `condEnt_of_decided`, `mutualInfo_of_decided`: **if `y` decides `P`, it has full information about it**:
-  `H(P | y) = 0` and `I(y ; P) = H(P)`. The proof is Shannon's chain rule (the cocycle), nothing else.
-* `decided_iff_mutualInfo`: **conversely**, for a law that charges every sample, full information means deciding:
-  `y` decides `P` iff `I(y ; P) = H(P)`. The proof: zero entropy forces a law onto a single block
-  (`same_block_of_Hs_eq_zero`), and zero conditional entropy forces every block of `y` into a block of `P`
-  (`le_of_condEnt_eq_zero`).
+* `condEnt_of_decided`, `mutualInfo_of_decided`: **if `y` decides `P`, it has full information about
+  it**: `H(P | y) = 0` and `I(y ; P) = H(P)`. The proof is Shannon's chain rule (the cocycle),
+  nothing else.
+* `decided_iff_mutualInfo`: **conversely**, for a law that charges every sample, full information
+  means deciding: `y` decides `P` iff `I(y ; P) = H(P)`. The proof: zero entropy forces a law onto a
+  single block (`same_block_of_Hs_eq_zero`), and zero conditional entropy forces every block of `y`
+  into a block of `P` (`le_of_condEnt_eq_zero`).
 -/
 
 namespace Γ
 
 open VigneauxSite
-open scoped Classical
 
 variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
   (w : ∀ b, W b) {Ω : Type*} [Fintype Ω] (ε : Ω → ∀ b, Input b → E b)
@@ -33,7 +38,7 @@ theorem decided_iff_le_label (y : X G) (P : Set Ω) :
   rw [decided_iff_separates]
   constructor
   · intro h ω ω' (e : obs f w ε y ω = obs f w ε y ω')
-    show (ω ∈ P) = (ω' ∈ P)
+    change (ω ∈ P) = (ω' ∈ P)
     by_contra hne
     by_cases hω : ω ∈ P
     · have hω' : ω' ∉ P := fun h' => hne (by simp [hω, h'])
@@ -45,37 +50,44 @@ theorem decided_iff_le_label (y : X G) (P : Set Ω) :
     exact hω' (this ▸ hω)
 
 /-- Conditioning on a finer partition leaves no uncertainty: `r ≤ L → H(L | r) = 0` (chain rule). -/
-theorem condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) {r L : Setoid Ω} (h : r ≤ L) : condEnt p L r = 0 := by
+theorem condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) {r L : Setoid Ω} (h : r ≤ L) :
+    condEnt p L r = 0 := by
   have := cocycle hp r L
   rw [inf_eq_left.2 h] at this
   unfold condEnt
   linarith
 
 /-- **A point that decides `P` has full information about it**: `H(P | y) = 0`. -/
-theorem condEnt_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω} (hd : Decided f w ε y P) :
+theorem condEnt_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω}
+    (hd : Decided f w ε y P) :
     condEnt p (labelOf P) (states f w ε y) = 0 :=
   condEnt_eq_zero hp ((decided_iff_le_label f w ε y P).1 hd)
 
 /-- … equivalently `I(y ; P) = H(P)`. -/
-theorem mutualInfo_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω} (hd : Decided f w ε y P) :
+theorem mutualInfo_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω}
+    (hd : Decided f w ε y P) :
     mutualInfo p (states f w ε y) (labelOf P) = Hs p (labelOf P) := by
   unfold mutualInfo
   rw [condEnt_of_decided f w ε hp hd, sub_zero]
 
 /-! ## The converse: full information means deciding -/
 
+open scoped Classical in
 lemma mass_pos_of_pos {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) {ω : Ω} (h : 0 < q ω) :
     0 < Entropy.mass q (Quotient.mk r) (Quotient.mk r ω) := by
   unfold Entropy.mass
   exact lt_of_lt_of_le h (Finset.single_le_sum (f := q) (fun ω _ => hq.nonneg ω)
     (Finset.mem_filter.2 ⟨Finset.mem_univ ω, rfl⟩))
 
+open scoped Classical in
 /-- A block of positive mass under a law of zero entropy has mass `1`. -/
-lemma mass_eq_one_of_Hs_eq_zero {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) (h : Hs q r = 0) (c : Quotient r)
+lemma mass_eq_one_of_Hs_eq_zero {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) (h : Hs q r = 0)
+    (c : Quotient r)
     (hc : 0 < Entropy.mass q (Quotient.mk r) c) : Entropy.mass q (Quotient.mk r) c = 1 := by
   have hle : Entropy.mass q (Quotient.mk r) c ≤ 1 := hq.sum_one ▸ Entropy.mass_le_sum hq.nonneg _ c
   have hterm : Real.negMulLog (Entropy.mass q (Quotient.mk r) c) = 0 := by
-    have hnn : ∀ x ∈ (Finset.univ : Finset (Quotient r)), 0 ≤ Real.negMulLog (Entropy.mass q (Quotient.mk r) x) :=
+    have hnn : ∀ x ∈ (Finset.univ : Finset (Quotient r)),
+        0 ≤ Real.negMulLog (Entropy.mass q (Quotient.mk r) x) :=
       fun x _ => Real.negMulLog_nonneg (Entropy.mass_nonneg hq.nonneg _ x)
         (hq.sum_one ▸ Entropy.mass_le_sum hq.nonneg _ x)
     exact (Finset.sum_eq_zero_iff_of_nonneg hnn).1 h c (Finset.mem_univ c)
@@ -87,6 +99,7 @@ lemma mass_eq_one_of_Hs_eq_zero {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) 
     nlinarith
   linarith
 
+open scoped Classical in
 /-- **Zero entropy puts a law on a single block.** -/
 lemma same_block_of_Hs_eq_zero {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) (h : Hs q r = 0) {ω ω' : Ω}
     (hω : 0 < q ω) (hω' : 0 < q ω') : r ω ω' := by
@@ -102,6 +115,7 @@ lemma same_block_of_Hs_eq_zero {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) (
       fun x _ _ => Entropy.mass_nonneg hq.nonneg _ x
   linarith
 
+open scoped Classical in
 /-- **Zero conditional entropy forces refinement**, for a law that charges every sample:
 `H(L | r) = 0 → r ≤ L`. -/
 theorem le_of_condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 < p ω) {r L : Setoid Ω}
@@ -127,7 +141,8 @@ theorem le_of_condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 
   exact same_block_of_Hs_eq_zero hlaw L hH (hcond ω rfl) (hcond ω' (Quotient.sound hr).symm)
 
 /-- **Deciding is having full information**, for a law that charges every sample. -/
-theorem decided_iff_mutualInfo {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 < p ω) (y : X G) (P : Set Ω) :
+theorem decided_iff_mutualInfo {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 < p ω) (y : X G)
+    (P : Set Ω) :
     Decided f w ε y P ↔ mutualInfo p (states f w ε y) (labelOf P) = Hs p (labelOf P) := by
   refine ⟨mutualInfo_of_decided f w ε hp, fun h => (decided_iff_le_label f w ε y P).2 ?_⟩
   refine le_of_condEnt_eq_zero hp hpos ?_

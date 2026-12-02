@@ -1,21 +1,28 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import Mathlib
 
 /-!
 # The site of a network
 
-A network is a finite directed acyclic graph `Γ` of layers. At every layer that receives from several layers,
-Belfiore–Bennequin (§1.3) insert a **fork** `a′ → A★ → A ← a`; the resulting graph `Γ̄` is still acyclic
-(`acyclic`) and is read as a poset `C` (§1.5). `X` is `C` without the stars `A★`.
+A network is a finite directed acyclic graph `Γ` of layers. At every layer that receives from
+several layers, Belfiore–Bennequin (§1.3) insert a **fork** `a′ → A★ → A ← a`; the resulting graph
+`Γ̄` is still acyclic (`acyclic`) and is read as a poset `C` (§1.5). `X` is `C` without the stars
+`A★`.
 
-* `J`: the Grothendieck topology on `C` whose only non-trivial covers are the sieves of the tips at each `A★`;
+* `J`: the Grothendieck topology on `C` whose only non-trivial covers are the sieves of the tips at
+  each `A★`;
 * `prop_1_1_iii`, `cor_1`: sheaves on `(C, J)` are the presheaves on `X`;
-* `prop_1_2`, `cor_2`: … which are the sheaves on `X` for the lower Alexandrov topology. So the **topos of the
-  network** is `Sh(X)`;
-* Thm 1.2 (`isMax_cases`, `isMin_cases` and converses): maximal points are inputs or tangs, minimal points are
-  outputs or tips; `divergence`: the only divergences happen at tips.
+* `prop_1_2`, `cor_2`: … which are the sheaves on `X` for the lower Alexandrov topology. So the
+  **topos of the network** is `Sh(X)`;
+* Thm 1.2 (`isMax_cases`, `isMin_cases` and converses): maximal points are inputs or tangs, minimal
+  points are outputs or tips; `divergence`: the only divergences happen at tips.
 
-The poset reading is the one under which these statements hold; the functioning of the network is built on it in
-`ToposIA.Functioning`.
+The poset reading is the one under which these statements hold; the functioning of the network is
+built on it in `ToposIA.Functioning`.
 -/
 
 open Relation
@@ -77,7 +84,7 @@ instance : DecidableRel (E (G := G)) := fun u v => by
 abbrev R : Fork G → Fork G → Prop := ReflTransGen E
 
 lemma E_irrefl (u : Fork G) : ¬ E u u := by
-  cases u <;> simp [E]; exact fun h => (G.no_loop _ h).elim
+  cases u <;> simp only [E, not_false_eq_true]; exact fun h => (G.no_loop _ h.1).elim
 
 lemma reach_orig {a : G.V} {w : Fork G} (h : R (.orig a) w) :
     ∃ b, w = .orig b ∧ ReflTransGen G.adj a b := by
@@ -85,7 +92,7 @@ lemma reach_orig {a : G.V} {w : Fork G} (h : R (.orig a) w) :
   | refl => exact ⟨a, rfl, .refl⟩
   | @tail w₁ w₂ _ e ih =>
     obtain ⟨b, rfl, hb⟩ := ih
-    cases w₂ <;> simp [E] at e
+    cases w₂ <;> simp only [E] at e
     exact ⟨_, rfl, hb.tail e.1⟩
 
 lemma into_tang {w : Fork G} {a h} (p : R w (.tang a h)) : w = .tang a h := by
@@ -107,7 +114,7 @@ theorem acyclic {u v : Fork G} (h₁ : R u v) (h₂ : R v u) : u = v := by
   | star a h =>
     rcases h₂.cases_tail with h' | ⟨w, hvw, e⟩
     · exact h'
-    · cases w <;> simp [E] at e
+    · cases w <;> simp only [E] at e
       subst e; cases into_tang (h₁.trans hvw)
 
 /-- §1.3, §1.5: C = C(Γ̄) as a poset: an arrow `u → v` in C iff a path `v ⇝ u` in Γ̄
@@ -192,7 +199,7 @@ lemma E_of_covBy {x y : X G} (t : ∀ a, x.1 = .orig a → ¬ Tip a) (h : x ⋖ 
   rcases (show R y.1 x.1 from h.le).cases_tail with h' | ⟨w, p, e⟩
   · exact (h.ne (Subtype.ext h')).elim
   · have hw : ∀ a c, w ≠ .star a c := by
-      rintro a c rfl; cases hx : x.1 <;> simp [hx, E] at e; exact t _ hx ⟨a, e, c⟩
+      rintro a c rfl; cases hx : x.1 <;> simp only [E, ne_eq, hx] at e; exact t _ hx ⟨a, e, c⟩
     have := eq_of_le_of_not_lt (show (⟨w, hw⟩ : X G) ≤ y from p) (h.2 (lt_of_E e))
     exact this ▸ e
 
@@ -219,7 +226,7 @@ lemma le_star {V : Fork G} {a h} (f : V ≤ .star a h) :
     V = .star a h ∨ ∃ x, G.adj x a ∧ V ≤ .orig x := by
   rcases (show R (.star a h) V from f).cases_head with h' | ⟨w, e, p⟩
   · exact .inl h'.symm
-  · cases w <;> simp [E] at e
+  · cases w <;> simp only [E] at e
     exact .inr ⟨_, e, p⟩
 
 /-- §1.3: "in every object x of C the only covering is the full category C|x, except when x is
@@ -240,7 +247,7 @@ def J : GrothendieckTopology (Fork G) where
     | star a h =>
       rcases le_star f.le with rfl | ⟨x, e, hV⟩
       · intro y e'
-        show S (homOfLE (tine_le h e') ≫ f)
+        change S (homOfLE (tine_le h e') ≫ f)
         exact Subsingleton.elim (homOfLE (tine_le h e')) (homOfLE (tine_le h e') ≫ f) ▸ hS y e'
       · rw [S.pullback_eq_top_of_mem
           (Subsingleton.elim (homOfLE hV ≫ homOfLE (tine_le h e)) f ▸
@@ -261,7 +268,8 @@ lemma restrict_isEquivalence {C D : Type} [PartialOrder C] [Preorder D] (F : C �
     [F.Full] [F.Faithful] (K : GrothendieckTopology D) [F.IsCoverDense K]
     (hK : ∀ {x} (S : Sieve (F.obj x)), S ∈ K _ → S (𝟙 _)) :
     (sheafToPresheaf K (Type) ⋙ (Functor.whiskeringLeft _ _ _).obj F.op).IsEquivalence := by
-  have h {x} (S : Sieve x) : S.functorPushforward F ∈ K (F.obj x) ↔ S ∈ (⊥ : GrothendieckTopology C) x := by
+  have h {x} (S : Sieve x) :
+      S.functorPushforward F ∈ K (F.obj x) ↔ S ∈ (⊥ : GrothendieckTopology C) x := by
     rw [GrothendieckTopology.bot_covering]
     refine ⟨fun h => ?_, fun h => by subst h; rw [Sieve.functorPushforward_top]; exact K.top_mem _⟩
     obtain ⟨z, g, k, hg, -⟩ := hK _ h
@@ -280,18 +288,24 @@ instance : (ι G).Faithful := ⟨fun _ => Subsingleton.elim _ _⟩
 
 instance : (ι G).IsCoverDense (J G) := ⟨fun U => by
   cases U with
-  | star a h => exact fun x _ => Presieve.in_coverByImage (ι G) (X := .star a h) (Y := ⟨.orig x, by simp⟩) _
-  | _ => exact (Sieve.id_mem_iff_eq_top).1 (Presieve.in_coverByImage (ι G) (Y := ⟨_, by simp⟩) (𝟙 _))⟩
+  | star a h =>
+    exact fun x _ => Presieve.in_coverByImage (ι G) (X := .star a h)
+      (Y := ⟨.orig x, by simp⟩) _
+  | _ =>
+    exact (Sieve.id_mem_iff_eq_top).1
+      (Presieve.in_coverByImage (ι G) (Y := ⟨_, by simp⟩) (𝟙 _))⟩
 
 variable (G) in
 /-- Prop. 1.1 (ii): "every presheaf on C induces a presheaf on C_X". -/
-abbrev restrict : ((Fork G)ᵒᵖ ⥤ Type) ⥤ ((X G)ᵒᵖ ⥤ Type) := (Functor.whiskeringLeft _ _ _).obj (ι G).op
+abbrev restrict : ((Fork G)ᵒᵖ ⥤ Type) ⥤ ((X G)ᵒᵖ ⥤ Type) :=
+    (Functor.whiskeringLeft _ _ _).obj (ι G).op
 
 /-- Prop. 1.1 (iii): "for every presheaf on C_X, there exists a unique sheaf on C which induces
 it" — restriction from sheaves on (C, J) to presheaves on C_X is an equivalence. -/
 theorem prop_1_1_iii : (sheafToPresheaf (J G) (Type) ⋙ restrict G).IsEquivalence :=
   restrict_isEquivalence (ι G) (J G) fun {x} _ h => by
-    obtain ⟨u | u | u, hu⟩ := x <;> first | exact (hu _ _ rfl).elim | exact Sieve.id_mem_iff_eq_top.2 h
+    obtain ⟨u | u | u, hu⟩ := x <;>
+      first | exact (hu _ _ rfl).elim | exact Sieve.id_mem_iff_eq_top.2 h
 
 /-- Corollary of Prop. 1.1: "C∼ is naturally equivalent to the category of presheaves C_X^∧". -/
 noncomputable def cor_1 : Sheaf (J G) (Type) ≌ ((X G)ᵒᵖ ⥤ Type) :=
@@ -305,9 +319,11 @@ variable (G) in
 /-- The basis `U_α = {β ≤ α}` of the Alexandrov topology. -/
 abbrev U : X G ⥤ TopologicalSpace.Opens (XTop G) :=
   Monotone.functor (f := fun α => ⟨Set.Iic (Topology.WithLowerSet.toLowerSet α),
-    Topology.IsLowerSet.isOpen_iff_isLowerSet.2 (isLowerSet_Iic _)⟩) fun _ _ h => Set.Iic_subset_Iic.2 h
+    Topology.IsLowerSet.isOpen_iff_isLowerSet.2 (isLowerSet_Iic _)⟩)
+    fun _ _ h => Set.Iic_subset_Iic.2 h
 
-instance : (U G).Full := ⟨fun f => ⟨homOfLE (Set.Iic_subset_Iic.1 (show Set.Iic _ ⊆ Set.Iic _ from f.le)), rfl⟩⟩
+instance : (U G).Full :=
+  ⟨fun f => ⟨homOfLE (Set.Iic_subset_Iic.1 (show Set.Iic _ ⊆ Set.Iic _ from f.le)), rfl⟩⟩
 instance : (U G).Faithful := ⟨fun _ => Subsingleton.elim _ _⟩
 
 instance : (U G).IsCoverDense (Opens.grothendieckTopology (XTop G)) := ⟨fun V x hx =>
@@ -330,7 +346,8 @@ theorem prop_1_2 :
 in the ordinary topological sense, for the (lower) Alexandrov topology". -/
 noncomputable def cor_2 : Sheaf (J G) (Type) ≌ Sheaf (Opens.grothendieckTopology (XTop G)) (Type) :=
   haveI := prop_1_2 (G := G)
-  cor_1.trans (sheafToPresheaf _ (Type) ⋙ (Functor.whiskeringLeft _ _ _).obj (U G).op).asEquivalence.symm
+  cor_1.trans
+    (sheafToPresheaf _ (Type) ⋙ (Functor.whiskeringLeft _ _ _).obj (U G).op).asEquivalence.symm
 
 end Topos
 

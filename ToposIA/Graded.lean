@@ -1,19 +1,25 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import Mathlib
 
 /-!
 # Belfiore–Bennequin, Lemma 3.2 with graded truth (Appendix A with `Ω = [0,1]`)
 
-In the model of Lemma 2.4 (`λ = f(−)`, `τ' = f⁻¹(−)` for the map `f : X' → X` from samples to states),
-Lemma 3.2 for a proposition `P'` ("`λ¬P'` excludes `λP'`") fails as soon as one state contains samples
-of `P'` and of `¬P'`. Here:
+In the model of Lemma 2.4 (`λ = f(−)`, `τ' = f⁻¹(−)` for the map `f : X' → X` from samples to
+states), Lemma 3.2 for a proposition `P'` ("`λ¬P'` excludes `λP'`") fails as soon as one state
+contains samples of `P'` and of `¬P'`. Here:
 
-* **the crisp criterion** (`lemma_3_2_iff`): Lemma 3.2 holds for `P'` iff no state is **mixed**, iff `P'`
-  is saturated (`f⁻¹(f P') = P'`);
-* **the graded defect** `δ(P') = Σ_{x : f x mixed} w x` for a finite weighted sample, and the graded truth
-  `1 − δ/μ ∈ [0,1]` of Lemma 3.2. Then: `δ = 0` iff Lemma 3.2 holds (full support, `defect_eq_zero_iff`);
-  `δ(¬P') = δ(P')` (`defect_compl`); `δ(P' ∪ Q') ≤ δ(P') + δ(Q')` (`defect_union_le`); and coarsening the
-  states can only increase it (`defect_le_comp`): a data-processing inequality, so along a map of state
-  spaces decidedness can only be lost. Injective state maps decide everything (`defect_injective`).
+* **the crisp criterion** (`lemma_3_2_iff`): Lemma 3.2 holds for `P'` iff no state is **mixed**, iff
+  `P'` is saturated (`f⁻¹(f P') = P'`);
+* **the graded defect** `δ(P') = Σ_{x : f x mixed} w x` for a finite weighted sample, and the graded
+  truth `1 − δ/μ ∈ [0,1]` of Lemma 3.2. Then: `δ = 0` iff Lemma 3.2 holds (full support,
+  `defect_eq_zero_iff`); `δ(¬P') = δ(P')` (`defect_compl`); `δ(P' ∪ Q') ≤ δ(P') + δ(Q')`
+  (`defect_union_le`); and coarsening the states can only increase it (`defect_le_comp`): a
+  data-processing inequality, so along a map of state spaces decidedness can only be lost. Injective
+  state maps decide everything (`defect_injective`).
 
 On a network, `ToposIA.Logic` applies this with `f = obs y`.
 -/
@@ -90,7 +96,8 @@ theorem defect_union_le (hw : ∀ x, 0 ≤ w x) (P' Q' : Set X') :
   classical
   unfold defect
   calc ∑ x ∈ univ.filter (fun x => f x ∈ mixed f (P' ∪ Q')), w x
-      ≤ ∑ x ∈ univ.filter (fun x => f x ∈ mixed f P') ∪ univ.filter (fun x => f x ∈ mixed f Q'), w x := by
+      ≤ ∑ x ∈ univ.filter (fun x => f x ∈ mixed f P') ∪
+          univ.filter (fun x => f x ∈ mixed f Q'), w x := by
         refine sum_le_sum_of_subset_of_nonneg (fun x hx => ?_) fun x _ _ => hw x
         simp only [mem_filter, mem_univ, true_and, mem_union] at hx ⊢
         exact mixed_union f P' Q' hx

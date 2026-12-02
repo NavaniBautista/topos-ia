@@ -104,7 +104,7 @@ datos.
 
 | Revisor | Ataque | Veredicto | Acción |
 |---|---|---|---|
-| auditor de Lean | ¿todo nombre citado en la documentación existe? (script con `#check` de cada identificador) | 2 referencias rotas: `Errata.product_not_functorial`, `lemma_3_2_model_false` | corregidas |
+| auditor de Lean | ¿todo nombre citado en la documentación existe? (script con `#check` de cada identificador) | 2 referencias rotas (Errata.product_not_functorial y lemma_3_2_model_false, nombres que no existían) | corregidas |
 | auditor de Lean | pruebas de mutación: `Decided := True`, sin ecuaciones de capa, `states := ⊤`, `Hs := 0`, `J` trivial en `A★`, `mixing := 0`, sin la arista tang → capa | los 7 mutantes rompen la compilación | ninguna. Matiz: rompen en la primera prueba que los usa; la garantía semántica la dan los ejemplos con números (`nonvacuous`, `information_lost_and_recovered`, `tang_not_limit`), que serían falsos bajo cada mutante |
 | ingeniero | ¿compila un clon limpio con sólo lo versionado? | sí: `./build.sh` pasa en el clon | ninguna; falta `LICENSE` (decisión del autor) |
 | practicante de ML | `Trainable` usa `fwd (F ω)` (datos absorbidos en las capas), sin relación demostrada con `run` y los estados | cierto | `run_eq_fwd`, `states_layer_fwd`: el paso absorbido es la corrida de la pregavilla y los estados son su núcleo |

@@ -10,7 +10,7 @@ teoremas no son vacíos.
 | Fase | Crítica que responde | Entregable Lean | Criterio |
 |---|---|---|---|
 | F0 | errores factuales | docstrings de `Errata`/`ANALISIS` (la red `res` es `0→1→2→3, 1→3`, puntas 1 y 2) | revisión línea por línea |
-| F1 | "el contraejemplo del producto no está formalizado" | `Errata.product_not_functorial`: en el orden parcial, el producto de BB en la tang obliga a `proj₂ = f ∘ proj₁`; con `Bool` es falso | teorema sin hipótesis ocultas |
+| F1 | "el contraejemplo del producto no está formalizado" | `product_not_functorial` (en `Errata`): en el orden parcial, el producto de BB en la tang obliga a `proj₂ = f ∘ proj₁`; con `Bool` es falso | teorema sin hipótesis ocultas |
 | F2 | "el topos no se usa" | `Gluing`: en cada tang, **los estados de la tang son el ínfimo de los estados de sus puntas** (la cubierta de `J` en `A★`), y la entropía en la fusión obedece la regla de la cadena de las puntas | usa las bifurcaciones y la cubierta de `J`; falso para un punto arbitrario |
 | F3 | "la lógica es externa" | `Internal`: subfuntores `D` (imagen de los datos) ⊆ `X^w`, `D_P` y `M_P = D_P ⊓ D_¬P` (estados mezclados). Valores de verdad: `Subfunctor (⊤) ≃o LowerSet X`. **El soporte de `M_P` es `undecided P`** | `undecided` deja de ser una analogía |
 | F4 | "con activaciones reales todo es vacío" | `Examples`: (i) una red concreta donde una capa decide y otra no, con entropía estrictamente menor; (ii) **ruido como entrada**: una capa `dato xor ruido` no decide nada y tiene información mutua 0 con el dato | teoremas con números concretos |

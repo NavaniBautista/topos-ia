@@ -1,24 +1,31 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import ToposIA.Examples
 
 /-!
 # The activity gavilla at `A★`: the limit over the tips, made explicit
 
-`ToposIA.Functioning` extends the functioning presheaf `X^w` (on `X`, without the stars) to a gavilla `S` on the
-site `(C, J)` through the abstract equivalence `cor_1`. Here its value at a star `A★` is computed:
+`ToposIA.Functioning` extends the functioning presheaf `X^w` (on `X`, without the stars) to a
+gavilla `S` on the site `(C, J)` through the abstract equivalence `cor_1`. Here its value at a star
+`A★` is computed:
 
 * `tipSieve_mem`: the tines `a' → A★` generate a covering sieve of `J`;
-* `sheaf_star`: **for any gavilla on `(C, J)`, a section at `A★` is the same as a compatible family of sections at
-  the tips** (unique gluing), compatibility meaning agreement below any two tips. This is the sheaf condition for
-  the only non-trivial covering of `J`, written out;
-* `ψ`, `ψ_res`: the values of the activity gavilla at the points of `X` are the local forward passes, compatibly
-  with restriction;
-* `tang_to_star_injective`: the restriction `S(A) → S(A★)` from the tang to the star is **injective** (a local pass
-  at the tang is determined by the tips, `Loc.ext_tang`);
-* `TipNet.tang_to_star_not_surjective`: and **not surjective** in general: on the network `tn` some section at
-  `A★`, a compatible family of tips, is not the restriction of any section at the tang (`TipNet.tang_not_limit`).
+* `sheaf_star`: **for any gavilla on `(C, J)`, a section at `A★` is the same as a compatible family
+  of sections at the tips** (unique gluing), compatibility meaning agreement below any two tips.
+  This is the sheaf condition for the only non-trivial covering of `J`, written out;
+* `ψ`, `ψ_res`: the values of the activity gavilla at the points of `X` are the local forward
+  passes, compatibly with restriction;
+* `tang_to_star_injective`: the restriction `S(A) → S(A★)` from the tang to the star is
+  **injective** (a local pass at the tang is determined by the tips, `Loc.ext_tang`);
+* `TipNet.tang_to_star_not_surjective`: and **not surjective** in general: on the network `tn` some
+  section at `A★`, a compatible family of tips, is not the restriction of any section at the tang
+  (`TipNet.tang_not_limit`).
 
-So BB's `A★` is the bare limit over the tips, and the tang `A` is that limit cut down by the layer equations among
-the tips: the fork separates the two, and the gavilla sees both.
+So BB's `A★` is the bare limit over the tips, and the tang `A` is that limit cut down by the layer
+equations among the tips: the fork separates the two, and the gavilla sees both.
 -/
 
 open CategoryTheory Opposite Presieve
@@ -37,14 +44,15 @@ def tine (x : Tips a) : (Fork.orig x.1 : Fork G) ⟶ Fork.star a h := homOfLE (t
 
 /-- The tines generate a covering sieve of `J` at `A★`. -/
 lemma tipSieve_mem :
-    Sieve.generate (ofArrows (fun x : Tips a => (Fork.orig x.1 : Fork G)) (tine h)) ∈ J G (.star a h) := by
+    Sieve.generate (ofArrows (fun x : Tips a => (Fork.orig x.1 : Fork G)) (tine h)) ∈
+      J G (.star a h) := by
   have : Cov (Fork.star a h)
       (Sieve.generate (ofArrows (fun x : Tips a => (Fork.orig x.1 : Fork G)) (tine h))) :=
     fun x e => ⟨_, 𝟙 _, _, ofArrows.mk (⟨x, e⟩ : Tips a), Category.id_comp _⟩
   exact this
 
-/-- **The sheaf condition at `A★`, explicitly.** For a gavilla `F` on `(C, J)`, every family of sections at the
-tips that agrees below any two tips glues to a unique section at `A★`. -/
+/-- **The sheaf condition at `A★`, explicitly.** For a gavilla `F` on `(C, J)`, every family of
+sections at the tips that agrees below any two tips glues to a unique section at `A★`. -/
 theorem sheaf_star (F : Sheaf (J G) (Type)) (s : ∀ i : Tips a, F.obj.obj (op (Fork.orig i.1)))
     (hs : ∀ (i j : Tips a) (Z : Fork G) (hi : Z ≤ .orig i.1) (hj : Z ≤ .orig j.1),
       F.obj.map (homOfLE hi).op (s i) = F.obj.map (homOfLE hj).op (s j)) :
@@ -84,7 +92,8 @@ lemma ψ_surjective (y : X G) : Function.Surjective (ψ f w y) :=
 
 /-- `ψ` commutes with restriction. -/
 lemma ψ_res {x y : X G} (hxy : x ≤ y) (s : (activitySheaf f w).obj.obj (op y.1)) :
-    ψ f w x ((activitySheaf f w).obj.map (homOfLE (show x.1 ≤ y.1 from hxy)).op s) = (ψ f w y s).res hxy := by
+    ψ f w x ((activitySheaf f w).obj.map (homOfLE (show x.1 ≤ y.1 from hxy)).op s) =
+      (ψ f w y s).res hxy := by
   exact NatTrans.naturality_apply (activitySheaf_restrict (f := f) (w := w)).hom (homOfLE hxy).op s
 
 lemma star_le_tang {a : G.V} (h : Conv a) : (Fork.star a h : Fork G) ≤ .tang a h := .single rfl
@@ -127,15 +136,16 @@ def fam (i : Tips (G := tn) 3) : Loc (G := tn) (E := fun _ => Bool) f (fun _ => 
 lemma fam_two : fam ⟨2, by decide⟩ = s₂ := Subtype.ext (funext fun _ => by simp [fam, s₂])
 lemma fam_zero : fam ⟨0, by decide⟩ = s₀ := Subtype.ext (funext fun _ => by simp [fam, s₀])
 
-/-- **The tang is strictly smaller than the star**: some section of the activity gavilla at `A★` (a compatible
-family of tips) is not the restriction of any section at the tang `A`. -/
+/-- **The tang is strictly smaller than the star**: some section of the activity gavilla at `A★` (a
+compatible family of tips) is not the restriction of any section at the tang `A`. -/
 theorem tang_to_star_not_surjective :
     ¬ Function.Surjective ((activitySheaf (G := tn) (E := fun _ => Bool) f (fun _ => ())).obj.map
       (homOfLE (star_le_tang c3)).op) := by
   intro hsurj
   set S := activitySheaf (G := tn) (E := fun _ => Bool) f (fun _ => ())
   -- lift the family to the gavilla and glue it at the star
-  choose σ hσ using fun i : Tips (G := tn) 3 => ψ_surjective (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt i.1) (fam i)
+  choose σ hσ using fun i : Tips (G := tn) 3 =>
+    ψ_surjective (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt i.1) (fam i)
   obtain ⟨t, ht, -⟩ := sheaf_star c3 S σ fun i j Z hi hj => by
     by_cases hij : i = j
     · subst hij; rfl
@@ -150,7 +160,9 @@ theorem tang_to_star_not_surjective :
       · exact hij rfl
   obtain ⟨u, hu⟩ := hsurj t
   -- the local pass at the tang restricts to the family at both tips
-  have key : ∀ i : Tips (G := tn) 3, (ψ (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3) u).res (tip_le_tang c3 i.2) = fam i := by
+  have key : ∀ i : Tips (G := tn) 3,
+      (ψ (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3) u).res (tip_le_tang c3 i.2) =
+        fam i := by
     intro i
     rw [← ψ_res, ← hσ i, ← ht i, ← hu]
     congr 1

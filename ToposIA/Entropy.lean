@@ -1,12 +1,17 @@
+/-
+Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
+Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+Authors: Jorge Navani Bautista Serrano
+-/
 import Mathlib
 
 /-!
 # Shannon entropy on a finite sample space: the chain rule and averaged conditioning
 
-The classical information structures of Baudot–Bennequin (*The homological nature of entropy*, Entropy
-17 (2015)) and Vigneaux (*Information structures and their cohomology*, TAC 35 (2020)): observables are
-functions `X : Ω → α` on a finite sample space `Ω`, and a law is a function `p : Ω → ℝ` (non-negative,
-summing to `1` where it matters).
+The classical information structures of Baudot–Bennequin (*The homological nature of entropy*,
+Entropy 17 (2015)) and Vigneaux (*Information structures and their cohomology*, TAC 35 (2020)):
+observables are functions `X : Ω → α` on a finite sample space `Ω`, and a law is a function `p : Ω →
+ℝ` (non-negative, summing to `1` where it matters).
 
 * `mass p X x = P(X = x)`.
 * `H p X = ∑ₓ negMulLog P(X = x) = −∑ₓ P(X = x) log P(X = x)` (natural logarithm).
@@ -16,15 +21,15 @@ summing to `1` where it matters).
   observable `X` on functions of the law (BB15 eq. (1); Vigneaux eq. (16) with `α = 1`).
 
 Main results:
-* `chain_rule`: `H(X,Y) = H(X) + X.H(Y)`, Shannon's equation. In cohomological terms it is the 1-cocycle
-  equation `0 = X.f[Y] − f[XY] + f[X]` (Vigneaux (17)) for `f = H`.
+* `chain_rule`: `H(X,Y) = H(X) + X.H(Y)`, Shannon's equation. In cohomological terms it is the
+  1-cocycle equation `0 = X.f[Y] − f[XY] + f[X]` (Vigneaux (17)) for `f = H`.
 * `avg_avg`: `X.(Y.f) = (X,Y).f`, so averaged conditioning is an action of the monoid of observables
   (the associativity `(S′S).F = S′.(S.F)` of BB15).
 * `H_nonneg`, `H_const`: entropy is non-negative and vanishes on a constant observable.
 
-*Idea of the chain rule.* The joint mass factors as `P(X=x, Y=y) = P(X=x) · P(Y=y | X=x)` (`mass_pair`).
-`negMulLog` turns this product into a sum (`Real.negMulLog_mul`), and the conditional masses add up to
-`1` (`sum_mass_cond`).
+*Idea of the chain rule.* The joint mass factors as `P(X=x, Y=y) = P(X=x) · P(Y=y | X=x)`
+(`mass_pair`). `negMulLog` turns this product into a sum (`Real.negMulLog_mul`), and the conditional
+masses add up to `1` (`sum_mass_cond`).
 -/
 
 open Finset Real
@@ -97,7 +102,8 @@ lemma sum_mass_cond {p : Ω → ℝ} (X : Ω → α) (Y : Ω → β) {x : α} (h
   rw [← sum_filter, ← sum_div]
   exact div_self hx
 
-/-- **Shannon's chain rule** `H(X,Y) = H(X) + X.H(Y)`: the entropy is a 1-cocycle (Vigneaux (17)). -/
+/-- **Shannon's chain rule** `H(X,Y) = H(X) + X.H(Y)`: the entropy is a 1-cocycle (Vigneaux (17)).
+-/
 theorem chain_rule {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) (X : Ω → α) (Y : Ω → β) :
     H p (pair X Y) = H p X + avg p X (fun q => H q Y) := by
   simp only [H, avg, Fintype.sum_prod_type, mass_pair hp, negMulLog_mul, sum_add_distrib, ← mul_sum,
