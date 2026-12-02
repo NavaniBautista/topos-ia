@@ -13,7 +13,7 @@ Main results.
 
 * `decided_iff_saturated`, `decided_iff_lemma_3_2`: three equivalent readings of "the layer knows `P`";
 * `decided_mono`: decided propositions propagate **up** the site: if `x ≤ y` decides `P`, so does `y`;
-* `undecided`: the points that do not decide `P` form an open of `X`, a truth value of the topos `Sh(X)`;
+* `undecided`: the points that do not decide `P` form an open of `X` (a global truth value of `Sh(X)`, informally);
 * `decided_of_coarsening`: states obtained by clustering what a point sees can only decide less;
 * `decided_compl`, `decided_union`, `decided_inter`, `decided_univ`: at each point the decided propositions form a
   Boolean algebra (the truth of a layer is classical on what it decides);
@@ -75,9 +75,9 @@ theorem decided_of_coarsening {y : X G} {S : Type*} (g : Loc f w y → S) {P : S
   rw [h] at hsub
   exact Set.image_eq_empty.1 (Set.subset_empty_iff.1 hsub)
 
-/-- **Undecidedness is a truth value of the topos.** The points of the site that do not decide `P` form a lower set
-of `X`, i.e. an open of the Alexandrov space of the network, i.e. a truth value of `Sh(X)` (a subobject of the
-terminal gavilla). The external logic of the data (`Decided`) is thus read inside the topos. -/
+/-- **Undecidedness is an open of the network.** The points of the site that do not decide `P` form a lower set
+of `X`, i.e. an open of the Alexandrov space of the network. By standard topos theory the opens are the global truth
+values of `Sh(X)` (subobjects of the terminal gavilla); that identification is **not** formalized here. -/
 def undecided (P : Set Ω) : LowerSet (X G) where
   carrier := {y | ¬ Decided f w ε y P}
   lower' := fun _ _ hba ha hb => ha (decided_mono f w ε hba hb)

@@ -22,10 +22,11 @@ layer maps), any weights `w`, and any finite dataset `Ω` with any probability l
    site; and as soon as some point has positive
    entropy, entropy is a non-trivial class of the information structure of the network.
 6. **Learning.** "A point decides `P`" is exactly the Boolean truth of a quantitative-logic formula whose smooth
-   values form a loss converging to it at rate `k · log 2 / p`.
+   values converge to it at rate `k · log 2 / p` (smooth in the atoms, not in the weights).
 
 Each item is one of the theorems of the library, specialized; the point of this file is that they are statements
-about **one** object (the network on its data) and can be stated together.
+about **one** object (the network on its data) and can be stated together. Items 3–6 use only the order of `X` and
+the cone `obs`; the topology `J` enters only through item 1.
 -/
 
 open CategoryTheory

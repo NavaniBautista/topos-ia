@@ -22,12 +22,14 @@ la información. El resumen del artículo afirmaba una unificación que el códi
 
 Además había un error de fondo en la lectura de BB:
 
-* **El funcionamiento nunca fue una pregavilla sobre el sitio.** En BB §1.3 el valor de `X^w` en una *tang* `A`
-  se describe como el **producto** de las actividades de las puntas (tips) que llegan a `A`. Con el producto, las
-  restricciones no son compatibles: dos puntas de una misma bifurcación pueden estar conectadas por un camino
-  (red residual `0 → 1 → 2`, `0, 2 → 3`), y entonces una familia arbitraria del producto no proviene de ningún
-  paso hacia adelante. Lo correcto es el **límite**: familias de las puntas que son compatibles, es decir,
-  pasos hacia adelante locales en `↓y`.
+* **El funcionamiento nunca fue una pregavilla sobre el sitio.** En BB §1.3, sobre `A★` y `A` se pone el
+  **producto** de las actividades que llegan, con las proyecciones como restricciones. Eso es coherente en la
+  categoría *libre* sobre `Γ̄`. Pero BB necesitan leer `C` como un orden parcial para sus corolarios de topos, y en
+  un orden parcial falla: en la red residual `0 → 1 → 2`, `0, 2 → 3` hay dos caminos de la tang a la punta `2`. La
+  restricción tendría que ser a la vez la proyección y la capa aplicada a otra proyección, y para una familia
+  arbitraria del producto esas dos cosas no coinciden. Lo correcto es el **límite**: familias compatibles, es decir,
+  pasos hacia adelante locales en `↓y`. (Este contraejemplo está argumentado aquí pero **no** formalizado en Lean;
+  sí lo está `not_thin`.)
 
 Las erratas de BB que ya estaban demostradas se conservan (`ToposIA/Errata.lean`):
 
@@ -58,10 +60,10 @@ De ese único objeto se leen la lógica, la información, la simetría y el apre
 | Topos | `cor_2`: gavillas en `(C, J)` ≃ gavillas en el espacio de Alexandrov `X`; `J_eq_gen`: `J` es la topología generada por las bifurcaciones | `Site`, `NetGeneration` |
 | Funcionamiento | `sectionsEquiv`: secciones globales de `X^w` ≃ familias que cumplen todas las ecuaciones de capa; `section_input_unique`: el paso hacia adelante es la única sección con esas entradas; `activitySheaf`: el funcionamiento como gavilla en el topos | `Functioning` |
 | Datos | `obs_res`: las observables forman un cono sobre `X^w`; `states_mono`: las particiones se hacen más gruesas al bajar | `Data` |
-| Lógica | `decided_mono`: lo que decide un punto lo decide todo punto por encima; `decided_compl/union/inter`: en cada punto lo decidido es un álgebra de Boole; `undecided`: lo no decidido es un abierto de `X`, es decir, **un valor de verdad del topos**; `truth_monotone`: la verdad graduada del Lema 3.2 crece hacia las entradas; `classical_shadow`: los valores de verdad regulares de `Sh(X)` son los subconjuntos de salidas y puntas | `Logic` |
-| Información | `entropy_monotone`: `H(states)` crece hacia las entradas; `mutualInfo_monotone`: la información sobre **cualquier** etiqueta crece hacia las entradas (procesamiento de datos a lo largo de la red); `network_entropy_class_ne_zero`: la entropía es una clase no trivial de la estructura de información de la red | `Information`, `Conditioning` |
+| Lógica | `decided_mono`: lo que decide un punto lo decide todo punto por encima; `decided_compl/union/inter`: en cada punto lo decidido es un álgebra de Boole; `undecided`: lo no decidido es un abierto de `X` (informalmente, un valor de verdad global de `Sh(X)`; esa identificación no está formalizada); `truth_monotone`: la verdad graduada del Lema 3.2 crece hacia las entradas; `classical_shadow`: los valores de verdad regulares de `Sh(X)` son los subconjuntos de salidas y puntas | `Logic` |
+| Información | `entropy_monotone`: `H(states)` crece hacia las entradas; `mutualInfo_monotone`: la información sobre **cualquier** etiqueta crece hacia las entradas (procesamiento de datos a lo largo de la red); `network_entropy_class_ne_zero`: la entropía es una clase no trivial (la mitad fácil de Vigneaux: equivale a `H ≠ 0`) | `Information`, `Conditioning` |
 | Simetría | `decided_invariant`: una capa invariante sólo decide proposiciones invariantes | `Symmetry` |
-| Aprendizaje | `decided_iff_semB`: "y decide P" ⟺ verdad booleana de una fórmula de lógica cuantitativa; `decided_loss_approx`: su valor suave (una pérdida diferenciable) aproxima el criterio con error `k·log 2/p` | `Learning` |
+| Aprendizaje | `decided_iff_semB`: "y decide P" ⟺ verdad booleana de una fórmula de lógica cuantitativa; `decided_loss_approx`: su valor suave aproxima el criterio con error `k·log 2/p` (suave en los átomos, **no** en los pesos) | `Learning` |
 
 `ToposIA/Main.lean` enuncia **un solo teorema**, `Γ.topos_ia`, válido para toda red, todos los pesos, todo
 conjunto finito de datos y toda ley de probabilidad, que contiene los seis ejes. No es una lista de resultados
@@ -97,7 +99,50 @@ intacto en `~/research/topos-ia`.
 5. **La clase de información** no nula hereda el resultado de Vigneaux. Requiere que la estructura de la red
    contenga la partición trivial (`netStructure` la añade) y que algún punto tenga entropía positiva.
 
-## 5. Verificación
+## 5. Revisión hostil (2 de diciembre de 2026)
+
+Revisé el repositorio desde cinco puntos de vista adversarios. Lo que sigue es lo que sobrevivió a la verificación
+en el código.
+
+**Teórico de topos.** "Unificaron un topos y luego no lo usaron." Es cierto. Datos, lógica, información, simetría y
+aprendizaje sólo usan el **orden** de `X` y el cono `obs`. La topología `J`, las gavillas y la equivalencia `cor_2`
+no intervienen en ninguna demostración de esos ejes. `activitySheaf` es `cor_1.inverse` aplicado a una pregavilla:
+en un espacio de Alexandrov toda pregavilla es gavilla, así que no hay condición de pegado con contenido. Además, lo
+decidido es **covariante** (sube hacia las entradas), al revés que las restricciones del topos. Sólo su complemento,
+`undecided`, tiene la varianza del topos.
+
+**Auditor de Lean.** "El teorema principal es una conjunción." Es cierto. `Γ.topos_ia` empaqueta lemas cuya
+dificultad está en otro lado. Lo genuinamente nuevo y no trivial es `Functioning` (`sectionsEquiv`,
+`section_input_unique`). Lo demás se deduce casi de inmediato de `states_mono`. Además:
+* `network_entropy_class_ne_zero` equivale a `H ≠ 0`; la mitad difícil de Vigneaux (unicidad) no está;
+* el contraejemplo del producto no está formalizado;
+* `undecided` = valor de verdad del topos no está formalizado.
+
+**Practicante de ML.** "Con activaciones reales todo es trivial." Es cierto. Los estados usan igualdad **exacta**.
+Una red con capas inyectivas (lo típico con activaciones continuas) separa todas las muestras en todas las capas
+salvo, quizá, la salida. Entonces todo se decide en todas partes y la entropía es `log |Ω|` en todas partes: los
+teoremas se cumplen pero son vacíos. Además, la "pérdida" QLL se construye con conteos enteros y no es diferenciable
+en los pesos. `VJP` y `LSEEntropy` siguen sin conectarse con `obs`.
+
+**Teórico de la información.** "Esto es la desigualdad de procesamiento de datos para particiones deterministas."
+Es cierto. `entropy_monotone` y `mutualInfo_monotone` son estándar; lo nuevo es sólo que se enuncian sobre el sitio.
+
+**Árbitro.** "¿Qué teorema no se podría haber enunciado sin topos?" Hoy, ninguno de los ejes 3 a 6. La aportación
+defendible es:
+1. la corrección del §1.3 de BB (límite y no producto), con la pregavilla de funcionamiento demostrada;
+2. un marco único y verificado donde la lógica y la información de las capas son funtoriales a lo largo del sitio.
+
+Para que el topos **trabaje** hace falta:
+* **(a) estados con ruido o cuantización:** sustituir la igualdad exacta por canales estocásticos, de modo que la
+  monotonía no sea vacía;
+* **(b) proposiciones internas:** formalizar `Ω` de `Sh(X)` y que lo decidido sea un subobjeto, no una propiedad
+  externa;
+* **(c) un resultado que use `J`:** por ejemplo, que en una tang las particiones de las puntas determinan la de la
+  tang (pegado), algo falso para un orden arbitrario;
+* **(d) formalizar el contraejemplo del producto**;
+* **(e) estados suaves** para que la pérdida sea diferenciable en los pesos.
+
+## 6. Verificación
 
 `./build.sh` hace cuatro comprobaciones:
 

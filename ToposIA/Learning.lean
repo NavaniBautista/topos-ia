@@ -12,9 +12,12 @@ Main results.
 
 * `decided_iff_semB`: `y` decides `P` iff `φ_y` is true in the Boolean semantics of QLL;
 * `decided_iff_semInf`: … iff its sharp value is `≤ 0` (soundness, Flinkow Thm 3.7);
-* `decided_loss_approx`: the smooth value at hardness `p`, a differentiable loss, is within `k · log 2 / p` of the
-  sharp one, `k` the number of states. So Lemma 3.2 of the network is the `p → ∞` limit of a trainable loss, with an
-  explicit rate.
+* `decided_loss_approx`: the smooth value at hardness `p` is within `k · log 2 / p` of the sharp one, `k` the number
+  of states.
+
+**Caveat.** The value is smooth *in the atoms*, but the atoms are integer counts built from exact equality of states,
+so this is **not** a loss differentiable in the weights `w`. Making it trainable needs soft states (e.g. soft
+cluster assignments), which is not formalized here.
 -/
 
 open Finset

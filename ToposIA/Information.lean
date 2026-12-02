@@ -104,7 +104,10 @@ theorem mutualInfo_nonneg {p : Ω → ℝ} (hp : IsLaw p) (r L : Setoid Ω) : 0 
 def netStructure : Set (Setoid Ω) := Set.range (states f w ε) ∪ {⊤}
 
 /-- **The network carries a non-trivial information class.** If some point of the site has positive entropy, Shannon
-entropy is not the coboundary of any natural, local 0-cochain on the network's information structure. -/
+entropy is not the coboundary of any natural, local 0-cochain on the network's information structure.
+
+This is the *easy half* of Vigneaux's theorem: since the structure contains `⊤`, 0-cochains are constant and all
+coboundaries vanish, so the statement amounts to `H ≠ 0`. The hard half (`H¹` is spanned by `H`) is not proved. -/
 theorem network_entropy_class_ne_zero {p : Ω → ℝ} (hp : IsLaw p) {y : X G}
     (hy : Hs p (states f w ε y) ≠ 0) :
     ¬ ∃ g, Cochain0 (netStructure f w ε) g ∧
