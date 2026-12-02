@@ -25,8 +25,8 @@ weights `w`, and any finite dataset `Ω` with any probability law `p`:
    is mixed" is the set of points that do not decide the proposition, and the topos forces "no state is mixed" at
    `y` iff every minimal point below `y` decides it.
 6. **Logic and information along the network.** Decided propositions, Shannon entropy of the states and their mutual
-   information with any label all grow towards the inputs; a point that decides `P` has full information `H(P)`
-   about it.
+   information with any label all grow towards the inputs. **Deciding is having full information**: a point that
+   decides `P` has information `H(P)` about it, and conversely when the law charges every sample.
 7. **Learning.** "`y` decides `P`" is the Boolean truth of a quantitative-logic formula; on hard states the soft
    atoms are its atoms (and the soft loss is smooth in any parameters on which the soft states depend smoothly,
    `loss_contDiff`).
@@ -70,6 +70,8 @@ theorem topos_ia {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
     (∀ (L : Setoid Ω) {x y : X G}, x ≤ y →
       mutualInfo p (states f w ε x) L ≤ mutualInfo p (states f w ε y) L) ∧
     (∀ y P, Decided f w ε y P → mutualInfo p (states f w ε y) (labelOf P) = VigneauxSite.Hs p (labelOf P)) ∧
+    ((∀ ω, 0 < p ω) → ∀ y P,
+      (Decided f w ε y P ↔ mutualInfo p (states f w ε y) (labelOf P) = VigneauxSite.Hs p (labelOf P))) ∧
     -- 7. learning
     (∀ y P i, Decided f w ε y P ↔ QLL.semB (atoms f w ε y P) (decidedFormula f w ε y i)) ∧
     (∀ y P, softAtoms (hard f w ε y) P = atoms f w ε y P) :=
@@ -84,6 +86,7 @@ theorem topos_ia {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
    fun h => entropy_monotone f w ε hp h,
    fun L _ _ h => mutualInfo_monotone f w ε hp L h,
    fun _ _ hd => mutualInfo_of_decided f w ε hp hd,
+   fun hpos y P => decided_iff_mutualInfo f w ε hp hpos y P,
    fun y P i => decided_iff_semB f w ε y P i,
    fun y P => softAtoms_hard f w ε y P⟩
 

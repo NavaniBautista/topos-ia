@@ -64,7 +64,7 @@ minimales.
 | 4 | **Pegado**: estados de la tang = ínfimo de los estados de sus puntas; `H(A) = H(t₁) + H(t₂ ∣ t₁)`; la información de la tang es la conjunta de las ramas | `states_tang`, `entropy_tang_two`, `mutualInfo_tang` |
 | 5 | **Lógica interna**: `D_P`, `M_P = D_P ⊓ D_¬P` son subobjetos de `X^w`; valores de verdad globales = conjuntos inferiores; `⟦∃ s ∈ M_P⟧` = capas que no deciden `P`; el topos fuerza `¬∃ s ∈ M_P` en `y` si y sólo si toda capa minimal bajo `y` decide `P` | `truthEquiv`, `exists_mixed_eq_undecided`, `forces_not_mixed_iff` |
 | 6 | Lógica e información a lo largo de la red: lo decidido, `H` y la información mutua con cualquier etiqueta crecen hacia las entradas | `decided_mono`, `entropy_monotone`, `mutualInfo_monotone`, `truth_monotone` |
-| 7 | **Puente lógica ↔ información**: `y` decide `P` si y sólo si sus estados refinan la etiqueta de `P`; entonces `H(P ∣ y) = 0` e `I(y ; P) = H(P)` | `decided_iff_le_label`, `condEnt_of_decided`, `mutualInfo_of_decided` |
+| 7 | **Puente lógica ↔ información**: `y` decide `P` si y sólo si sus estados refinan la etiqueta de `P`; entonces `H(P ∣ y) = 0` e `I(y ; P) = H(P)`. **Recíproco**: si la ley carga todas las muestras, `I(y ; P) = H(P)` implica que `y` decide `P`. Decidir es tener información completa | `decided_iff_le_label`, `mutualInfo_of_decided`, `le_of_condEnt_eq_zero`, `decided_iff_mutualInfo` |
 | 8 | Simetría: en una red equivariante `run (h•ω) = h • run ω`, los estados son invariantes y lo decidido es estable | `run_smul`, `states_smul`, `decided_smul` |
 | 9 | Aprendizaje: decidir ⟺ verdad booleana de una fórmula QLL, con error `k·log 2/p`; átomos suaves = duros en asignaciones duras; pérdida `C^n` en los parámetros | `decided_iff_semB`, `decided_loss_approx`, `softAtoms_hard`, `loss_contDiff` |
 
@@ -91,6 +91,7 @@ datos.
 | "¿Qué es un estado?" | no estaba caracterizado | `states_layer`: el estado de una capa es su actividad |
 | "La lógica interna es intuicionista" sin ejemplo | sin evidencia | `excluded_middle_fails` en datos concretos |
 | "Lógica e información sólo comparten `obs`" | cierto | puente: decidir ⇒ información completa (`mutualInfo_of_decided`) |
+| "Lógica e información son equivalentes sólo en una dirección" | cierto en v3 | recíproco demostrado: `decided_iff_mutualInfo` |
 | "`Backprop` tiene su propio paso hacia adelante, sin relación con `X^w`" | cierto | `fwd_section`: es una sección global de `X^w` |
 | Referencias a archivos y experimentos que no existen en este repositorio | cierto | quitadas (`Backprop`, `NetGeneration`, `Graded`, `VigneauxSite`) |
 | "El teorema principal es una conjunción" | cierto, por diseño | ahora cada conjunción es un resultado sobre la misma red y los ejemplos muestran que no es vacía |
@@ -100,7 +101,9 @@ datos.
 1. **La gavilla en `A★`.** No se construye explícitamente su valor como límite sobre las puntas; se usa la
    equivalencia abstracta `cor_1`. Sólo se sabe que la tang se inyecta en las familias compatibles y que en
    general no es sobreyectiva.
-2. **Recíproco del puente.** `I(y;P) = H(P)` ⇒ `y` decide `P` (con ley de soporte completo) no está demostrado.
+2. **Recíproco del puente: demostrado** (`decided_iff_mutualInfo`, con ley de soporte completo). La hipótesis es
+   necesaria en la prueba: una muestra de masa cero puede compartir estado con muestras del otro lado sin costo de
+   información (ejemplo no formalizado).
 3. **Números.** En el ejemplo no se calcula ninguna entropía (por ejemplo `I(d xor n ; d) = 0`). La pérdida de
    información sólo se muestra en su forma lógica (`not_decided_xor`).
 4. **Sin ruido es vacío.** Con capas inyectivas, sin ruido ni cuantización, toda capa separa todas las muestras. Es

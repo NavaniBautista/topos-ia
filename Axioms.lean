@@ -52,3 +52,6 @@ import ToposIA
 #print axioms Γ.mutualInfo_of_decided
 #print axioms Γ.fwd_section
 #print axioms Γ.condEnt_of_decided
+#print axioms Γ.le_of_condEnt_eq_zero
+#print axioms Γ.decided_iff_mutualInfo
+#print axioms Γ.same_block_of_Hs_eq_zero
