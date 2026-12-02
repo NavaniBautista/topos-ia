@@ -128,6 +128,35 @@ datos.
 * **Mutaciones:** `scripts/mutation.py` restaura cada archivo sin tocar git; los 7 mutantes siguen muriendo después
   de la revisión.
 
+## 5d. Revisión línea por línea y verificación salvaje (`PLAN_REVISION.md`, R0–R5)
+
+Detalle por módulo en `REVISION_LOG.md`; cambios de enunciado en `CAMBIOS_DE_ENUNCIADOS.md`.
+
+| # | Verificación | Resultado |
+|---|---|---|
+| V1 | 522 enunciados congelados (`scripts/Freeze.lean`) | todo cambio registrado; 0 sin registrar |
+| V2 | axiomas de **todas** las declaraciones | sólo `propext`, `Classical.choice`, `Quot.sound` |
+| V3 | clon limpio, `.lake/build` de ToposIA vacío, `build.sh` completo | verde (~76 s); halló una cita rota en la bitácora |
+| V4 | `#lint` de Batteries | 0 hallazgos |
+| V5 | minimalidad de hipótesis (`scripts/drop_hyp.py`) | 225 hipótesis, 0 deducibles; la lectura halló 4 innecesarias (`0 < mass`): `truth_mem`, `truth_eq_one_iff` (×2), `truth_monotone` son ahora más fuertes |
+| V6 | mutación (`scripts/mutation.py`) | **49/49 mutantes muertos** (orden invertido, `∩`/`∪`, `∀`/`∃`, aristas del fork, constantes de la entropía, semánticas de QLL, ejemplos) |
+| V7 | testigos de no vacuidad (`scripts/Sanity.lean`) | verde |
+| V8 | oráculo independiente en Python | ejemplos + 400 redes aleatorias, 0 fallos |
+| V9 | `maxHeartbeats` a la mitad (100000), tiempo por archivo | los 25 módulos pasan; el más lento 2.4 s (`Backprop`) |
+| V10 | nombres citados en documentos (`check_names.py`) | 0 rotos |
+
+**Código.** 4,179 → 4,115 líneas con dos lemas nuevos que eliminan duplicados (`val_run_eq`,
+`approx_step`); 15 renombres a la convención de Mathlib; 7 de 36 `Classical` innecesarios quitados;
+imports sin sentido de `Conditioning` corregidos.
+
+**Límites honestos de esta verificación.**
+* Un mutante "muerto" significa que la compilación falla, no siempre que un teorema se vuelva falso:
+  algunos mueren porque se rompe una prueba (p. ej. `softAssign` sin softmax rompe la prueba de
+  suavidad, pero ningún teorema afirma que `softAssign` sea una ley de probabilidad).
+* V5 sólo ve hipótesis *deducibles* por táctica automática; las *innecesarias pero no deducibles*
+  dependen de la lectura humana (así se hallaron las cuatro de arriba).
+* B8 (sección `NetworkData` compartida) no se hizo: exigiría cambiar los 522 enunciados.
+
 ## 6. Lo que **no** está demostrado
 
 1. **La gavilla en `A★`: resuelto** (`ToposIA/Star.lean`). Para toda gavilla en `(C, J)`, una sección en `A★` es
@@ -167,6 +196,9 @@ datos.
 1. compila sin advertencias;
 2. prohíbe `sorry`, `admit`, `native_decide` y `axiom`;
 3. imprime `#print axioms` de cada resultado citado y exige sólo `propext`, `Classical.choice` y `Quot.sound`;
-4. vuelve a verificar cada módulo con `leanchecker`.
+4. vuelve a verificar cada módulo con `leanchecker`;
+5. comprueba que todo nombre citado en los documentos exista.
+
+`scripts/verify.sh` añade V1, V2, V4, V7 y V8 (y V6 con `MUTATION=1`); ver §5d.
 
 Lean 4.33.1, Mathlib `0df444a3`.
