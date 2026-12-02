@@ -26,7 +26,7 @@ Commits: `319cfe4` (1/3), `0b869e8` B9 (2/3), `f936d48` y `101faad` (3/3).
 | `Logic` | **`truth_monotone`, `truth_eq_one_iff` más fuertes** | ✓ | recibe `decided_iff_separates` (antes en `Learning`, con `omit`) |
 | `Internal` | ✓ | `forces_not_mixed_iff` usaba una copia de `DoubleNeg.exists_isMin_le` | ✓ |
 | `Entropy` | ✓ | ✓ | `omit` mínimos (ver B8) |
-| `Conditioning` | ✓ | ✓ | imports `RingTheory.Etale/Flat/TotallySplit` (restos de `#min_imports`) → `Analysis.Convex.Jensen` |
+| `Conditioning` | ✓ | ✓ | imports `RingTheory.Etale/Flat/TotallySplit` (restos de `#min_imports`) → Mathlib.Analysis.Convex.Jensen |
 | `VigneauxSite` | ✓ | ✓ | `omit [Fintype Ω]` + mismo binder en `isLaw_cond`; 4 `Classical` innecesarios |
 | `Information` | ✓ | ✓ | ✓ |
 | `Gluing` | ✓ | `run_eq_fwd` vía `val_run_eq` (−12 líneas) | ✓ |
