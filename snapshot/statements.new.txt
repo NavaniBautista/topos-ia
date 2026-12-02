@@ -282,6 +282,7 @@ theorem QLL.abs_capP_sub_max : ∀ {p : ℝ}, 0 < p → ∀ (a b : ℝ), |QLL.ca
 theorem QLL.abs_cupP_sub_min : ∀ {p : ℝ}, 0 < p → ∀ (a b : ℝ), |QLL.cupP p a b - Min.min a b| ≤ Real.log 2 / p
 theorem QLL.andList.eq_def : ∀ {k : ℕ} (x : Fin k) (x_1 : List (Fin k)),   QLL.andList x x_1 =     match x, x_1 with     | i, [] => QLL.Formula.atom i     | i, j :: l => (QLL.Formula.atom i).and (QLL.andList j l)
 theorem QLL.approx : ∀ {n : ℕ} {p : ℝ},   0 < p → ∀ (y : Fin n → ℝ) (φ : QLL.Formula n), |QLL.semP p y φ - QLL.semInf y φ| ≤ ↑φ.size * (Real.log 2 / p)
+theorem QLL.approx_step : ∀ {S M : ℝ → ℝ → ℝ} {k₁ k₂ : ℕ} {l x y x' y' : ℝ},   0 ≤ l →     |x - x'| ≤ ↑k₁ * l →       |y - y'| ≤ ↑k₂ * l →         |S x y - M x y| ≤ l → |M x y - M x' y'| ≤ Max.max |x - x'| |y - y'| → |S x y - M x' y'| ≤ ↑(k₁ + k₂ + 1) * l
 theorem QLL.capP_le_max_add : ∀ {p : ℝ}, 0 < p → ∀ (a b : ℝ), QLL.capP p a b ≤ Max.max a b + Real.log 2 / p
 theorem QLL.cupP_eq : ∀ (p a b : ℝ), QLL.cupP p a b = -QLL.capP p (-a) (-b)
 theorem QLL.eventually_true : ∀ {n : ℕ} (y : Fin n → ℝ) (φ : QLL.Formula n) {p : ℝ},   0 < p → ↑φ.size * Real.log 2 < p * -QLL.semInf y φ → QLL.semP p y φ < 0
@@ -513,6 +514,7 @@ theorem Γ.topos_ia : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b �
 theorem Γ.truth_eq_one_iff : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) [inst : Fintype Ω] (μ : Ω → ℝ),   (∀ (ω : Ω), 0 < μ ω) → ∀ (y : G.X) (P : Set Ω), Graded.truth (Γ.obs f w ε y) P = 1 ↔ Γ.Decided f w ε y P
 theorem Γ.truth_monotone : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) [inst : Fintype Ω] (μ : Ω → ℝ),   (∀ (ω : Ω), 0 ≤ μ ω) →     ∀ {x y : G.X}, x ≤ y → ∀ (P : Set Ω), Graded.truth (Γ.obs f w ε x) P ≤ Graded.truth (Γ.obs f w ε y) P
 theorem Γ.val_eq : ∀ {G : Γ} {E W : G.V → Type} {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} {w : (b : G.V) → W b}   (s : ↑(Γ.Xw f w).sections) {y : G.X} (b : Γ.Lay y), ↑(↑s (Opposite.op y)) b = Γ.val s ↑b
+theorem Γ.val_run_eq : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) {ω : Ω} {ξ : (b : G.V) → E b},   Γ.GlobalEq f w ξ → (∀ (b : G.V) (hb : Γ.Input b), ξ b = ε ω b hb) → Γ.val (Γ.run f w ε ω) = ξ
 theorem Γ.wf : ∀ (G : Γ), WellFounded fun b' b => G.adj b' b
 theorem Γ.x₁_lt_A₃ : Γ.x₁ < Γ.A₃
 theorem Γ.x₂_lt_x₁ : Γ.x₂ < Γ.x₁

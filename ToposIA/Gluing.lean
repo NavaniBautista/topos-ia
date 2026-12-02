@@ -145,16 +145,8 @@ are the states (`states_layer`). -/
 theorem run_eq_fwd (F : Ω → ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
     (hF : ∀ ω b, ¬ Input b → F ω b = f b) (hin : ∀ ω b (hb : Input b) v ins,
         F ω b v ins = ε ω b hb) (ω : Ω) :
-    val (run f w ε ω) = fwd (F ω) w := by
-  have hg : GlobalEq f w (fwd (F ω) w) := fun b hb => by rw [fwd_eq, hF ω b hb]
-  set s := (sectionsEquiv (f := f) (w := w)).symm ⟨_, hg⟩
-  have hs : val s = fwd (F ω) w :=
-    congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ⟨_, hg⟩)
-  have hi : inputs s = ε ω := by
-    funext b hb
-    change val s b = _
-    rw [hs, fwd_eq, hin]
-  rw [(section_input_unique (f := f) (w := w) (ε ω)).unique (run_inputs f w ε ω) hi, hs]
+    val (run f w ε ω) = fwd (F ω) w :=
+  val_run_eq f w ε (fun b hb => by rw [fwd_eq, hF ω b hb]) fun b hb => by rw [fwd_eq, hin]
 
 /-- … hence the states of a layer are the kernel of the absorbed forward pass at that layer. -/
 theorem states_layer_fwd (F : Ω → ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)

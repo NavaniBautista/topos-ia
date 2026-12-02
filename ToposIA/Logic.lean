@@ -45,6 +45,17 @@ variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.ad
 -/
 def Decided (y : X G) (P : Set Ω) : Prop := Graded.mixed (obs f w ε y) P = ∅
 
+/-- `y` decides `P` iff no two samples on either side of `P` share a state. -/
+theorem decided_iff_separates (y : X G) (P : Set Ω) :
+    Decided f w ε y P ↔ ∀ ω ω', ω ∈ P → ω' ∉ P → obs f w ε y ω ≠ obs f w ε y ω' := by
+  unfold Decided Graded.mixed
+  constructor
+  · intro h ω ω' hω hω' e
+    exact (Set.eq_empty_iff_forall_notMem.1 h) _ ⟨⟨ω, hω, rfl⟩, ⟨ω', hω', e.symm⟩⟩
+  · intro h
+    refine Set.eq_empty_iff_forall_notMem.2
+      fun s ⟨⟨ω, hω, e⟩, ⟨ω', hω', e'⟩⟩ => h ω ω' hω hω' (e.trans e'.symm)
+
 /-- `y` decides `P` iff `P` is a union of states of `y` (a function of what `y` sees). -/
 theorem decided_iff_saturated (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ obs f w ε y ⁻¹' (obs f w ε y '' P) = P :=

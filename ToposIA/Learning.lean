@@ -95,21 +95,8 @@ end QLL
 
 namespace Γ
 
-
 variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
   (w : ∀ b, W b) {Ω : Type*} [Fintype Ω] (ε : Ω → ∀ b, Input b → E b)
-
-omit [Fintype Ω] in
-/-- `y` decides `P` iff no two samples on either side of `P` share a state. -/
-theorem decided_iff_separates (y : X G) (P : Set Ω) :
-    Decided f w ε y P ↔ ∀ ω ω', ω ∈ P → ω' ∉ P → obs f w ε y ω ≠ obs f w ε y ω' := by
-  unfold Decided Graded.mixed
-  constructor
-  · intro h ω ω' hω hω' e
-    exact (Set.eq_empty_iff_forall_notMem.1 h) _ ⟨⟨ω, hω, rfl⟩, ⟨ω', hω', e.symm⟩⟩
-  · intro h
-    refine Set.eq_empty_iff_forall_notMem.2
-      fun s ⟨⟨ω, hω, e⟩, ⟨ω', hω', e'⟩⟩ => h ω ω' hω hω' (e.trans e'.symm)
 
 /-- The states of `y`, as a finite type. -/
 abbrev St (y : X G) := Quotient (states f w ε y)
@@ -216,14 +203,10 @@ theorem softAtoms_hard (y : X G) (P : Set Ω) : softAtoms (hard f w ε y) P = at
   funext i
   simp only [softAtoms, hard, atoms, mixing]
   push_cast
-  congr 1
+  congr 1 <;>
   · rw [Finset.card_filter]; push_cast
     refine Finset.sum_congr rfl fun ω _ => ?_
     by_cases h1 : ω ∈ P <;> by_cases h2 : (⟦ω⟧ : St f w ε y) = (Fintype.equivFin _).symm i <;>
       simp [h1, h2]
-  · rw [Finset.card_filter]; push_cast
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    by_cases h1 : ω ∈ P <;> by_cases h2 : (⟦ω⟧ : St f w ε y)
-        = (Fintype.equivFin _).symm i <;> simp [h1, h2]
 
 end Γ

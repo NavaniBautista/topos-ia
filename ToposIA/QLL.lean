@@ -130,6 +130,17 @@ theorem soundness (y : Fin n → ℝ) (φ : Formula n) : semB y φ ↔ semInf y 
   | and φ ψ hφ hψ => simp [semB, semInf, hφ, hψ]
   | or φ ψ hφ hψ => simp [semB, semInf, hφ, hψ]
 
+/-- One binary step of `approx`: the smoothing error `l` plus the error propagated by a connective
+that is 1-Lipschitz for the sup norm. -/
+lemma approx_step {S M : ℝ → ℝ → ℝ} {k₁ k₂ : ℕ} {l x y x' y' : ℝ} (hl : 0 ≤ l)
+    (hx : |x - x'| ≤ k₁ * l) (hy : |y - y'| ≤ k₂ * l) (hS : |S x y - M x y| ≤ l)
+    (hM : |M x y - M x' y'| ≤ max |x - x'| |y - y'|) :
+    |S x y - M x' y'| ≤ ((k₁ + k₂ + 1 : ℕ) : ℝ) * l := by
+  have hk : max |x - x'| |y - y'| ≤ (k₁ + k₂ : ℝ) * l :=
+    max_le (by nlinarith [Nat.cast_nonneg (α := ℝ) k₂]) (by nlinarith [Nat.cast_nonneg (α := ℝ) k₁])
+  calc |S x y - M x' y'| ≤ |S x y - M x y| + |M x y - M x' y'| := abs_sub_le _ _ _
+    _ ≤ _ := by push_cast; linarith
+
 /-- **Explicit approximation rate**: `|⟦φ⟧_p − ⟦φ⟧_∞| ≤ c(φ) · log 2 / p`. -/
 theorem approx {p : ℝ} (hp : 0 < p) (y : Fin n → ℝ) (φ : Formula n) :
     |semP p y φ - semInf y φ| ≤ φ.size * (log 2 / p) := by
@@ -140,29 +151,9 @@ theorem approx {p : ℝ} (hp : 0 < p) (y : Fin n → ℝ) (φ : Formula n) :
     simp only [semP, semInf, Formula.size]
     rw [show -semP p y φ - -semInf y φ = -(semP p y φ - semInf y φ) by ring, abs_neg]; exact ih
   | and φ ψ ihφ ihψ =>
-    simp only [semP, semInf, Formula.size]
-    have h1 := abs_capP_sub_max hp (semP p y φ) (semP p y ψ)
-    have h2 := abs_max_sub_max_le_max (semP p y φ) (semP p y ψ) (semInf y φ) (semInf y ψ)
-    have h3 : max |semP p y φ - semInf y φ| |semP p y ψ - semInf y ψ|
-        ≤ (φ.size + ψ.size : ℕ) * (log 2 / p) := by
-      push_cast; apply max_le <;> nlinarith [Nat.cast_nonneg (α := ℝ) φ.size,
-          Nat.cast_nonneg (α := ℝ) ψ.size]
-    calc |capP p (semP p y φ) (semP p y ψ) - max (semInf y φ) (semInf y ψ)|
-        ≤ |capP p (semP p y φ) (semP p y ψ) - max (semP p y φ) (semP p y ψ)|
-          + |max (semP p y φ) (semP p y ψ) - max (semInf y φ) (semInf y ψ)| := abs_sub_le _ _ _
-      _ ≤ ((φ.size + ψ.size + 1 : ℕ) : ℝ) * (log 2 / p) := by push_cast at h3 ⊢; linarith
+    exact approx_step hl ihφ ihψ (abs_capP_sub_max hp _ _) (abs_max_sub_max_le_max _ _ _ _)
   | or φ ψ ihφ ihψ =>
-    simp only [semP, semInf, Formula.size]
-    have h1 := abs_cupP_sub_min hp (semP p y φ) (semP p y ψ)
-    have h2 := abs_min_sub_min_le_max (semP p y φ) (semP p y ψ) (semInf y φ) (semInf y ψ)
-    have h3 : max |semP p y φ - semInf y φ| |semP p y ψ - semInf y ψ|
-        ≤ (φ.size + ψ.size : ℕ) * (log 2 / p) := by
-      push_cast; apply max_le <;> nlinarith [Nat.cast_nonneg (α := ℝ) φ.size,
-          Nat.cast_nonneg (α := ℝ) ψ.size]
-    calc |cupP p (semP p y φ) (semP p y ψ) - min (semInf y φ) (semInf y ψ)|
-        ≤ |cupP p (semP p y φ) (semP p y ψ) - min (semP p y φ) (semP p y ψ)|
-          + |min (semP p y φ) (semP p y ψ) - min (semInf y φ) (semInf y ψ)| := abs_sub_le _ _ _
-      _ ≤ ((φ.size + ψ.size + 1 : ℕ) : ℝ) * (log 2 / p) := by push_cast at h3 ⊢; linarith
+    exact approx_step hl ihφ ihψ (abs_cupP_sub_min hp _ _) (abs_min_sub_min_le_max _ _ _ _)
 
 /-- The `p`-semantics converges to the limit semantics as the hardness grows. -/
 theorem tendsto (y : Fin n → ℝ) (φ : Formula n) :

@@ -47,6 +47,15 @@ lemma run_congr {ω ω' : Ω} (h : ε ω = ε ω') : run f w ε ω = run f w ε 
 /-- The run is the forward pass: it satisfies every layer equation. -/
 lemma run_globalEq (ω : Ω) : GlobalEq f w (val (run f w ε ω)) := globalEq_val _
 
+/-- **The run of `ω` is the only family of activities that satisfies every layer equation and has
+the inputs of `ω`.** -/
+lemma val_run_eq {ω : Ω} {ξ : ∀ b, E b} (hg : GlobalEq f w ξ)
+    (hi : ∀ b (hb : Input b), ξ b = ε ω b hb) : val (run f w ε ω) = ξ := by
+  have hs : val ((sectionsEquiv f w).symm ⟨ξ, hg⟩) = ξ :=
+    congrArg Subtype.val ((sectionsEquiv f w).apply_symm_apply ⟨ξ, hg⟩)
+  rw [(section_input_unique (f := f) (w := w) (ε ω)).unique (run_inputs f w ε ω)
+    (funext fun b => funext fun hb => (congrFun hs b).trans (hi b hb)), hs]
+
 /-- The observable of a point `y` of the site: the local forward pass on `↓y` of each sample. -/
 noncomputable def obs (y : X G) (ω : Ω) : Loc f w y := (run f w ε ω).1 (op y)
 

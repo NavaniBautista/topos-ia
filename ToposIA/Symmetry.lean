@@ -43,24 +43,11 @@ include hf hε
 
 /-- **The forward pass commutes with the symmetry.** -/
 theorem run_smul (h : H) (ω : Ω) (b : G.V) :
-    val (run f w ε (h • ω)) b = h • val (run f w ε ω) b := by
-  set ξ : ∀ b, E b := fun b => h • val (run f w ε ω) b
-  have hξ : GlobalEq f w ξ := by
-    intro b hb
-    simp only [ξ]
-    rw [run_globalEq f w ε ω b hb, ← hf b hb]
-  set s := (sectionsEquiv (f := f) (w := w)).symm ⟨ξ, hξ⟩
-  have hs : val s = ξ :=
-    congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ⟨ξ, hξ⟩)
-  have hin : inputs s = ε (h • ω) := by
-    funext b hb
-    change val s b = _
-    rw [hs, hε]
-    simp only [ξ]
-    congr 1
-    exact congrFun (congrFun (run_inputs f w ε ω) b) hb
-  have := (section_input_unique (f := f) (w := w) (ε (h • ω))).unique (run_inputs f w ε (h • ω)) hin
-  rw [this, hs]
+    val (run f w ε (h • ω)) b = h • val (run f w ε ω) b :=
+  congrFun (val_run_eq f w ε (ξ := fun b => h • val (run f w ε ω) b)
+    (fun b hb => by simp only; rw [run_globalEq f w ε ω b hb, ← hf b hb])
+    fun b hb => by
+      rw [hε]; exact congrArg (h • ·) (congrFun (congrFun (run_inputs f w ε ω) b) hb)) b
 
 /-- The states of every point are invariant under the symmetry. -/
 theorem states_smul (h : H) (y : X G) (ω ω' : Ω) :
