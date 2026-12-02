@@ -132,7 +132,7 @@ datos.
 
 1. **La gavilla en `A★`: resuelto** (`ToposIA/Star.lean`). Para toda gavilla en `(C, J)`, una sección en `A★` es
    una familia compatible de secciones en las puntas, con pegado único (`sheaf_star`). En la gavilla de actividad,
-   los valores en `X` son los pasos locales (`ψ`, `ψ_res`), la restricción `S(A) → S(A★)` es inyectiva
+   los valores en `X` son los pasos locales (`sheafVal`, `sheafVal_res`), la restricción `S(A) → S(A★)` es inyectiva
    (`tang_to_star_injective`) y en la red `tn` no es sobreyectiva (`tang_to_star_not_surjective`).
 2. **Recíproco del puente: demostrado** (`decided_iff_mutualInfo`, con ley de soporte completo). La hipótesis es
    necesaria en la prueba: una muestra de masa cero puede compartir estado con muestras del otro lado sin costo de

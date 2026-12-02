@@ -36,21 +36,14 @@ variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.ad
 def labelOf (P : Set Ω) : Setoid Ω := Setoid.ker (· ∈ P)
 
 omit [Fintype Ω] in
+/-- `y` decides `P` iff the states of `y` refine the label of `P`. -/
 theorem decided_iff_le_label (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ states f w ε y ≤ labelOf P := by
   rw [decided_iff_separates]
-  constructor
-  · intro h ω ω' (e : obs f w ε y ω = obs f w ε y ω')
-    change (ω ∈ P) = (ω' ∈ P)
-    by_contra hne
-    by_cases hω : ω ∈ P
-    · have hω' : ω' ∉ P := fun h' => hne (by simp [hω, h'])
-      exact h ω ω' hω hω' e
-    · have hω' : ω' ∈ P := by by_contra h'; exact hne (by simp [hω, h'])
-      exact h ω' ω hω' hω e.symm
-  · intro h ω ω' hω hω' e
-    have : (ω ∈ P) = (ω' ∈ P) := h e
-    exact hω' (this ▸ hω)
+  refine ⟨fun h ω ω' e => propext ⟨fun hω => by_contra fun hω' => h ω ω' hω hω' e,
+    fun hω' => by_contra fun hω => h ω' ω hω' hω e.symm⟩, fun h ω ω' hω hω' e => ?_⟩
+  have : (ω ∈ P) = (ω' ∈ P) := h e
+  exact hω' (this ▸ hω)
 
 /-- Conditioning on a finer partition leaves no uncertainty: `r ≤ L → H(L | r) = 0` (chain rule). -/
 theorem condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) {r L : Setoid Ω} (h : r ≤ L) :

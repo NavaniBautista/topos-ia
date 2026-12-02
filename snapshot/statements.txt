@@ -64,7 +64,7 @@ def VigneauxSite.Hs : {Ω : Type u_1} → [Fintype Ω] → (Ω → ℝ) → Seto
 def VigneauxSite.IsLaw.casesOn : {Ω : Type u_1} →   [inst : Fintype Ω] →     {p : Ω → ℝ} →       {motive : VigneauxSite.IsLaw p → Sort u} →         (t : VigneauxSite.IsLaw p) → ((nonneg : ∀ (ω : Ω), 0 ≤ p ω) → (sum_one : ∑ ω, p ω = 1) → motive ⋯) → motive t  [body#3554415998]
 def VigneauxSite.IsLaw.recOn : {Ω : Type u_1} →   [inst : Fintype Ω] →     {p : Ω → ℝ} →       {motive : VigneauxSite.IsLaw p → Sort u} →         (t : VigneauxSite.IsLaw p) → ((nonneg : ∀ (ω : Ω), 0 ≤ p ω) → (sum_one : ∑ ω, p ω = 1) → motive ⋯) → motive t  [body#2579361800]
 def VigneauxSite.act : {Ω : Type u_1} → [Fintype Ω] → (Ω → ℝ) → Setoid Ω → ((Ω → ℝ) → ℝ) → ℝ  [body#1099934532]
-def Γ.A₃ : Γ.res.X  [body#2422012877]
+def Γ.A₃ : Γ.res.X  [body#3378012555]
 def Γ.Conv : {G : Γ} → G.V → Prop  [body#3337311305]
 def Γ.Cov : {G : Γ} → (U : G.Fork) → CategoryTheory.Sieve U → Prop  [body#3456904610]
 def Γ.Decided : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → G.X → Set Ω → Prop  [body#3388111546]
@@ -110,12 +110,12 @@ def Γ.Pth.snoc.elim : {G : Γ} →   {a : G.V} →     {motive : (a_1 : G.V) �
 def Γ.Pth.snoc.noConfusion : {G : Γ} →   {a : G.V} →     {P : Sort u} →       {b c : G.V} →         {a_1 : G.Pth a b} →           {a_2 : G.adj b c} →             {b' c' : G.V} →               {a' : G.Pth a b'} →                 {a'_1 : G.adj b' c'} → c = c' → a_1.snoc a_2 ≍ a'.snoc a'_1 → (b ≍ b' → c ≍ c' → a_1 ≍ a' → P) → P  [body#916838631]
 def Γ.R : {G : Γ} → G.Fork → G.Fork → Prop  [body#597331740]
 def Γ.St : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → G.X → Type u_1  [body#1309234326]
-def Γ.S₃ : Γ.res.Fork  [body#3296321034]
+def Γ.S₃ : Γ.res.Fork  [body#1999617454]
 def Γ.Tip : {G : Γ} → G.V → Prop  [body#4083652832]
 def Γ.TipNet.f : (b : Fin 4) → Unit → ({ b' // Γ.TipNet.tn.adj b' b } → Bool) → Bool  [body#3094374912]
-def Γ.TipNet.fam : (i : Γ.Tips 3) → Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt ↑i)  [body#2859856557]
-def Γ.TipNet.s₀ : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 0)  [body#47966681]
-def Γ.TipNet.s₂ : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 2)  [body#1010375296]
+def Γ.TipNet.tipFamily : (i : Γ.Tips 3) → Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt ↑i)  [body#3896127788]
+def Γ.TipNet.tipTwoPass : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 2)  [body#1137812552]
+def Γ.TipNet.tipZeroPass : Γ.Loc Γ.TipNet.f (fun x => ()) (Γ.lpt 0)  [body#2190276315]
 def Γ.TipNet.tn : Γ  [body#3059722395]
 def Γ.Tips : {G : Γ} → G.V → Type  [body#3383011132]
 def Γ.U : (G : Γ) → CategoryTheory.Functor G.X (TopologicalSpace.Opens G.XTop)  [body#3524999147]
@@ -176,6 +176,7 @@ def Γ.res : Γ  [body#672967469]
 def Γ.restrict : (G : Γ) → CategoryTheory.Functor (CategoryTheory.Functor G.Forkᵒᵖ Type) (CategoryTheory.Functor G.Xᵒᵖ Type)  [body#3553460764]
 def Γ.run : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → Ω → ↑(Γ.Xw f w).sections  [body#1529537749]
 def Γ.sectionsEquiv : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → ↑(Γ.Xw f w).sections ≃ { ξ // Γ.GlobalEq f w ξ }  [body#3993526944]
+def Γ.sheafVal : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → (y : G.X) → (Γ.activitySheaf f w).obj.obj (Opposite.op ↑y) → Γ.Loc f w y  [body#1755345557]
 def Γ.softAssign : {Θ : Type u_1} → {Ω : Type u_2} → {K : ℕ} → (Fin K → Ω → Θ → ℝ) → Θ → Ω → Fin K → ℝ  [body#3011695086]
 def Γ.softAtoms : {Ω : Type u_2} → [Fintype Ω] → {K : ℕ} → (Ω → Fin K → ℝ) → Set Ω → Fin K → ℝ  [body#2983603984]
 def Γ.states : {G : Γ} →   {E W : G.V → Type} →     ((b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       ((b : G.V) → W b) → {Ω : Type u_1} → (Ω → (b : G.V) → Γ.Input b → E b) → G.X → Setoid Ω  [body#1372240135]
@@ -190,7 +191,6 @@ def Γ.x₀ : Γ.res.X  [body#777475252]
 def Γ.x₁ : Γ.res.X  [body#42363267]
 def Γ.x₂ : Γ.res.X  [body#161199177]
 def Γ.ι : (G : Γ) → CategoryTheory.Functor G.X G.Fork  [body#3834235166]
-def Γ.ψ : {G : Γ} →   {E W : G.V → Type} →     (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) →       (w : (b : G.V) → W b) → (y : G.X) → (Γ.activitySheaf f w).obj.obj (Opposite.op ↑y) → Γ.Loc f w y  [body#1755345557]
 inductive QLL.Formula : ℕ → Type
 inductive VigneauxSite.Cochain0 : {Ω : Type u_1} → [Fintype Ω] → Set (Setoid Ω) → (Setoid Ω → (Ω → ℝ) → ℝ) → Prop
 inductive VigneauxSite.IsLaw : {Ω : Type u_1} → [Fintype Ω] → (Ω → ℝ) → Prop
@@ -342,53 +342,53 @@ theorem Γ.Pth.snoc.congr_simp : ∀ {G : Γ} {a b c : G.V} (a_1 a_2 : G.Pth a b
 theorem Γ.Pth.snoc.inj : ∀ {G : Γ} {a b c : G.V} {a_1 : G.Pth a b} {a_2 : G.adj b c} {b_1 : G.V} {a_3 : G.Pth a b_1} {a_4 : G.adj b_1 c},   a_1.snoc a_2 = a_3.snoc a_4 → b = b_1 ∧ a_1 ≍ a_3
 theorem Γ.Pth.snoc.injEq : ∀ {G : Γ} {a b c : G.V} (a_1 : G.Pth a b) (a_2 : G.adj b c) (b_1 : G.V) (a_3 : G.Pth a b_1) (a_4 : G.adj b_1 c),   (a_1.snoc a_2 = a_3.snoc a_4) = (b = b_1 ∧ a_1 ≍ a_3)
 theorem Γ.Pth.snoc.sizeOf_spec : ∀ {G : Γ} {a b c : G.V} (a_1 : G.Pth a b) (a_2 : G.adj b c),   SizeOf.sizeOf (a_1.snoc a_2) = 1 + SizeOf.sizeOf b + SizeOf.sizeOf c + SizeOf.sizeOf a_1 + SizeOf.sizeOf a_2
-theorem Γ.TipNet.c3 : Γ.Conv 3
-theorem Γ.TipNet.fam_two : Γ.TipNet.fam ⟨2, ⋯⟩ = Γ.TipNet.s₂
-theorem Γ.TipNet.fam_zero : Γ.TipNet.fam ⟨0, ⋯⟩ = Γ.TipNet.s₀
-theorem Γ.TipNet.h₀ : Γ.lpt 0 ≤ Γ.tang Γ.TipNet.c3
-theorem Γ.TipNet.h₂ : Γ.lpt 2 ≤ Γ.tang Γ.TipNet.c3
+theorem Γ.TipNet.conv_three : Γ.Conv 3
 theorem Γ.TipNet.le_two : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → b = 2
 theorem Γ.TipNet.le_zero : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 0 → b = 0 ∨ b = 1
-theorem Γ.TipNet.tang_not_limit : ¬∃ s, Γ.Loc.res Γ.TipNet.h₂ s = Γ.TipNet.s₂ ∧ Γ.Loc.res Γ.TipNet.h₀ s = Γ.TipNet.s₀
+theorem Γ.TipNet.tang_not_limit : ¬∃ s, Γ.Loc.res Γ.TipNet.two_le_tang s = Γ.TipNet.tipTwoPass ∧ Γ.Loc.res Γ.TipNet.zero_le_tang s = Γ.TipNet.tipZeroPass
 theorem Γ.TipNet.tang_to_star_not_surjective : ¬Function.Surjective     ⇑(CategoryTheory.ConcreteCategory.hom         ((Γ.activitySheaf Γ.TipNet.f fun x => ()).obj.map (CategoryTheory.homOfLE ⋯).op))
+theorem Γ.TipNet.tipFamily_two : Γ.TipNet.tipFamily ⟨2, ⋯⟩ = Γ.TipNet.tipTwoPass
+theorem Γ.TipNet.tipFamily_zero : Γ.TipNet.tipFamily ⟨0, ⋯⟩ = Γ.TipNet.tipZeroPass
 theorem Γ.TipNet.tips_disjoint : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → Γ.lpt b ≤ Γ.lpt 0 → False
 theorem Γ.TipNet.tips_three : ∀ (x : Fin 4), Γ.TipNet.tn.adj x 3 → x = 0 ∨ x = 2
+theorem Γ.TipNet.two_le_tang : Γ.lpt 2 ≤ Γ.tang Γ.TipNet.conv_three
+theorem Γ.TipNet.zero_le_tang : Γ.lpt 0 ≤ Γ.tang Γ.TipNet.conv_three
 theorem Γ.XorNet.H_data : (Entropy.H Γ.XorNet.unif fun ω => ω.1) = Real.log 2
 theorem Γ.XorNet.Hs_label : ∀ (q : Bool × Bool → ℝ), VigneauxSite.Hs q (Γ.labelOf Γ.XorNet.P) = Entropy.H q fun ω => ω.1
 theorem Γ.XorNet.avg_xor_data : (Entropy.avg Γ.XorNet.unif (fun ω => ω.1 ^^ ω.2) fun q => Entropy.H q fun ω => ω.1) = Real.log 2
-theorem Γ.XorNet.c2 : Γ.Conv 2
+theorem Γ.XorNet.conv_two : Γ.Conv 2
 theorem Γ.XorNet.decided_data : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.P
-theorem Γ.XorNet.decided_tang : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2) Γ.XorNet.P
+theorem Γ.XorNet.decided_tang : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P
 theorem Γ.XorNet.entropy_P : VigneauxSite.Hs Γ.XorNet.unif (Γ.labelOf Γ.XorNet.P) = Real.log 2
-theorem Γ.XorNet.excluded_middle_fails : Γ.tang Γ.XorNet.c2 ∉   Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ⊔     (Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P)ᶜ
+theorem Γ.XorNet.excluded_middle_fails : Γ.tang Γ.XorNet.conv_two ∉   Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ⊔     (Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P)ᶜ
 theorem Γ.XorNet.excluded_middle_ne_top : Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ⊔     (Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P)ᶜ ≠   ⊤
-theorem Γ.XorNet.information_lost_and_recovered : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0 ∧     Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2))           (Γ.labelOf Γ.XorNet.P) =         Real.log 2 ∧       0 < Real.log 2
+theorem Γ.XorNet.information_lost_and_recovered : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0 ∧     Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two))           (Γ.labelOf Γ.XorNet.P) =         Real.log 2 ∧       0 < Real.log 2
 theorem Γ.XorNet.isLaw_unif : VigneauxSite.IsLaw Γ.XorNet.unif
 theorem Γ.XorNet.label_iff : ∀ (ω ω' : Bool × Bool), ⟦ω'⟧ = ⟦ω⟧ ↔ ω'.1 = ω.1
 theorem Γ.XorNet.le_one : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 1 → b = 1
 theorem Γ.XorNet.le_two : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → b = 2
 theorem Γ.XorNet.le_zero : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 0 → b = 0 ∨ b = 3
-theorem Γ.XorNet.mutualInfo_data_tang : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2))       (Γ.labelOf Γ.XorNet.P) =     Real.log 2
+theorem Γ.XorNet.mutualInfo_data_tang : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two))       (Γ.labelOf Γ.XorNet.P) =     Real.log 2
 theorem Γ.XorNet.mutualInfo_xor : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0
-theorem Γ.XorNet.nonvacuous : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.P ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2) Γ.XorNet.P ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2) Γ.XorNet.P
+theorem Γ.XorNet.nonvacuous : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.P ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2) Γ.XorNet.P ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P
 theorem Γ.XorNet.not_decided_xor : ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2) Γ.XorNet.P
 theorem Γ.XorNet.run_0 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 0 = ω.1
 theorem Γ.XorNet.run_1 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 1 = ω.2
 theorem Γ.XorNet.run_2 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 2 = (ω.1 ^^ ω.2)
 theorem Γ.XorNet.run_3 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) 3 = ω.1
 theorem Γ.XorNet.run_input : ∀ (ω : Bool × Bool) {b : Fin 4} (hb : Γ.Input b),   Γ.val (Γ.run Γ.XorNet.f (fun x => ()) Γ.XorNet.ε ω) b = Γ.XorNet.ε ω b hb
-theorem Γ.XorNet.synergy : ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.Q ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 1) Γ.XorNet.Q ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.c2) Γ.XorNet.Q
-theorem Γ.XorNet.undecided_nontrivial : Γ.lpt 2 ∈ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ∧   Γ.tang Γ.XorNet.c2 ∉ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P
+theorem Γ.XorNet.synergy : ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.Q ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 1) Γ.XorNet.Q ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.Q
+theorem Γ.XorNet.undecided_nontrivial : Γ.lpt 2 ∈ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ∧   Γ.tang Γ.XorNet.conv_two ∉ Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P
 theorem Γ.XorNet.ε.congr_simp : ∀ (ω ω_1 : Bool × Bool),   ω = ω_1 → ∀ (b b_1 : Fin 4) (e_b : b = b_1) (x : Γ.Input b), Γ.XorNet.ε ω b x = Γ.XorNet.ε ω_1 b_1 ⋯
 theorem Γ.Xw_map_obs : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) {x y : G.X} (h : x ≤ y) (ω : Ω),   (CategoryTheory.ConcreteCategory.hom ((Γ.Xw f w).map (CategoryTheory.homOfLE h).op)) (Γ.obs f w ε y ω) =     Γ.obs f w ε x ω
 theorem Γ.act_mono : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ},   VigneauxSite.IsLaw p →     ∀ (r : Setoid Ω) {g g' : (Ω → ℝ) → ℝ},       (∀ (q : Ω → ℝ), VigneauxSite.IsLaw q → g q ≤ g' q) → VigneauxSite.act p r g ≤ VigneauxSite.act p r g'
 theorem Γ.act_nonpos : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ},   VigneauxSite.IsLaw p →     ∀ (r : Setoid Ω) {g : (Ω → ℝ) → ℝ}, (∀ (q : Ω → ℝ), VigneauxSite.IsLaw q → g q ≤ 0) → VigneauxSite.act p r g ≤ 0
 theorem Γ.acyclic : ∀ {G : Γ} {u v : G.Fork}, Γ.R u v → Γ.R v u → u = v
 theorem Γ.backprop : ∀ {G : Γ} {E : G.V → Type} [inst : (b : G.V) → NormedAddCommGroup (E b)] [inst_1 : (b : G.V) → NormedSpace ℝ (E b)]   {W : G.V → Type} [inst_2 : (b : G.V) → NormedAddCommGroup (W b)] [inst_3 : (b : G.V) → NormedSpace ℝ (W b)]   {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} (w₀ : (b : G.V) → W b),   (∀ (b : G.V), Differentiable ℝ fun p => f b p.1 p.2) →     ∀ (a n : G.V) {F : E n → ℝ},       DifferentiableAt ℝ F (Γ.fwd f w₀ n) →         HasFDerivAt (fun v => F (Γ.fwd f (Function.update w₀ a v) n))           (fderiv ℝ F (Γ.fwd f w₀ n) ∘SL ∑ γ, Γ.jac f w₀ γ ∘SL Γ.Dw f w₀ a) (w₀ a)
-theorem Γ.c3 : Γ.Conv 3
 theorem Γ.condEnt_antitone : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ},   VigneauxSite.IsLaw p → ∀ (L : Setoid Ω) {r s : Setoid Ω}, r ≤ s → Γ.condEnt p L r ≤ Γ.condEnt p L s
 theorem Γ.condEnt_eq_zero : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ}, VigneauxSite.IsLaw p → ∀ {r L : Setoid Ω}, r ≤ L → Γ.condEnt p L r = 0
 theorem Γ.condEnt_of_decided : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) {p : Ω → ℝ},   VigneauxSite.IsLaw p → ∀ {y : G.X} {P : Set Ω}, Γ.Decided f w ε y P → Γ.condEnt p (Γ.labelOf P) (Γ.states f w ε y) = 0
+theorem Γ.conv_three : Γ.Conv 3
 theorem Γ.cov_top : ∀ {G : Γ} (U : G.Fork), Γ.Cov U ⊤
 theorem Γ.cycle : ∀ {G : Γ} {a b : G.V}, G.adj a b → Relation.ReflTransGen G.adj b a → False
 theorem Γ.decided_compl : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) {y : G.X} {P : Set Ω}, Γ.Decided f w ε y P → Γ.Decided f w ε y Pᶜ
@@ -490,6 +490,9 @@ theorem Γ.run_smul : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b �
 theorem Γ.same_block_of_Hs_eq_zero : ∀ {Ω : Type u_1} [inst : Fintype Ω] {q : Ω → ℝ},   VigneauxSite.IsLaw q → ∀ (r : Setoid Ω), VigneauxSite.Hs q r = 0 → ∀ {ω ω' : Ω}, 0 < q ω → 0 < q ω' → r ω ω'
 theorem Γ.section_existsUnique : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   (ε : (b : G.V) → (∀ (b' : G.V), ¬G.adj b' b) → E b), ∃! ξ, Γ.IsSection f w ε ξ
 theorem Γ.section_input_unique : ∀ {G : Γ} {E W : G.V → Type} {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} {w : (b : G.V) → W b}   (ε : (b : G.V) → Γ.Input b → E b), ∃! s, Γ.inputs s = ε
+theorem Γ.sheafVal_injective : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   (y : G.X), Function.Injective (Γ.sheafVal f w y)
+theorem Γ.sheafVal_res : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {x y : G.X} (hxy : x ≤ y) (s : (Γ.activitySheaf f w).obj.obj (Opposite.op ↑y)),   Γ.sheafVal f w x       ((CategoryTheory.ConcreteCategory.hom ((Γ.activitySheaf f w).obj.map (CategoryTheory.homOfLE ⋯).op)) s) =     Γ.Loc.res hxy (Γ.sheafVal f w y s)
+theorem Γ.sheafVal_surjective : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   (y : G.X), Function.Surjective (Γ.sheafVal f w y)
 theorem Γ.sheaf_star : ∀ {G : Γ} {a : G.V} (h : Γ.Conv a) (F : CategoryTheory.Sheaf G.J Type)   (s : (i : Γ.Tips a) → F.obj.obj (Opposite.op (Γ.Fork.orig ↑i))),   (∀ (i j : Γ.Tips a) (Z : G.Fork) (hi : Z ≤ Γ.Fork.orig ↑i) (hj : Z ≤ Γ.Fork.orig ↑j),       (CategoryTheory.ConcreteCategory.hom (F.obj.map (CategoryTheory.homOfLE hi).op)) (s i) =         (CategoryTheory.ConcreteCategory.hom (F.obj.map (CategoryTheory.homOfLE hj).op)) (s j)) →     ∃! t, ∀ (i : Γ.Tips a), (CategoryTheory.ConcreteCategory.hom (F.obj.map (Γ.tine h i).op)) t = s i
 theorem Γ.sheaf_star_ext : ∀ {G : Γ} {a : G.V} (h : Γ.Conv a) (F : CategoryTheory.Sheaf G.J Type)   {t t' : F.obj.obj (Opposite.op (Γ.Fork.star a h))},   (∀ (i : Γ.Tips a),       (CategoryTheory.ConcreteCategory.hom (F.obj.map (Γ.tine h i).op)) t =         (CategoryTheory.ConcreteCategory.hom (F.obj.map (Γ.tine h i).op)) t') →     t = t'
 theorem Γ.softAssign_contDiff : ∀ {m : WithTop ℕ∞} {Θ : Type u_1} {Ω : Type u_2} [inst : NormedAddCommGroup Θ] [inst_1 : NormedSpace ℝ Θ] {K : ℕ}   {score : Fin K → Ω → Θ → ℝ},   (∀ (c : Fin K) (ω : Ω), ContDiff ℝ m (score c ω)) →     ∀ (ω : Ω) (c : Fin K), ContDiff ℝ m fun θ => Γ.softAssign score θ ω c
@@ -513,6 +516,3 @@ theorem Γ.val_eq : ∀ {G : Γ} {E W : G.V → Type} {f : (b : G.V) → W b →
 theorem Γ.wf : ∀ (G : Γ), WellFounded fun b' b => G.adj b' b
 theorem Γ.x₁_lt_A₃ : Γ.x₁ < Γ.A₃
 theorem Γ.x₂_lt_x₁ : Γ.x₂ < Γ.x₁
-theorem Γ.ψ_injective : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   (y : G.X), Function.Injective (Γ.ψ f w y)
-theorem Γ.ψ_res : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {x y : G.X} (hxy : x ≤ y) (s : (Γ.activitySheaf f w).obj.obj (Opposite.op ↑y)),   Γ.ψ f w x ((CategoryTheory.ConcreteCategory.hom ((Γ.activitySheaf f w).obj.map (CategoryTheory.homOfLE ⋯).op)) s) =     Γ.Loc.res hxy (Γ.ψ f w y s)
-theorem Γ.ψ_surjective : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   (y : G.X), Function.Surjective (Γ.ψ f w y)

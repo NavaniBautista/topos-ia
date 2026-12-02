@@ -50,7 +50,7 @@ lemma x₁_lt_A₃ : x₁ < A₃ :=
 /-- Thm 1.2 claims "the tips and the tangs are joined by an irreducible arrow". The tip `2` of
 the fork at `3` is not covered by the tang `A₃`: `2 < 1 < A₃`. -/
 theorem not_irreducible : Tip (G := res) 2 ∧ ¬ x₂ ⋖ A₃ :=
-  ⟨⟨3, by decide, c3⟩, fun h => h.2 x₂_lt_x₁ x₁_lt_A₃⟩
+  ⟨⟨3, by decide, conv_three⟩, fun h => h.2 x₂_lt_x₁ x₁_lt_A₃⟩
 
 /-- Thm 1.2 claims X is made of trees rooted in the maximal points and "joined in the minimal
 points". The point `1` lies in the trees of the two maximal points `0` and `A₃`, but it is not

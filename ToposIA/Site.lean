@@ -383,7 +383,7 @@ Layer 3 is convergent with tips 1 and 2; the input 0 is not a tip, as the paper 
 /-- The residual block. -/
 abbrev res : Γ := ofEdges 4 [(0, 1), (1, 2), (2, 3), (1, 3)] (by decide)
 
-lemma c3 : Conv (G := res) 3 := by decide
+lemma conv_three : Conv (G := res) 3 := by decide
 
 /-- The input layer `0` of `res`. -/
 def x₀ : X res := ⟨.orig 0, by simp⟩
@@ -392,8 +392,8 @@ def x₁ : X res := ⟨.orig 1, by simp⟩
 /-- The layer `2` of `res` (a tip of `3`). -/
 def x₂ : X res := ⟨.orig 2, by simp⟩
 /-- The tang `A₃` of the convergent layer `3`. -/
-def A₃ : X res := ⟨.tang 3 c3, by simp⟩
+def A₃ : X res := ⟨.tang 3 conv_three, by simp⟩
 /-- The star `A★₃` of the convergent layer `3`. -/
-def S₃ : Fork res := .star 3 c3
+def S₃ : Fork res := .star 3 conv_three
 
 end Γ

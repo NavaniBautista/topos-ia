@@ -56,7 +56,7 @@ namespace XorNet
 /-- The network: `0 → 2`, `1 → 2`, `0 → 3`. -/
 abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)
 
-lemma c2 : Conv (G := xn) 2 := by decide
+lemma conv_two : Conv (G := xn) 2 := by decide
 
 /-- The layers: `2 = d xor n`, `3 = d`; the inputs are given by the data. -/
 def f (b : Fin 4) (_ : Unit) (ins : {b' // xn.adj b' b} → Bool) : Bool :=
@@ -68,7 +68,6 @@ def ε (ω : Bool × Bool) (b : Fin 4) (_ : Input (G := xn) b) : Bool := if b = 
 
 /-- `P = "the data bit is true"`. -/
 def P : Set (Bool × Bool) := {ω | ω.1 = true}
-
 
 lemma run_input (ω : Bool × Bool) {b : Fin 4} (hb : Input (G := xn) b) :
     val (run (G := xn) f (fun _ => ()) ε ω) b = ε ω b hb := by
@@ -104,36 +103,33 @@ theorem not_decided_xor : ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn)
   obtain rfl := le_two hb
   rw [run_2, run_2]; rfl
 
-theorem decided_tang : Decided (G := xn) f (fun _ => ()) ε (tang c2) P := by
-  rw [decided_iff_separates]
-  intro ω ω' hω hω' e
-  have := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang c2 (by decide))
-  rw [run_0 ω, run_0 ω'] at this
-  exact hω' (show ω'.1 = true by rw [← this]; exact hω)
+/-- The tang of `2` lies above the data layer `0`, so it decides `P` (`decided_mono`). -/
+theorem decided_tang : Decided (G := xn) f (fun _ => ()) ε (tang conv_two) P :=
+  decided_mono _ _ _ (tip_le_tang conv_two (by decide)) decided_data
 
 /-- **Decided, lost, recovered by gluing.** -/
 theorem nonvacuous :
     Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) P ∧
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) P ∧
-    Decided (G := xn) f (fun _ => ()) ε (tang c2) P :=
+    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) P :=
   ⟨decided_data, not_decided_xor, decided_tang⟩
 
 /-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the
 topos. -/
 theorem undecided_nontrivial :
     lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧
-      tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P :=
+      tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P :=
   ⟨not_decided_xor, fun h => h decided_tang⟩
 
 /-- **The logic of the topos is not Boolean on these data.** For the truth value `U = "P is
 undecided"`, the excluded middle `U ∨ ¬U` fails at the tang of `2`: the tang decides `P` (so `U` is
 false there), but a point below it (the layer `d xor n`) does not (so `¬U` is false there too). -/
 theorem excluded_middle_fails :
-    tang c2 ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔
+    tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔
       (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
   rintro (h | h)
   · exact h decided_tang
-  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (lpt_le_tang c2) not_decided_xor
+  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (lpt_le_tang conv_two) not_decided_xor
 
 theorem excluded_middle_ne_top :
     undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
@@ -207,7 +203,7 @@ theorem mutualInfo_xor :
 /-- **The data layer and the tang have full information**: `I = H(d) = log 2`. -/
 theorem mutualInfo_data_tang :
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang c2)) (labelOf P) = log 2 := by
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 := by
   rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data,
       mutualInfo_of_decided _ _ _ isLaw_unif decided_tang,
     entropy_P]
@@ -217,7 +213,7 @@ theorem mutualInfo_data_tang :
 theorem information_lost_and_recovered :
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang c2)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 ∧
     0 < log (2 : ℝ) :=
   ⟨mutualInfo_data_tang.1, mutualInfo_xor, mutualInfo_data_tang.2, log_pos one_lt_two⟩
 
@@ -251,7 +247,7 @@ lemma run_3 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 3 = 
 theorem synergy :
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) Q ∧
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 1) Q ∧
-    Decided (G := xn) f (fun _ => ()) ε (tang c2) Q := by
+    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) Q := by
   refine ⟨?_, ?_, ?_⟩
   · rw [decided_iff_separates]
     intro h
@@ -267,17 +263,15 @@ theorem synergy :
     rw [run_1, run_1]
   · rw [decided_iff_separates]
     intro ω ω' hω hω' e
-    have h0 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang c2 (by decide))
-    have h1 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 1 (tip_le_tang c2 (by decide))
+    have h0 :=
+      (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang conv_two (by decide))
+    have h1 :=
+      (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 1 (tip_le_tang conv_two (by decide))
     rw [run_0, run_0] at h0
     rw [run_1, run_1] at h1
     exact hω' (show xor ω'.1 ω'.2 = true by rw [← h0, ← h1]; exact hω)
 
 end XorNet
-
-end Γ
-
-namespace Γ
 
 /-! ## The tang is not the limit of its tips -/
 
@@ -287,7 +281,7 @@ namespace TipNet
 `0, 1`) and is itself a tip of the convergent layer `3` (from `0, 2`). -/
 abbrev tn : Γ := ofEdges 4 [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)] (by decide)
 
-lemma c3 : Conv (G := tn) 3 := by decide
+lemma conv_three : Conv (G := tn) 3 := by decide
 
 /-- `1 = copy of 0`, `2 = 0 ∧ 1`, the rest constant. -/
 def f (b : Fin 4) (_ : Unit) (ins : {b' // tn.adj b' b} → Bool) : Bool :=
@@ -306,11 +300,11 @@ lemma le_zero {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 0) : b = 0 ∨ 
       (by unfold Conv; decide : ∀ d : Fin 4, tn.adj 0 d → ¬ Conv (G := tn) d → d = 1) d e hd
     exact .inr (eq_of_le_lpt (by unfold Conv; decide) h')
 
-lemma h₂ : lpt (G := tn) 2 ≤ tang c3 := tip_le_tang c3 (by decide)
-lemma h₀ : lpt (G := tn) 0 ≤ tang c3 := tip_le_tang c3 (by decide)
+lemma two_le_tang : lpt (G := tn) 2 ≤ tang conv_three := tip_le_tang conv_three (by decide)
+lemma zero_le_tang : lpt (G := tn) 0 ≤ tang conv_three := tip_le_tang conv_three (by decide)
 
 /-- The tip `2` with activity `true`. -/
-def s₂ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) :=
+def tipTwoPass : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) :=
   ⟨fun _ => true, fun b hin => by
     obtain ⟨b, hb⟩ := b
     obtain rfl := le_two hb
@@ -318,39 +312,39 @@ def s₂ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) :=
       have := le_two h; exact absurd this (by decide)⟩
 
 /-- The tip `0` with activity `false` (and its copy `1`). -/
-def s₀ : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) :=
+def tipZeroPass : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) :=
   ⟨fun _ => false, fun b hin => by
     obtain ⟨b, hb⟩ := b
     rcases le_zero hb with rfl | rfl
     · exact absurd (show Input (G := tn) 0 by unfold Input; decide) hin.1
     · simp [f]⟩
 
-/-- The two tips share no layer, so `(s₂, s₀)` is a compatible family. -/
+/-- The two tips share no layer, so `(tipTwoPass, tipZeroPass)` is a compatible family. -/
 lemma tips_disjoint {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2)
     (h' : lpt (G := tn) b ≤ lpt (G := tn) 0) : False := by
   obtain rfl := le_two h
   rcases le_zero h' with h | h <;> exact absurd h (by decide)
 
-/-- **The tang is not the limit of its tips.** The compatible family `(s₂, s₀)` of the tips of `3`
-is not the restriction of any local forward pass at the tang: at the tang, layer `2 = 0 ∧ 1` is
-computed from the other tip, and `true ≠ false ∧ false`. -/
+/-- **The tang is not the limit of its tips.** The compatible family `(tipTwoPass, tipZeroPass)` of
+the tips of `3` is not the restriction of any local forward pass at the tang: at the tang, the layer
+`2 = 0 ∧ 1` is computed from the other tip, and `true ≠ false ∧ false`. -/
 theorem tang_not_limit :
-    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang c3),
-        s.res h₂ = s₂ ∧ s.res h₀ = s₀ := by
+    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang conv_three),
+        s.res two_le_tang = tipTwoPass ∧ s.res zero_le_tang = tipZeroPass := by
   rintro ⟨s, e₂, e₀⟩
-  have v2 : s.1 ⟨2, h₂⟩ = true :=
+  have v2 : s.1 ⟨2, two_le_tang⟩ = true :=
     congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) =>
       r.1 ⟨(2 : Fin 4), le_rfl⟩) e₂
-  have v0 : s.1 ⟨0, h₀⟩ = false :=
+  have v0 : s.1 ⟨0, zero_le_tang⟩ = false :=
     congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) =>
       r.1 ⟨(0 : Fin 4), le_rfl⟩) e₀
-  have hin : Inner (G := tn) (tang c3) 2 := by
+  have hin : Inner (G := tn) (tang conv_three) 2 := by
     refine ⟨fun hi => hi 0 (by decide), fun b' e => ?_⟩
     have k : ∀ b' : Fin 4, tn.adj b' 2 → b' = 0 ∨ b' = 1 := by decide
     rcases k b' e with rfl | rfl
-    · exact h₀
-    · exact (lpt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans h₀
-  have := s.2 ⟨2, h₂⟩ hin
+    · exact zero_le_tang
+    · exact (lpt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans zero_le_tang
+  have := s.2 ⟨2, two_le_tang⟩ hin
   rw [v2] at this
   simp [f, v0] at this
 

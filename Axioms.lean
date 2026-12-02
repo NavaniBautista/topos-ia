@@ -64,7 +64,7 @@ import ToposIA
 #print axioms Γ.XorNet.mutualInfo_xor
 #print axioms Γ.sheaf_star
 #print axioms Γ.sheaf_star_ext
-#print axioms Γ.ψ_res
+#print axioms Γ.sheafVal_res
 #print axioms Γ.tang_to_star_injective
 #print axioms Γ.TipNet.tang_to_star_not_surjective
 #print axioms Γ.fwd_contDiff
