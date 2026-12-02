@@ -34,7 +34,6 @@ open Finset Real VigneauxSite
 
 namespace Γ
 
-
 variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
   (w : ∀ b, W b) {Ω : Type*} [Fintype Ω] (ε : Ω → ∀ b, Input b → E b)
 

@@ -41,7 +41,6 @@ open Finset Real
 
 namespace VigneauxSite
 
-
 variable {Ω : Type*} [Fintype Ω]
 
 /-- A probability law on `Ω`. -/
@@ -110,7 +109,6 @@ theorem cocycle {p : Ω → ℝ} (hp : IsLaw p) (r s : Setoid Ω) :
     Hs p (r ⊓ s) = Hs p r + act p r (fun q => Hs q s) := by
   rw [Hs_inf, Entropy.chain_rule hp.nonneg]; rfl
 
-open scoped Classical in
 /-- **Locally a coboundary** (BB15's `H = −δS` pattern; the contraction (3.37) with the absorbing
 element `X`). On the monoid `S_X`, `H(Y) = Y.ψ_X − ψ_X` with `ψ_X = −H(X; ·)`, for every `Y ≥ X`. -/
 theorem local_coboundary {p : Ω → ℝ} (hp : IsLaw p) {X Y : Setoid Ω} (hXY : X ≤ Y) :
@@ -124,9 +122,8 @@ theorem local_coboundary {p : Ω → ℝ} (hp : IsLaw p) {X Y : Setoid Ω} (hXY 
 /-! ## Globally not a coboundary -/
 
 open scoped Classical in
-omit [Fintype Ω] in
 /-- Conditioning a law on an event of positive mass gives a law. -/
-lemma isLaw_cond [Fintype Ω] {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) (c : Quotient r)
+lemma isLaw_cond {p : Ω → ℝ} (hp : IsLaw p) (r : Setoid Ω) (c : Quotient r)
     (hc : Entropy.mass p (Quotient.mk r) c ≠ 0) : IsLaw (Entropy.cond p (Quotient.mk r) c) := by
   refine ⟨fun ω => ?_, ?_⟩
   · unfold Entropy.cond
@@ -168,7 +165,6 @@ lemma mass_top {q : Ω → ℝ} (hq : IsLaw q) (c : Quotient (⊤ : Setoid Ω)) 
     | h a => exact Quotient.sound trivial]
   exact hq.sum_one
 
-open scoped Classical in
 /-- A natural, local 0-cochain is constant on laws, because the structure contains `⊤`. -/
 lemma cochain0_const {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω → (Ω → ℝ) → ℝ}
     (hg : Cochain0 S g) {p₀ : Ω → ℝ} (h₀ : IsLaw p₀) {X : Setoid Ω} (hX : X ∈ S) :
@@ -176,14 +172,12 @@ lemma cochain0_const {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω →
   rw [hg.natural X hX ⊤ htop le_top q hq]
   exact hg.local' ⊤ htop q p₀ hq h₀ fun c => by rw [mass_top hq, mass_top h₀]
 
-open scoped Classical in
 /-- **Every 1-coboundary vanishes**: `(δg)_X[Y] = Y.g_X − g_X = 0` for a natural, local `g`. -/
 theorem coboundary_eq_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid Ω → (Ω → ℝ) → ℝ}
     (hg : Cochain0 S g) {X : Setoid Ω} (hX : X ∈ S) (Y : Setoid Ω) {p : Ω → ℝ} (hp : IsLaw p) :
     act p Y (g X) - g X p = 0 := by
   rw [act_const hp Y (cochain0_const htop hg hp hX), cochain0_const htop hg hp hX p hp, sub_self]
 
-open scoped Classical in
 /-- **Shannon entropy is a non-trivial class.** If some observable `Y ∈ S` has non-zero entropy for
 some law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local 0-cochain:
 `[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This is the easy

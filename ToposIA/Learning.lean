@@ -166,7 +166,6 @@ theorem decided_iff_semB (y : X G) (P : Set Ω) (i) :
   rw [decidedFormula, QLL.semB_andAll, decided_iff_mixing]
   exact ⟨fun h j => h _, fun h c => by simpa [atoms] using h (Fintype.equivFin _ c)⟩
 
-open scoped Classical in
 /-- … iff its sharp value is `≤ 0` (Flinkow Thm 3.7). -/
 theorem decided_iff_semInf (y : X G) (P : Set Ω) (i) :
     Decided f w ε y P ↔ QLL.semInf (atoms f w ε y P) (decidedFormula f w ε y i) ≤ 0 := by
@@ -193,7 +192,6 @@ open scoped Classical in
 noncomputable def softAtoms (k : Ω → Fin K → ℝ) (P : Set Ω) : Fin K → ℝ := fun c =>
   (∑ ω, if ω ∈ P then k ω c else 0) * (∑ ω, if ω ∈ P then 0 else k ω c)
 
-open scoped Classical in
 /-- **The loss is smooth in the parameters** whenever the soft assignment is. -/
 theorem loss_contDiff {Θ : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ] {m : WithTop ℕ∞}
     (k : Θ → Ω → Fin K → ℝ) (hk : ∀ ω c, ContDiff ℝ m fun θ => k θ ω c) (P : Set Ω) (p : ℝ)
@@ -213,7 +211,6 @@ open scoped Classical in
 noncomputable def hard (y : X G) : Ω → Fin (Fintype.card (St f w ε y)) → ℝ := fun ω i =>
   if (⟦ω⟧ : St f w ε y) = (Fintype.equivFin _).symm i then 1 else 0
 
-open scoped Classical in
 /-- **On hard assignments the soft atoms are the mixing atoms.** -/
 theorem softAtoms_hard (y : X G) (P : Set Ω) : softAtoms (hard f w ε y) P = atoms f w ε y P := by
   funext i
