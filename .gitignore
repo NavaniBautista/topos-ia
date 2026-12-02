@@ -2,3 +2,4 @@
 build.log
 *.olean
 snapshot/statements.new.txt
+__pycache__/

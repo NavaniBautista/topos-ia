@@ -55,9 +55,7 @@ lemma Hs_nonneg {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) : 0 ≤ Hs q r :
 
 /-- **Refining a partition can only increase its entropy.** -/
 theorem Hs_antitone {p : Ω → ℝ} (hp : IsLaw p) {r s : Setoid Ω} (h : r ≤ s) : Hs p s ≤ Hs p r := by
-  rw [local_coboundary hp h]
-  have := act_nonpos hp s (g := fun q => -Hs q r) fun q hq => neg_nonpos.2 (Hs_nonneg hq r)
-  linarith
+  grind [local_coboundary, act_nonpos, Hs, Hs_nonneg]
 
 /-- **Information grows up the site**: a point sees at least as much as every point below it. -/
 theorem entropy_monotone {p : Ω → ℝ} (hp : IsLaw p) {x y : X G} (h : x ≤ y) :

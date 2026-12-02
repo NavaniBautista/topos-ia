@@ -24,7 +24,8 @@ several layers, Belfiore–Bennequin (§1.3) insert a **fork** `a′ → A★ �
 * `prop_1_2`, `cor_2`: … which are the sheaves on `X` for the lower Alexandrov topology. So the
   **topos of the network** is `Sh(X)`;
 * Thm 1.2 (`isMax_cases`, `isMin_cases` and converses): maximal points are inputs or tangs, minimal
-  points are outputs or tips; `divergence`: the only divergences happen at tips.
+  points are outputs or tips; `divergence`: the only divergences happen at tips;
+* `ofEdges`: a network on `Fin n` given by its list of edges, acyclic by construction.
 
 The poset reading is the one under which these statements hold; the functioning of the network is
 built on it in `ToposIA.Functioning`.
@@ -74,7 +75,6 @@ inductive Fork
   | orig (a : G.V)
   | star (a : G.V) (h : Conv a)
   | tang (a : G.V) (h : Conv a)
-
 
 /-- Edges of Γ̄. In C = C(Γ̄) (opposite of the free category on Γ̄) the paper writes the fork as
 `a' → A★`, `A★ → A`, `a → A`; Γ̄ has the reversed arrows. Edges `a' → a` into a convergent `a`
@@ -156,7 +156,7 @@ theorem isMax_cases {x : X G} (hx : IsMax x) :
   · exact (hs _ _ rfl).elim
   · exact .inr ⟨_, _, rfl⟩
 
-/-- Thm 1.2: "the minimal elements are of two types: the outputs layers and the tips". -/
+/-- Thm 1.2: "the minimal elements are of two types: the output layers and the tips". -/
 theorem isMin_cases {x : X G} (hx : IsMin x) : ∃ a, x.1 = .orig a ∧ (Output a ∨ Tip a) := by
   obtain ⟨x | x | x, hs⟩ := x
   · refine ⟨x, rfl, or_iff_not_imp_right.2 fun t y e => ?_⟩
@@ -307,7 +307,7 @@ instance : (ι G).IsCoverDense (J G) := ⟨fun U => by
 variable (G) in
 /-- Prop. 1.1 (ii): "every presheaf on C induces a presheaf on C_X". -/
 abbrev restrict : ((Fork G)ᵒᵖ ⥤ Type) ⥤ ((X G)ᵒᵖ ⥤ Type) :=
-    (Functor.whiskeringLeft _ _ _).obj (ι G).op
+  (Functor.whiskeringLeft _ _ _).obj (ι G).op
 
 /-- Prop. 1.1 (iii): "for every presheaf on C_X, there exists a unique sheaf on C which induces
 it" — restriction from sheaves on (C, J) to presheaves on C_X is an equivalence. -/
@@ -360,9 +360,7 @@ noncomputable def cor_2 : Sheaf (J G) (Type) ≌ Sheaf (Opens.grothendieckTopolo
 
 end Topos
 
-/-! ## Example: a residual block  0 → 1 → 2 → 3,  1 → 3  (skip connection)
-
-Layer 3 is convergent with tips 1 and 2; the input 0 is not a tip, as the paper recommends. -/
+/-! ## Networks given by their edges -/
 
 /-- The network on the layers `0, …, n-1` with the edges `l`, each from a lower to a higher layer
 (so it is acyclic by construction). -/
@@ -377,6 +375,10 @@ abbrev ofEdges (n : ℕ) (l : List (ℕ × ℕ)) (h : ∀ e ∈ l, e.1 < e.2) : 
         | refl => exact le_rfl
         | tail _ e ih => exact ih.trans (h _ e).le
     exact le_antisymm (mono h₁) (mono h₂)
+
+/-! ## Example: a residual block  0 → 1 → 2 → 3,  1 → 3  (skip connection)
+
+Layer 3 is convergent with tips 1 and 2; the input 0 is not a tip, as the paper recommends. -/
 
 /-- The residual block. -/
 abbrev res : Γ := ofEdges 4 [(0, 1), (1, 2), (2, 3), (1, 3)] (by decide)
@@ -393,6 +395,5 @@ def x₂ : X res := ⟨.orig 2, by simp⟩
 def A₃ : X res := ⟨.tang 3 c3, by simp⟩
 /-- The star `A★₃` of the convergent layer `3`. -/
 def S₃ : Fork res := .star 3 c3
-
 
 end Γ

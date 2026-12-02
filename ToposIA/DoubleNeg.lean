@@ -41,9 +41,7 @@ lemma mem_compl_iff (U : LowerSet α) (x : α) : x ∈ Uᶜ ↔ ∀ y ≤ x, y �
   simp only [LowerSet.coe_Iic, Set.mem_inter_iff, Set.mem_Iic, SetLike.mem_coe, not_and]
 
 lemma mem_compl_compl_iff' (U : LowerSet α) (x : α) : x ∈ Uᶜᶜ ↔ ∀ y ≤ x, ∃ z ≤ y, z ∈ U := by
-  rw [mem_compl_iff]
-  refine forall₂_congr fun y _ => ?_
-  rw [mem_compl_iff]; push Not; rfl
+  simp_all [mem_compl_iff]
 
 /-- Every point of a well-founded poset lies above a minimal point. -/
 lemma exists_isMin_le [WellFoundedLT α] (x : α) : ∃ m ≤ x, IsMin m := by
