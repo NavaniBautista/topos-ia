@@ -6,6 +6,7 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Gluing
 import ToposIA.Learning
 import ToposIA.Invariance
+import Mathlib.Tactic.Set
 
 /-!
 # Symmetry: equivariant networks

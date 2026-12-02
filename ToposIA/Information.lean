@@ -6,6 +6,7 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Data
 import ToposIA.VigneauxSite
 import ToposIA.Conditioning
+import Mathlib.Tactic.Linarith
 
 /-!
 # The information of a network on data

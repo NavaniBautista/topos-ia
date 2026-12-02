@@ -4,6 +4,8 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Logic
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.Tactic.ByContra
 
 /-!
 # The logic of the data inside the topos

@@ -5,6 +5,12 @@ Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Logic
 import ToposIA.QLL
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.SimpRw
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Learning: "the layer decides `P`" as a loss

@@ -3,7 +3,12 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import Mathlib
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Real.Basic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith.Lemmas
+import Mathlib.Tactic.Ring.Basic
 
 /-!
 # Belfiore–Bennequin, Lemma 3.2 with graded truth (Appendix A with `Ω = [0,1]`)

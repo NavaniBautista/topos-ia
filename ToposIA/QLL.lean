@@ -3,7 +3,13 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Tactic.Convert
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Quantitative Linear Logic: soundness and an explicit approximation rate

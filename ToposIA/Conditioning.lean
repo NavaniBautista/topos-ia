@@ -4,6 +4,12 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Entropy
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.RingTheory.Etale.Weakly
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.TotallySplit
+import Mathlib.Tactic.SimpRw
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Conditioning reduces entropy

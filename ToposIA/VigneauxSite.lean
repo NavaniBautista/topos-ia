@@ -4,6 +4,10 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Entropy
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SplitIfs
 
 /-!
 # Shannon entropy is a non-trivial class: locally a coboundary, globally not

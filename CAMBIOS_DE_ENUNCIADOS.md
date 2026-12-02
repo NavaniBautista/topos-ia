@@ -8,3 +8,4 @@ Todo cambio en `snapshot/statements.txt` (enunciados congelados, verificación V
 | 2026-12-02 | activitySheaf_restrict → `activitySheafRestrict` | renombre | convención de Mathlib: definiciones en `lowerCamelCase` | V4 (`#lint`, `defsWithUnderscore`) |
 | 2026-12-02 | classical_shadow → `classicalShadow` | renombre | ídem | V4 |
 | 2026-12-02 | `ψ` | cambia el hash del cuerpo | usa `activitySheafRestrict` (renombre) | V1 |
+| 2026-12-02 | `Loc.eq_below` | **nuevo** | B3: la inducción "debajo de una capa", antes duplicada en `Loc.ext_layer` y `Loc.ext_tang`, ahora es un lema; los enunciados de ambos no cambian | V1 |

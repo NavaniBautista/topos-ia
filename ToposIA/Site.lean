@@ -3,7 +3,12 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import Mathlib
+import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.CategoryTheory.Comma.StructuredArrow.Small
+import Mathlib.CategoryTheory.Sites.DenseSubsite.SheafEquiv
+import Mathlib.CategoryTheory.Sites.Spaces
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.Topology.Order.UpperLowerSetTopology
 
 /-!
 # The site of a network

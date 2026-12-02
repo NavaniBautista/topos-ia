@@ -4,6 +4,9 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Examples
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.Set
 
 /-!
 # The activity gavilla at `A★`: the limit over the tips, made explicit

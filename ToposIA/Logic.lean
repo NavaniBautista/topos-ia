@@ -6,6 +6,7 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Data
 import ToposIA.Graded
 import ToposIA.DoubleNeg
+import Mathlib.Tactic.Linarith
 
 /-!
 # The logic of a network on data

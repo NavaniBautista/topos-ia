@@ -4,6 +4,7 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Information
+import Mathlib.Tactic.Set
 
 /-!
 # Gluing at a merge: what a tang knows is what its tips know together
@@ -69,30 +70,33 @@ lemma obs_eq_iff {y : X G} (ω ω' : Ω) :
 
 /-! ## Extensionality of local forward passes (no data) -/
 
-/-- **A local forward pass at a layer is determined by the activity of that layer.** Below `b` only
-non-convergent layers are reached, each computed from its unique predecessor. -/
+/-- **Below a layer, a local forward pass is determined by that layer.** Below `a` only
+non-convergent layers are reached, each computed (inside `↓y`) from its unique predecessor. -/
+theorem Loc.eq_below {y : X G} {s s' : Loc f w y} {a : G.V} (hay : lpt a ≤ y)
+    (ha : s.1 ⟨a, hay⟩ = s'.1 ⟨a, hay⟩) {d : G.V} (hd : lpt d ≤ lpt a) :
+    s.1 ⟨d, hd.trans hay⟩ = s'.1 ⟨d, hd.trans hay⟩ := by
+  suffices ∀ {u : Fork G}, R (.orig a) u → ∀ d (_ : u = .orig d) (hdy : lpt d ≤ y),
+      s.1 ⟨d, hdy⟩ = s'.1 ⟨d, hdy⟩ from this hd d rfl _
+  intro u p
+  induction p with
+  | refl => intro d hd _; cases hd; exact ha
+  | @tail u₁ u₂ p₁ e ih =>
+    intro d hd hdy
+    subst hd
+    obtain ⟨c, rfl, -⟩ := reach_orig p₁
+    have e' : G.adj c d ∧ ¬ Conv d := by simpa [Γ.E] using e
+    have hin : Inner y d := ⟨fun hi => hi c e'.1, fun b'' e'' => by
+      rw [pred_unique e'.2 e'' e'.1]; exact (show lpt c ≤ lpt a from p₁).trans hay⟩
+    rw [s.2 ⟨d, hdy⟩ hin, s'.2 ⟨d, hdy⟩ hin]
+    congr 1
+    funext ⟨b₁, hb₁⟩
+    obtain rfl := pred_unique e'.2 hb₁ e'.1
+    exact ih b₁ rfl _
+
+/-- **A local forward pass at a layer is determined by the activity of that layer.** -/
 theorem Loc.ext_layer {b : G.V} {s s' : Loc f w (lpt b)}
-    (h : s.1 ⟨b, le_rfl⟩ = s'.1 ⟨b, le_rfl⟩) : s = s' := by
-  have key : ∀ {u : Fork G}, R (.orig b) u → ∀ d (hd : u = .orig d) (hdy : lpt d ≤ lpt b),
-      s.1 ⟨d, hdy⟩ = s'.1 ⟨d, hdy⟩ := by
-    intro u p
-    induction p with
-    | refl => intro d hd _; cases hd; exact h
-    | @tail u₁ u₂ p₁ e ih =>
-      intro d hd hdy
-      subst hd
-      obtain ⟨c, rfl, -⟩ := reach_orig p₁
-      have e' : G.adj c d ∧ ¬ Conv d := by simpa [Γ.E] using e
-      have hc : lpt c ≤ lpt b := p₁
-      have hin : Inner (lpt b) d :=
-        ⟨fun hi => hi c e'.1, fun b'' e'' => by rw [pred_unique e'.2 e'' e'.1]; exact hc⟩
-      rw [s.2 ⟨d, hdy⟩ hin, s'.2 ⟨d, hdy⟩ hin]
-      congr 1
-      funext b''
-      obtain ⟨b₁, hb₁⟩ := b''
-      obtain rfl := pred_unique e'.2 hb₁ e'.1
-      exact ih b₁ rfl _
-  exact Subtype.ext (funext fun c => key c.2 c.1 rfl c.2)
+    (h : s.1 ⟨b, le_rfl⟩ = s'.1 ⟨b, le_rfl⟩) : s = s' :=
+  Subtype.ext (funext fun c => Loc.eq_below f w le_rfl h c.2)
 
 /-- **A local forward pass at a tang is determined by its restrictions to the tips.** The
 restriction map from the tang to the family of its tips is injective. (It need not be surjective:
@@ -102,42 +106,21 @@ theorem Loc.ext_tang {a : G.V} (h : Conv a) {s s' : Loc f w (tang h)}
   have tips : ∀ x (e : G.adj x a) c (hc : lpt c ≤ lpt x) (hcT : lpt c ≤ tang h),
       s.1 ⟨c, hcT⟩ = s'.1 ⟨c, hcT⟩ := fun x e c hc _ =>
     congrArg (fun r : Loc f w (lpt x) => r.1 ⟨c, hc⟩) (ht x e)
-  have inner_a : Inner (tang h) a := ⟨not_input_of_conv h, fun b' e => tip_le_tang h e⟩
+  have inner_a : Inner (tang h) a := ⟨not_input_of_conv h, fun _ e => tip_le_tang h e⟩
   have ha : s.1 ⟨a, pt_le_tang h⟩ = s'.1 ⟨a, pt_le_tang h⟩ := by
     rw [s.2 ⟨a, pt_le_tang h⟩ inner_a, s'.2 ⟨a, pt_le_tang h⟩ inner_a]
     congr 1
     funext b'
     exact tips b'.1 b'.2 b'.1 le_rfl _
-  have below : ∀ {u : Fork G}, R (.orig a) u → ∀ d (hd : u = .orig d) (hdT : lpt d ≤ tang h),
-      s.1 ⟨d, hdT⟩ = s'.1 ⟨d, hdT⟩ := by
-    intro u p
-    induction p with
-    | refl => intro d hd _; cases hd; exact ha
-    | @tail u₁ u₂ p₁ e ih =>
-      intro d hd hdT
-      subst hd
-      obtain ⟨c, rfl, -⟩ := reach_orig p₁
-      have e' : G.adj c d ∧ ¬ Conv d := by simpa [Γ.E] using e
-      have hc : lpt c ≤ tang h := (show lpt c ≤ lpt a from p₁).trans (pt_le_tang h)
-      have hin : Inner (tang h) d :=
-        ⟨fun hi => hi c e'.1, fun b'' e'' => by rw [pred_unique e'.2 e'' e'.1]; exact hc⟩
-      rw [s.2 ⟨d, hdT⟩ hin, s'.2 ⟨d, hdT⟩ hin]
-      congr 1
-      funext b''
-      obtain ⟨b₁, hb₁⟩ := b''
-      obtain rfl := pred_unique e'.2 hb₁ e'.1
-      exact ih b₁ rfl _
   refine Subtype.ext (funext fun ⟨b, hb⟩ => ?_)
   rcases (show R (.tang a h) (.orig b) from hb).cases_head with h' | ⟨u, e, p⟩
   · cases h'
   · cases u with
     | orig a' =>
-      have : a = a' := by simpa [Γ.E] using e
-      subst this
-      exact below p b rfl hb
+      obtain rfl : a = a' := by simpa [Γ.E] using e
+      exact Loc.eq_below f w (pt_le_tang h) ha p
     | star a' h'' =>
-      have : a = a' := by simpa [Γ.E] using e
-      subst this
+      obtain rfl : a = a' := by simpa [Γ.E] using e
       rcases le_star (show (.orig b : Fork G) ≤ .star a h'' from p) with h₀ | ⟨x, ex, hx⟩
       · cases h₀
       · exact tips x ex b hx hb

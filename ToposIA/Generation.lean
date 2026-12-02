@@ -3,7 +3,9 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import Mathlib
+import Mathlib.CategoryTheory.Sites.Closed
+import Mathlib.Combinatorics.Quiver.ReflQuiver
+import Mathlib.Order.CompletePartialOrder
 
 /-!
 # Generating Grothendieck topologies by a closed formula (Caramello–Lafforgue)

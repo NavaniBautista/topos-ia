@@ -4,6 +4,8 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Site
+import Mathlib.Analysis.Calculus.FDeriv.Pi
+import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Belfiore–Bennequin §1.4: backpropagation (Lemma 1.1)

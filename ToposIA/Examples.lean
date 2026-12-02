@@ -6,6 +6,9 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Gluing
 import ToposIA.Learning
 import ToposIA.Bridge
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.SimpRw
 
 /-!
 # A concrete network: the theorems are not vacuous

@@ -334,6 +334,7 @@ theorem Γ.Fork.tang.injEq : ∀ {G : Γ} (a : G.V) (h : Γ.Conv a) (a_1 : G.V) 
 theorem Γ.Fork.tang.sizeOf_spec : ∀ {G : Γ} (a : G.V) (h : Γ.Conv a), SizeOf.sizeOf (Γ.Fork.tang a h) = 1 + SizeOf.sizeOf a + SizeOf.sizeOf h
 theorem Γ.Hs_antitone : ∀ {Ω : Type u_1} [inst : Fintype Ω] {p : Ω → ℝ},   VigneauxSite.IsLaw p → ∀ {r s : Setoid Ω}, r ≤ s → VigneauxSite.Hs p s ≤ VigneauxSite.Hs p r
 theorem Γ.Hs_nonneg : ∀ {Ω : Type u_1} [inst : Fintype Ω] {q : Ω → ℝ}, VigneauxSite.IsLaw q → ∀ (r : Setoid Ω), 0 ≤ VigneauxSite.Hs q r
+theorem Γ.Loc.eq_below : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {y : G.X} {s s' : Γ.Loc f w y} {a : G.V} (hay : Γ.lpt a ≤ y),   ↑s ⟨a, hay⟩ = ↑s' ⟨a, hay⟩ → ∀ {d : G.V} (hd : Γ.lpt d ≤ Γ.lpt a), ↑s ⟨d, ⋯⟩ = ↑s' ⟨d, ⋯⟩
 theorem Γ.Loc.ext_layer : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {b : G.V} {s s' : Γ.Loc f w (Γ.lpt b)}, ↑s ⟨b, ⋯⟩ = ↑s' ⟨b, ⋯⟩ → s = s'
 theorem Γ.Loc.ext_tang : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {a : G.V} (h : Γ.Conv a) {s s' : Γ.Loc f w (Γ.tang h)},   (∀ (x : G.V) (e : G.adj x a), Γ.Loc.res ⋯ s = Γ.Loc.res ⋯ s') → s = s'
 theorem Γ.Loc.res_apply : ∀ {G : Γ} {E W : G.V → Type} {f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b} {w : (b : G.V) → W b}   {x y : G.X} (hxy : x ≤ y) (s : Γ.Loc f w y) (b : Γ.Lay x), ↑(Γ.Loc.res hxy s) b = ↑s ⟨↑b, ⋯⟩

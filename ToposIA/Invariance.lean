@@ -3,7 +3,13 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import Mathlib
+import Mathlib.Order.CompleteLattice.SetLike
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.GroupTheory.GroupAction.Quotient
+import Mathlib.Order.BooleanSubalgebra
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.Tactic.ByContra
 
 /-!
 # Belfiore–Bennequin §2.1–2.2: invariance, in the case of groups

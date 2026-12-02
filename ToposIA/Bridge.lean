@@ -5,6 +5,9 @@ Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Learning
 import ToposIA.Information
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Set
 
 /-!
 # Logic ↔ information
