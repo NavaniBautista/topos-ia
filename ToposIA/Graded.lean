@@ -143,18 +143,19 @@ theorem defect_injective (hf : Function.Injective f) (P' : Set X') : defect f w 
 /-- **The graded truth** of Lemma 3.2 for `P'`, in `Ω = [0,1]`. -/
 noncomputable def truth (P' : Set X') : ℝ := 1 - defect f w P' / mass w
 
-theorem truth_mem (hw : ∀ x, 0 ≤ w x) (hm : 0 < mass w) (P' : Set X') :
-    truth f P' (w := w) ∈ Set.Icc (0 : ℝ) 1 := by
+/-- The graded truth lies in `[0,1]` (also for zero total mass, where it is `1`). -/
+theorem truth_mem (hw : ∀ x, 0 ≤ w x) (P' : Set X') : truth f P' (w := w) ∈ Set.Icc (0 : ℝ) 1 := by
   have h0 := defect_nonneg f hw P'
   have h1 := defect_le_mass f hw P'
-  refine ⟨?_, ?_⟩
-  · simp only [truth, sub_nonneg]; exact (div_le_one hm).2 h1
-  · simp only [truth, sub_le_self_iff]; exact div_nonneg h0 hm.le
+  exact ⟨sub_nonneg.2 (div_le_one_of_le₀ h1 (h0.trans h1)),
+    sub_le_self _ (div_nonneg h0 (h0.trans h1))⟩
 
 /-- Graded truth `1` is exactly Lemma 3.2 (weights of full support). -/
-theorem truth_eq_one_iff (hw : ∀ x, 0 < w x) (hm : 0 < mass w) (P' : Set X') :
+theorem truth_eq_one_iff (hw : ∀ x, 0 < w x) (P' : Set X') :
     truth f P' (w := w) = 1 ↔ f '' P'ᶜ ⊆ (f '' P')ᶜ := by
   rw [← defect_eq_zero_iff f hw, truth, sub_eq_self, div_eq_zero_iff]
-  exact ⟨fun h => h.resolve_right hm.ne', Or.inl⟩
+  refine ⟨fun h => h.elim id fun h0 => ?_, Or.inl⟩
+  have hw' x := (hw x).le
+  exact le_antisymm (h0 ▸ defect_le_mass f hw' P') (defect_nonneg f hw' P')
 
 end Graded

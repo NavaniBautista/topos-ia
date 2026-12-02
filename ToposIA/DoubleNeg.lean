@@ -106,12 +106,11 @@ def regularEquiv [WellFoundedLT α] :
     constructor
     · intro h
       change U.1 ≤ V.1
-      intro x hx
-      have hx' : x ∈ U.1ᶜᶜ := by rw [U.2]; exact hx
-      have hV : x ∈ V.1ᶜᶜ := (mem_compl_compl_iff V.1 x).2 fun m hmx hm =>
-        h (show (⟨m, hm⟩ : {m : α // IsMin m}) ∈ {m | m.1 ∈ U.1} from
-          (mem_compl_compl_iff U.1 x).1 hx' m hmx hm)
-      rw [V.2] at hV; exact hV
+      intro x (hx : x ∈ U.1)
+      rw [← U.2, mem_compl_compl_iff] at hx
+      change x ∈ V.1
+      rw [← V.2, mem_compl_compl_iff]
+      exact fun m hmx hm => @h ⟨m, hm⟩ (hx m hmx hm)
     · intro h m hm
       exact h hm
 

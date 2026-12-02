@@ -194,9 +194,9 @@ for trial in range(N):
         # deciding ⟺ full information (full-support law)
         IP = H(p, partition(P)) - condH(p, P, partition(ob[y]))
         check(decided(ob[y], P) == (abs(IP - H(p, partition(P))) < 1e-9), f"{tag}: decided_iff_mutualInfo {y}")
-    # structure of the site (Site: pt_le_tang, tip_le_tang, isMax_cases, isMin_cases)
+    # structure of the site (Site: lpt_le_tang, tip_le_tang, isMax_cases, isMin_cases)
     for a in net.conv:
-        check(net.le(('o', a), ('t', a)), f"{tag}: pt_le_tang {a}")
+        check(net.le(('o', a), ('t', a)), f"{tag}: lpt_le_tang {a}")
         check(all(net.le(('o', x), ('t', a)) for x in net.preds[a]), f"{tag}: tip_le_tang {a}")
     tips_all = {x for a in net.conv for x in net.preds[a]}
     for m in net.X:

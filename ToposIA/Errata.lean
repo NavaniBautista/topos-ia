@@ -32,15 +32,15 @@ namespace Γ
 attribute [local instance] freeQuiver
 
 /-- An edge of Γ̄, checked by `decide`. -/
-def e (u v : Fork res) (h : E u v := by decide) : u ⟶ v := ⟨h⟩
+def edge (u v : Fork res) (h : E u v := by decide) : u ⟶ v := ⟨h⟩
 
 /-- Why C must be read as a poset: in the *free* category on Γ̄, C_X has two different arrows
 from the tip `2` to the tang `3` (paths `3 → 3★ → 2` and `3 → 3★ → 1 → 2` in Γ̄), so it would
 not be a poset, contrary to Prop. 1.1 (i). -/
 theorem not_thin : ¬ Subsingleton (Quiver.Path A₃.1 x₂.1) := fun h => by
   have := congrArg Quiver.Path.length (h.elim
-    ((Quiver.Path.nil.cons (e A₃.1 S₃)).cons (e S₃ x₂.1))
-    (((Quiver.Path.nil.cons (e A₃.1 S₃)).cons (e S₃ x₁.1)).cons (e x₁.1 x₂.1)))
+    ((Quiver.Path.nil.cons (edge A₃.1 S₃)).cons (edge S₃ x₂.1))
+    (((Quiver.Path.nil.cons (edge A₃.1 S₃)).cons (edge S₃ x₁.1)).cons (edge x₁.1 x₂.1)))
   simp at this
 
 lemma x₂_lt_x₁ : x₂ < x₁ := lt_of_E (by decide)

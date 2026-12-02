@@ -109,7 +109,7 @@ variable (f w) in
 /-- A family of activities satisfying the layer equation at every non-input layer. -/
 def GlobalEq (ξ : ∀ b, E b) : Prop := ∀ b, ¬ Input b → ξ b = f b (w b) fun b' => ξ b'.1
 
-lemma pt_le_tang {a : G.V} (h : Conv a) : lpt a ≤ ⟨.tang a h, by simp⟩ := .single rfl
+lemma lpt_le_tang {a : G.V} (h : Conv a) : lpt a ≤ ⟨.tang a h, by simp⟩ := .single rfl
 
 lemma tip_le_tang {a x : G.V} (h : Conv a) (e : G.adj x a) : lpt x ≤ ⟨.tang a h, by simp⟩ :=
   (tine_le h e).trans (.single rfl)
@@ -119,7 +119,7 @@ lemma pred_unique {b c c' : G.V} (hb : ¬ Conv b) (e : G.adj c b) (e' : G.adj c'
   have : (Finset.univ.filter (G.adj · b)).card ≤ 1 := not_lt.1 hb
   exact Finset.card_le_one.1 this c (by simpa using e) c' (by simpa using e')
 
-lemma pt_le_pred {b c : G.V} (hb : ¬ Conv b) (e : G.adj c b) : lpt b ≤ lpt c := .single ⟨e, hb⟩
+lemma lpt_le_pred {b c : G.V} (hb : ¬ Conv b) (e : G.adj c b) : lpt b ≤ lpt c := .single ⟨e, hb⟩
 
 /-- Below an ordinary layer `c` there is `c` itself, and what lies below its non-convergent
 successors. -/
@@ -141,9 +141,9 @@ lemma eq_of_le_lpt {b c : G.V} (hc : ∀ d, ¬ (G.adj c d ∧ ¬ Conv d)) (h : l
 convergent, its unique predecessor otherwise. -/
 lemma exists_inner {b : G.V} (hb : ¬ Input b) : ∃ y : X G, lpt b ≤ y ∧ Inner y b := by
   by_cases hc : Conv b
-  · exact ⟨_, pt_le_tang hc, hb, fun b' e => tip_le_tang hc e⟩
+  · exact ⟨_, lpt_le_tang hc, hb, fun b' e => tip_le_tang hc e⟩
   · obtain ⟨c, e⟩ : ∃ c, G.adj c b := by simpa [Input] using hb
-    exact ⟨lpt c, pt_le_pred hc e, hb, fun b' e' => (pred_unique hc e' e) ▸ le_rfl⟩
+    exact ⟨lpt c, lpt_le_pred hc e, hb, fun b' e' => (pred_unique hc e' e) ▸ le_rfl⟩
 
 /-- The value of a global section at a layer. -/
 def val (s : (Xw f w).sections) (b : G.V) : E b := (s.1 (op (lpt b))).1 ⟨b, le_rfl⟩

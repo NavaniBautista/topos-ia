@@ -114,17 +114,17 @@ theorem defect_antitone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P
   exact Graded.defect_le_comp _ hμ (Loc.res h) P
 
 /-- **The graded truth of Lemma 3.2 can only increase up the site.** -/
-theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) (hm : 0 < Graded.mass μ) {x y : X G} (h : x ≤ y)
-    (P : Set Ω) :
+theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P : Set Ω) :
     Graded.truth (obs f w ε x) (w := μ) P ≤ Graded.truth (obs f w ε y) (w := μ) P := by
   unfold Graded.truth
-  have := div_le_div_of_nonneg_right (defect_antitone f w ε μ hμ h P) hm.le
+  have := div_le_div_of_nonneg_right (c := Graded.mass μ) (defect_antitone f w ε μ hμ h P)
+    (Finset.sum_nonneg fun ω _ => hμ ω)
   linarith
 
 /-- With positive weights, graded truth `1` at `y` is exactly "`y` decides `P`". -/
-theorem truth_eq_one_iff (hμ : ∀ ω, 0 < μ ω) (hm : 0 < Graded.mass μ) (y : X G) (P : Set Ω) :
+theorem truth_eq_one_iff (hμ : ∀ ω, 0 < μ ω) (y : X G) (P : Set Ω) :
     Graded.truth (obs f w ε y) (w := μ) P = 1 ↔ Decided f w ε y P := by
-  rw [Graded.truth_eq_one_iff _ hμ hm, decided_iff_lemma_3_2]
+  rw [Graded.truth_eq_one_iff _ hμ, decided_iff_lemma_3_2]
 
 end Graded
 

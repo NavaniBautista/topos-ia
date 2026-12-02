@@ -107,8 +107,8 @@ theorem Loc.ext_tang {a : G.V} (h : Conv a) {s s' : Loc f w (tang h)}
       s.1 ⟨c, hcT⟩ = s'.1 ⟨c, hcT⟩ := fun x e c hc _ =>
     congrArg (fun r : Loc f w (lpt x) => r.1 ⟨c, hc⟩) (ht x e)
   have inner_a : Inner (tang h) a := ⟨not_input_of_conv h, fun _ e => tip_le_tang h e⟩
-  have ha : s.1 ⟨a, pt_le_tang h⟩ = s'.1 ⟨a, pt_le_tang h⟩ := by
-    rw [s.2 ⟨a, pt_le_tang h⟩ inner_a, s'.2 ⟨a, pt_le_tang h⟩ inner_a]
+  have ha : s.1 ⟨a, lpt_le_tang h⟩ = s'.1 ⟨a, lpt_le_tang h⟩ := by
+    rw [s.2 ⟨a, lpt_le_tang h⟩ inner_a, s'.2 ⟨a, lpt_le_tang h⟩ inner_a]
     congr 1
     funext b'
     exact tips b'.1 b'.2 b'.1 le_rfl _
@@ -118,7 +118,7 @@ theorem Loc.ext_tang {a : G.V} (h : Conv a) {s s' : Loc f w (tang h)}
   · cases u with
     | orig a' =>
       obtain rfl : a = a' := by simpa [Γ.E] using e
-      exact Loc.eq_below f w (pt_le_tang h) ha p
+      exact Loc.eq_below f w (lpt_le_tang h) ha p
     | star a' h'' =>
       obtain rfl : a = a' := by simpa [Γ.E] using e
       rcases le_star (show (.orig b : Fork G) ≤ .star a h'' from p) with h₀ | ⟨x, ex, hx⟩

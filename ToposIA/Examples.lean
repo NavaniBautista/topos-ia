@@ -133,7 +133,7 @@ theorem excluded_middle_fails :
       (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
   rintro (h | h)
   · exact h decided_tang
-  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (pt_le_tang c2) not_decided_xor
+  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (lpt_le_tang c2) not_decided_xor
 
 theorem excluded_middle_ne_top :
     undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
@@ -349,7 +349,7 @@ theorem tang_not_limit :
     have k : ∀ b' : Fin 4, tn.adj b' 2 → b' = 0 ∨ b' = 1 := by decide
     rcases k b' e with rfl | rfl
     · exact h₀
-    · exact (pt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans h₀
+    · exact (lpt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans h₀
   have := s.2 ⟨2, h₂⟩ hin
   rw [v2] at this
   simp [f, v0] at this

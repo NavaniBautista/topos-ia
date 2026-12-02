@@ -98,19 +98,19 @@ lemma fwd_eq (w : ∀ b, W b) (b : G.V) : fwd f w b = f b (w b) fun b' => fwd f 
 variable (w₀ : ∀ b, W b)
 
 /-- The point `(w₀_b, ξ_B)` where the layer `b` is linearized. -/
-noncomputable def pt (b : G.V) : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) :=
+noncomputable def workingPoint (b : G.V) : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) :=
   (w₀ b, fun b' => fwd f w₀ b'.1)
 
 /-- The total differential of the layer `b` at its working point. -/
-noncomputable def L (b : G.V) := fderiv ℝ (fun p : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) =>
-  f b p.1 p.2) (pt f w₀ b)
+noncomputable def layerFDeriv (b : G.V) :=
+  fderiv ℝ (fun p : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) => f b p.1 p.2) (workingPoint f w₀ b)
 
 /-- `∂_w X^w_{aA}`: the partial derivative of layer `a` in its own weights. -/
-noncomputable def Dw (a : G.V) : W a →L[ℝ] E a := (L f w₀ a).comp (.inl ℝ _ _)
+noncomputable def Dw (a : G.V) : W a →L[ℝ] E a := (layerFDeriv f w₀ a).comp (.inl ℝ _ _)
 
 /-- `DX^{w₀}_{cC} ∘ Dρ_{Cb}`: the partial derivative of layer `c` in its input `b`. -/
 noncomputable def Dx {b c : G.V} (e : G.adj b c) : E b →L[ℝ] E c :=
-  (L f w₀ c).comp ((ContinuousLinearMap.inr ℝ _ _).comp
+  (layerFDeriv f w₀ c).comp ((ContinuousLinearMap.inr ℝ _ _).comp
     (ContinuousLinearMap.single ℝ (fun b' : {b' // G.adj b' c} => E b'.1) ⟨b, e⟩))
 
 /-- The product of the Jacobians along a path (eq. (1.6), differentiated). -/
@@ -142,9 +142,10 @@ theorem lemma_1_1 (hf : ∀ b, Differentiable ℝ fun p : W b × (∀ b' : {b' /
       (w₀ a) :=
     hasFDerivAt_pi.2 fun b' => ih b'.1 b'.2
   have hinner : HasFDerivAt inner _ (w₀ a) := h1.prodMk h2
-  have hpt : inner (w₀ a) = pt f w₀ b := by simp [inner, pt, Function.update_eq_self]
+  have hpt : inner (w₀ a) = workingPoint f w₀ b := by
+    simp [inner, workingPoint, Function.update_eq_self]
   have hL : HasFDerivAt (fun p : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) => f b p.1 p.2)
-      (L f w₀ b) (inner (w₀ a)) := by rw [hpt]; exact (hf b _).hasFDerivAt
+      (layerFDeriv f w₀ b) (inner (w₀ a)) := by rw [hpt]; exact (hf b _).hasFDerivAt
   have key := hL.comp (w₀ a) hinner
   rw [show (fun v : W a => fwd f (Function.update w₀ a v) b) =
       (fun p : W b × (∀ b' : {b' // G.adj b' b}, E b'.1) => f b p.1 p.2) ∘ inner from
@@ -152,15 +153,9 @@ theorem lemma_1_1 (hf : ∀ b, Differentiable ℝ fun p : W b × (∀ b' : {b' /
   convert key using 1
   -- the algebra: split the paths into the empty one and those through a last edge
   ext δ
-  rw [Fintype.sum_equiv (Pth.equiv a b) _
-      (Sum.elim (fun h : PLift (a = b) => (jac f w₀ ((Pth.equiv a b).symm (.inl h))).comp
-        (Dw f w₀ a))
-        (fun s => (jac f w₀ ((Pth.equiv a b).symm (.inr s))).comp (Dw f w₀ a)))
-      (fun γ => by rcases h : Pth.equiv a b γ with h' | s <;>
-        simp only [Sum.elim_inl, Sum.elim_inr] <;> rw [← h, Equiv.symm_apply_apply]),
-    Fintype.sum_sum_type, Fintype.sum_sigma]
+  rw [← (Pth.equiv a b).symm.sum_comp, Fintype.sum_sum_type, Fintype.sum_sigma]
   have hsplit : ∀ (u : W b) (y : ∀ b' : {b' // G.adj b' b}, E b'.1),
-      L f w₀ b (u, y) = L f w₀ b (u, 0) + ∑ b', Dx f w₀ b'.2 (y b') := by
+      layerFDeriv f w₀ b (u, y) = layerFDeriv f w₀ b (u, 0) + ∑ b', Dx f w₀ b'.2 (y b') := by
     intro u y
     have e1 : (u, y) = (u, 0) + ∑ b', ((0 : W b), Pi.single b' (y b')) :=
       Prod.ext (by simp [Prod.fst_sum]) (by simp [Prod.snd_sum, Finset.univ_sum_single])
@@ -176,7 +171,7 @@ theorem lemma_1_1 (hf : ∀ b, Differentiable ℝ fun p : W b × (∀ b' : {b' /
     · have : IsEmpty (PLift (a = b)) := ⟨fun h => hab h.down⟩
       rw [Fintype.sum_empty]
       simp only [Pi.single_eq_of_ne' hab, zero_apply]
-      exact (map_zero (L f w₀ b)).symm
+      exact (map_zero (layerFDeriv f w₀ b)).symm
   · refine Finset.sum_congr rfl fun b' _ => ?_
     rw [ContinuousLinearMap.pi_apply, sum_apply, map_sum]; rfl
 

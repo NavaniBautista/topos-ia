@@ -120,11 +120,7 @@ theorem forces_not_mixed_iff (P : Set Ω) (y : X G) :
   rw [exists_mixed_eq_undecided, DoubleNeg.mem_compl_iff]
   simp only [mem_undecided, not_not]
   refine ⟨fun h m hm _ => h m hm, fun h x hx => ?_⟩
-  obtain ⟨m, hmx, hmin⟩ : ∃ m, m ≤ x ∧ IsMin m := by
-    obtain ⟨m, hm, hmin⟩ := (wellFounded_lt (α := X G)).has_min {z | z ≤ x} ⟨x, (le_rfl : x ≤ x)⟩
-    exact ⟨m, hm, fun z hz => by
-      by_contra hne
-      exact hmin z (hz.trans hm) (lt_of_le_of_ne hz fun e => hne (e ▸ le_rfl))⟩
+  obtain ⟨m, hmx, hmin⟩ := DoubleNeg.exists_isMin_le x
   exact decided_mono f w ε hmx (h m (hmx.trans hx) hmin)
 
 end Γ
