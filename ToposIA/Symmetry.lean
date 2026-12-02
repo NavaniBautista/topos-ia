@@ -11,9 +11,9 @@ import ToposIA.Invariance
 # Symmetry: equivariant networks
 
 A group `H` acts on the samples and on every activity space. The network is **equivariant** when
-every layer commutes with the action (`f b (w b) (h • ins) = h • f b (w b) ins`) and the inputs of
-`h • ω` are `h` applied to the inputs of `ω`. Convolutions and translations are the standard example
-(`Invariance.translation_invariant_iff_conv`).
+every non-input layer commutes with the action (`f b (w b) (h • ins) = h • f b (w b) ins`) and the
+inputs of `h • ω` are `h` applied to the inputs of `ω`. Convolutions and translations are the
+standard example (`Invariance.translation_invariant_iff_conv`).
 
 * `run_smul`: the forward pass of `h • ω` is `h` applied to the forward pass of `ω` (by uniqueness
   of the section);
@@ -35,7 +35,7 @@ variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.ad
 section Equivariant
 
 variable {H : Type*} [Group H] [MulAction H Ω] [∀ b, MulAction H (E b)]
-  (hf : ∀ b (h : H) (ins : ∀ b' : {b' // G.adj b' b}, E b'.1),
+  (hf : ∀ b, ¬ Input b → ∀ (h : H) (ins : ∀ b' : {b' // G.adj b' b}, E b'.1),
     f b (w b) (fun b' => h • ins b') = h • f b (w b) ins)
   (hε : ∀ (h : H) ω b (hb : Input b), ε (h • ω) b hb = h • ε ω b hb)
 include hf hε
@@ -47,7 +47,7 @@ theorem run_smul (h : H) (ω : Ω) (b : G.V) :
   have hξ : GlobalEq f w ξ := by
     intro b hb
     simp only [ξ]
-    rw [run_globalEq f w ε ω b hb, ← hf]
+    rw [run_globalEq f w ε ω b hb, ← hf b hb]
   set s := (sectionsEquiv (f := f) (w := w)).symm ⟨ξ, hξ⟩
   have hs : val s = ξ :=
     congrArg Subtype.val ((sectionsEquiv (f := f) (w := w)).apply_symm_apply ⟨ξ, hξ⟩)

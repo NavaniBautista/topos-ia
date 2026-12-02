@@ -325,6 +325,7 @@ def adj (x y : Fin 4) : Prop := (x.val, y.val) ∈ [(0, 1), (0, 2), (1, 2), (2, 
 
 instance : DecidableRel adj := by unfold adj; infer_instance
 
+/-- The network `tn`. -/
 abbrev tn : Γ where
   V := Fin 4
   adj := adj

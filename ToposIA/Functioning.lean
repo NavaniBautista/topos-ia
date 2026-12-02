@@ -191,7 +191,7 @@ network's forward computation defines. -/
 noncomputable def activitySheaf : Sheaf (J G) (Type) := cor_1.inverse.obj (Xw f w)
 
 /-- Restricting the activity sheaf to `X` gives back the functioning presheaf. -/
-noncomputable def activitySheaf_restrict :
+noncomputable def activitySheafRestrict :
     (restrict G).obj ((sheafToPresheaf (J G) (Type)).obj (activitySheaf f w)) ≅ Xw f w :=
   cor_1.counitIso.app (Xw f w)
 

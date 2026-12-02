@@ -25,7 +25,7 @@ import ToposIA
 #print axioms Γ.decided_mono
 #print axioms Γ.decided_of_coarsening
 #print axioms Γ.truth_monotone
-#print axioms Γ.classical_shadow
+#print axioms Γ.classicalShadow
 #print axioms Γ.entropy_monotone
 #print axioms Γ.mutualInfo_monotone
 #print axioms Γ.network_entropy_class_ne_zero

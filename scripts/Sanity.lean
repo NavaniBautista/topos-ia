@@ -31,9 +31,10 @@ example : ∃ F : Bool × Bool → ∀ b, Unit → ({b' // xn.adj b' b} → Bool
    fun _ _ hb => funext fun _ => funext fun _ => dif_neg hb,
    fun _ _ hb _ _ => dif_pos hb⟩
 
-/-- The hypotheses of `network_loss_contDiff`: smooth layer maps (here projections). -/
-example : ∀ (ω : Bool) (b : Fin 2), ContDiff ℝ ⊤ fun p : ℝ × (∀ _ : {b' // xn.adj b' b}, ℝ) => p.1 :=
-  fun _ _ => contDiff_fst
+/-- `network_loss_contDiff` applied to a real-valued network on `xn` (layer maps = projections onto the
+weight, scores = the activity itself): its hypotheses hold. -/
+example := network_loss_contDiff (G := xn) (E := fun _ => ℝ) (W := fun _ => ℝ) (m := ⊤) (Ω := Bool) (K := 2)
+  (fun _ _ v _ => v) (fun _ _ => contDiff_fst) 2 (fun _ x => x) (fun _ => contDiff_id) {true} 1 (.atom 0)
 
 namespace Chain
 
@@ -63,11 +64,15 @@ def g (b : Fin 2) (_ : Unit) (ins : {b' // ch.adj b' b} → Bool) : Bool :=
 input layers, whose maps are never used; here `g 0 = false` is not equivariant, so the original hypothesis
 failed on the simplest equivariant network. It now asks it only for non-input layers): the permutations of `Bool` act on samples and activities, and the
 copy layer is equivariant. -/
-example : ∀ b, ¬ Input (G := ch) b → ∀ (h : Equiv.Perm Bool) (ins : {b' // ch.adj b' b} → Bool),
+lemma g_equivariant : ∀ b, ¬ Input (G := ch) b → ∀ (h : Equiv.Perm Bool) (ins : {b' // ch.adj b' b} → Bool),
     g b () (fun b' => h • ins b') = h • g b () ins := by
   intro b hb h ins
   have : b = 1 := by revert b; decide
   subst this
   rfl
+
+/-- … so `run_smul` applies: the run of `h • ω` is `h` applied to the run of `ω`. -/
+example := run_smul (G := ch) (E := fun _ => Bool) g (fun _ => ()) (fun ω _ _ => ω) (H := Equiv.Perm Bool)
+  g_equivariant (fun _ _ _ _ => rfl)
 
 end Chain

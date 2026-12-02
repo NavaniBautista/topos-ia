@@ -31,9 +31,11 @@ open Relation
 is a relation — and no loop) and *directed* (the path relation is a partial order). Edges go in
 the direction of information, from input layers to output layers. -/
 structure Γ where
+  /-- The layers. -/
   V : Type
   [fin : Fintype V]
   [deq : DecidableEq V]
+  /-- `adj a b`: layer `a` sends information to layer `b`. -/
   adj : V → V → Prop
   [dec : DecidableRel adj]
   no_loop : ∀ a, ¬ adj a a
@@ -53,7 +55,9 @@ instance (a : G.V) : Decidable (Conv a) := by unfold Conv; infer_instance
 /-- A tip: a layer `a'` sending information to a convergent layer `a`. -/
 def Tip (a : G.V) : Prop := ∃ b, G.adj a b ∧ Conv b
 
+/-- An input layer: no layer sends information to it. -/
 def Input (a : G.V) : Prop := ∀ x, ¬ G.adj x a
+/-- An output layer: it sends information to no layer. -/
 def Output (a : G.V) : Prop := ∀ y, ¬ G.adj a y
 
 instance (a : G.V) : Decidable (Tip a) := by unfold Tip; infer_instance
@@ -375,10 +379,15 @@ abbrev res : Γ where
 
 lemma c3 : Conv (G := res) 3 := by decide
 
+/-- The input layer `0` of `res`. -/
 def x₀ : X res := ⟨.orig 0, by simp⟩
+/-- The layer `1` of `res` (a tip of `3`). -/
 def x₁ : X res := ⟨.orig 1, by simp⟩
+/-- The layer `2` of `res` (a tip of `3`). -/
 def x₂ : X res := ⟨.orig 2, by simp⟩
+/-- The tang `A₃` of the convergent layer `3`. -/
 def A₃ : X res := ⟨.tang 3 c3, by simp⟩
+/-- The star `A★₃` of the convergent layer `3`. -/
 def S₃ : Fork res := .star 3 c3
 
 

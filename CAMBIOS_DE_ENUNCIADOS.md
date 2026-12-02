@@ -1,0 +1,10 @@
+# Registro de cambios de enunciados
+
+Todo cambio en `snapshot/statements.txt` (enunciados congelados, verificación V1) se registra aquí con su motivo.
+
+| Fecha | Declaración | Cambio | Motivo | Hallado por |
+|---|---|---|---|---|
+| 2026-12-02 | `run_smul`, `states_smul`, `decided_smul` | la hipótesis de equivariancia `hf` se exige sólo en las capas que no son entrada | las funciones de las capas de entrada nunca se usan; con la hipótesis anterior el teorema no se aplicaba ni a la cadena `0 → 1` con la acción de `Equiv.Perm Bool`. El teorema queda **más fuerte** | V7 (testigo de no vacuidad) |
+| 2026-12-02 | activitySheaf_restrict → `activitySheafRestrict` | renombre | convención de Mathlib: definiciones en `lowerCamelCase` | V4 (`#lint`, `defsWithUnderscore`) |
+| 2026-12-02 | classical_shadow → `classicalShadow` | renombre | ídem | V4 |
+| 2026-12-02 | `ψ` | cambia el hash del cuerpo | usa `activitySheafRestrict` (renombre) | V1 |

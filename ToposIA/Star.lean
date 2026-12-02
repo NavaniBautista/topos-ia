@@ -82,19 +82,19 @@ variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.ad
 
 /-- The value of the activity gavilla at a point of `X` is the set of local forward passes. -/
 noncomputable def ψ (y : X G) : (activitySheaf f w).obj.obj (op y.1) → Loc f w y :=
-  fun s => (activitySheaf_restrict (f := f) (w := w)).hom.app (op y) s
+  fun s => (activitySheafRestrict (f := f) (w := w)).hom.app (op y) s
 
 lemma ψ_injective (y : X G) : Function.Injective (ψ f w y) :=
-  ((activitySheaf_restrict (f := f) (w := w)).app (op y)).toEquiv.injective
+  ((activitySheafRestrict (f := f) (w := w)).app (op y)).toEquiv.injective
 
 lemma ψ_surjective (y : X G) : Function.Surjective (ψ f w y) :=
-  ((activitySheaf_restrict (f := f) (w := w)).app (op y)).toEquiv.surjective
+  ((activitySheafRestrict (f := f) (w := w)).app (op y)).toEquiv.surjective
 
 /-- `ψ` commutes with restriction. -/
 lemma ψ_res {x y : X G} (hxy : x ≤ y) (s : (activitySheaf f w).obj.obj (op y.1)) :
     ψ f w x ((activitySheaf f w).obj.map (homOfLE (show x.1 ≤ y.1 from hxy)).op s) =
       (ψ f w y s).res hxy := by
-  exact NatTrans.naturality_apply (activitySheaf_restrict (f := f) (w := w)).hom (homOfLE hxy).op s
+  exact NatTrans.naturality_apply (activitySheafRestrict (f := f) (w := w)).hom (homOfLE hxy).op s
 
 lemma star_le_tang {a : G.V} (h : Conv a) : (Fork.star a h : Fork G) ≤ .tang a h := .single rfl
 

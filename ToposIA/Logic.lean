@@ -28,7 +28,7 @@ Main results.
   propositions form a Boolean algebra (the truth of a layer is classical on what it decides);
 * `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of Lemma 3.2 can only grow up the
   site;
-* `classical_shadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their
+* `classicalShadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their
   regular part is the Boolean algebra of subsets of the minimal points, which are the outputs and
   the tips (Thm 1.2).
 -/
@@ -131,7 +131,7 @@ end Graded
 
 /-- **The classical shadow of the network's logic.** The regular truth values of `Sh(X)` (lower sets
 `U` with `¬¬U = U`) are exactly the subsets of the minimal points of the site. -/
-noncomputable def classical_shadow : {U : LowerSet (X G) // Uᶜᶜ = U} ≃o Set {m : X G // IsMin m} :=
+noncomputable def classicalShadow : {U : LowerSet (X G) // Uᶜᶜ = U} ≃o Set {m : X G // IsMin m} :=
   DoubleNeg.regularEquiv
 
 /-- … and the minimal points are output layers or tips (Thm 1.2), where the network's logic becomes

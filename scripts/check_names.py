@@ -14,7 +14,10 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native_decide",
-          "weak.linter.mathlibStandardSet", "build.sh", "README.md", "ANALISIS.md", "PLAN.md", "check_names.py", "mutation.py"}
+          "weak.linter.mathlibStandardSet", "snake_case", "axioms_all",
+          # tactics
+          "fun_prop", "simp_all", "native_decide"}
+FILE_SUFFIXES = (".md", ".py", ".sh", ".lean", ".txt")
 OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL DoubleNeg Generation NetGeneration "
          "Invariance")
 
@@ -24,7 +27,7 @@ for f in glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "T
     if f.endswith(".lean"):
         s = " ".join(re.findall(r"/-[!-]?(.*?)-/", s, re.S))
     for m in re.findall(r"`([A-Za-z_][\w.₀-₉']*)`", s):
-        if ("_" in m or "." in m) and not m.startswith("ToposIA") and not m.endswith(".lean"):
+        if ("_" in m or "." in m) and not m.startswith("ToposIA") and not m.endswith(FILE_SUFFIXES):
             if m not in IGNORE:
                 names.add(m)
 
