@@ -137,7 +137,7 @@ theorem tang_to_star_not_surjective :
     by_cases hij : i = j
     · subst hij; rfl
     · exfalso
-      obtain ⟨c, rfl, -⟩ := reach_orig (show R (Fork.orig i.1) Z from hi)
+      obtain ⟨c, rfl, -⟩ := reach_orig (show Fork.Reach (Fork.orig i.1) Z from hi)
       obtain ⟨x, hx⟩ := i
       obtain ⟨y, hy⟩ := j
       rcases tips_three x hx with rfl | rfl <;> rcases tips_three y hy with rfl | rfl

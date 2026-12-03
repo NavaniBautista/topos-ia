@@ -75,7 +75,7 @@ non-convergent layers are reached, each computed (inside `↓y`) from its unique
 theorem Loc.eq_below {y : X G} {s s' : Loc f w y} {a : G.V} (hay : lpt a ≤ y)
     (ha : s.1 ⟨a, hay⟩ = s'.1 ⟨a, hay⟩) {d : G.V} (hd : lpt d ≤ lpt a) :
     s.1 ⟨d, hd.trans hay⟩ = s'.1 ⟨d, hd.trans hay⟩ := by
-  suffices ∀ {u : Fork G}, R (.orig a) u → ∀ d (_ : u = .orig d) (hdy : lpt d ≤ y),
+  suffices ∀ {u : Fork G}, Fork.Reach (.orig a) u → ∀ d (_ : u = .orig d) (hdy : lpt d ≤ y),
       s.1 ⟨d, hdy⟩ = s'.1 ⟨d, hdy⟩ from this hd d rfl _
   intro u p
   induction p with
@@ -84,7 +84,7 @@ theorem Loc.eq_below {y : X G} {s s' : Loc f w y} {a : G.V} (hay : lpt a ≤ y)
     intro d hd hdy
     subst hd
     obtain ⟨c, rfl, -⟩ := reach_orig p₁
-    have e' : G.adj c d ∧ ¬ Conv d := by simpa [Γ.E] using e
+    have e' : G.adj c d ∧ ¬ Conv d := by simpa [Fork.Adj] using e
     have hin : Inner y d := ⟨fun hi => hi c e'.1, fun b'' e'' => by
       rw [pred_unique e'.2 e'' e'.1]; exact (show lpt c ≤ lpt a from p₁).trans hay⟩
     rw [s.2 ⟨d, hdy⟩ hin, s'.2 ⟨d, hdy⟩ hin]
@@ -113,18 +113,18 @@ theorem Loc.ext_tang {a : G.V} (h : Conv a) {s s' : Loc f w (tang h)}
     funext b'
     exact tips b'.1 b'.2 b'.1 le_rfl _
   refine Subtype.ext (funext fun ⟨b, hb⟩ => ?_)
-  rcases (show R (.tang a h) (.orig b) from hb).cases_head with h' | ⟨u, e, p⟩
+  rcases (show Fork.Reach (.tang a h) (.orig b) from hb).cases_head with h' | ⟨u, e, p⟩
   · cases h'
   · cases u with
     | orig a' =>
-      obtain rfl : a = a' := by simpa [Γ.E] using e
+      obtain rfl : a = a' := by simpa [Fork.Adj] using e
       exact Loc.eq_below f w (lpt_le_tang h) ha p
     | star a' h'' =>
-      obtain rfl : a = a' := by simpa [Γ.E] using e
+      obtain rfl : a = a' := by simpa [Fork.Adj] using e
       rcases le_star (show (.orig b : Fork G) ≤ .star a h'' from p) with h₀ | ⟨x, ex, hx⟩
       · cases h₀
       · exact tips x ex b hx hb
-    | tang _ _ => simp [Γ.E] at e
+    | tang _ _ => simp [Fork.Adj] at e
 
 /-! ## Read on the data -/
 

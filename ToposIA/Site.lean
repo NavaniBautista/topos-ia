@@ -79,41 +79,41 @@ inductive Fork
 /-- Edges of Γ̄. In C = C(Γ̄) (opposite of the free category on Γ̄) the paper writes the fork as
 `a' → A★`, `A★ → A`, `a → A`; Γ̄ has the reversed arrows. Edges `a' → a` into a convergent `a`
 are removed, the other edges of Γ are kept. -/
-def E : Fork G → Fork G → Prop
+def Fork.Adj : Fork G → Fork G → Prop
   | .orig x, .orig y => G.adj x y ∧ ¬ Conv y
   | .star a _, .orig x => G.adj x a
   | .tang a _, .star b _ => a = b
   | .tang a _, .orig b => a = b
   | _, _ => False
 
-instance : DecidableRel (E (G := G)) := fun u v => by
-  cases u <;> cases v <;> unfold E <;> infer_instance
+instance : DecidableRel (Fork.Adj (G := G)) := fun u v => by
+  cases u <;> cases v <;> unfold Fork.Adj <;> infer_instance
 
 /-- Paths in Γ̄. -/
-abbrev R : Fork G → Fork G → Prop := ReflTransGen E
+abbrev Fork.Reach : Fork G → Fork G → Prop := ReflTransGen Fork.Adj
 
-lemma E_irrefl (u : Fork G) : ¬ E u u := by
-  cases u <;> simp only [E, not_false_eq_true]; exact fun h => (G.no_loop _ h.1).elim
+lemma Fork.adj_irrefl (u : Fork G) : ¬ u.Adj u := by
+  cases u <;> simp only [Fork.Adj, not_false_eq_true]; exact fun h => (G.no_loop _ h.1).elim
 
-lemma reach_orig {a : G.V} {w : Fork G} (h : R (.orig a) w) :
+lemma reach_orig {a : G.V} {w : Fork G} (h : Fork.Reach (.orig a) w) :
     ∃ b, w = .orig b ∧ ReflTransGen G.adj a b := by
   induction h with
   | refl => exact ⟨a, rfl, .refl⟩
   | @tail w₁ w₂ _ e ih =>
     obtain ⟨b, rfl, hb⟩ := ih
-    cases w₂ <;> simp only [E] at e
+    cases w₂ <;> simp only [Fork.Adj] at e
     exact ⟨_, rfl, hb.tail e.1⟩
 
-lemma into_tang {w : Fork G} {a h} (p : R w (.tang a h)) : w = .tang a h := by
+lemma into_tang {w : Fork G} {a h} (p : Fork.Reach w (.tang a h)) : w = .tang a h := by
   rcases p.cases_tail with h' | ⟨u, -, e⟩
   · exact h'.symm
-  · cases u <;> simp [E] at e
+  · cases u <;> simp [Fork.Adj] at e
 
 lemma cycle {a b : G.V} (e : G.adj a b) (p : ReflTransGen G.adj b a) : False :=
   G.no_loop a (G.directed _ _ (.single e) p ▸ e)
 
 /-- §1.3: "this gives a new oriented graph Γ̄, also without oriented cycles". -/
-theorem acyclic {u v : Fork G} (h₁ : R u v) (h₂ : R v u) : u = v := by
+theorem acyclic {u v : Fork G} (h₁ : Fork.Reach u v) (h₂ : Fork.Reach v u) : u = v := by
   cases u with
   | orig a =>
     obtain ⟨b, rfl, hab⟩ := reach_orig h₁
@@ -123,13 +123,13 @@ theorem acyclic {u v : Fork G} (h₁ : R u v) (h₂ : R v u) : u = v := by
   | star a h =>
     rcases h₂.cases_tail with h' | ⟨w, hvw, e⟩
     · exact h'
-    · cases w <;> simp only [E] at e
+    · cases w <;> simp only [Fork.Adj] at e
       subst e; cases into_tang (h₁.trans hvw)
 
 /-- §1.3, §1.5: C = C(Γ̄) as a poset: an arrow `u → v` in C iff a path `v ⇝ u` in Γ̄
 ("we note x ≤ y when there exists a morphism from x to y"). Antisymmetry is Prop. 1.1 (i). -/
 instance : PartialOrder (Fork G) where
-  le u v := R v u
+  le u v := Fork.Reach v u
   le_refl _ := .refl
   le_trans _ _ _ h₁ h₂ := h₂.trans h₁
   le_antisymm _ _ h₁ h₂ := acyclic h₂ h₁
@@ -140,8 +140,8 @@ the full subcategory C_X of C. -/
 abbrev X := {u : Fork G // ∀ a h, u ≠ .star a h}
 
 /-- `x` is strictly below its parent in Γ̄. -/
-lemma lt_of_E {x y : X G} (e : E y.1 x.1) : x < y :=
-  lt_of_le_of_ne (.single e) fun h => E_irrefl _ (h ▸ e)
+lemma Fork.lt_of_adj {x y : X G} (e : Fork.Adj y.1 x.1) : x < y :=
+  lt_of_le_of_ne (.single e) fun h => Fork.adj_irrefl _ (h ▸ e)
 
 /-- Thm 1.2: "the maximal elements are of two types: the input layers and the tangs". -/
 theorem isMax_cases {x : X G} (hx : IsMax x) :
@@ -149,9 +149,9 @@ theorem isMax_cases {x : X G} (hx : IsMax x) :
   obtain ⟨x | x | x, hs⟩ := x
   · refine .inl ⟨x, rfl, fun y e => ?_⟩
     by_cases c : Conv x
-    · cases into_tang (hx (lt_of_E (x := ⟨.orig x, hs⟩) (y := ⟨.tang x c, by simp⟩) rfl).le)
+    · cases into_tang (hx (Fork.lt_of_adj (x := ⟨.orig x, hs⟩) (y := ⟨.tang x c, by simp⟩) rfl).le)
     · obtain ⟨_, h, p⟩ :=
-        reach_orig (hx (lt_of_E (x := ⟨.orig x, hs⟩) (y := ⟨.orig y, by simp⟩) ⟨e, c⟩).le)
+        reach_orig (hx (Fork.lt_of_adj (x := ⟨.orig x, hs⟩) (y := ⟨.orig y, by simp⟩) ⟨e, c⟩).le)
       cases h; exact cycle e p
   · exact (hs _ _ rfl).elim
   · exact .inr ⟨_, _, rfl⟩
@@ -162,10 +162,10 @@ theorem isMin_cases {x : X G} (hx : IsMin x) : ∃ a, x.1 = .orig a ∧ (Output 
   · refine ⟨x, rfl, or_iff_not_imp_right.2 fun t y e => ?_⟩
     have c : ¬ Conv y := fun c => t ⟨y, e, c⟩
     obtain ⟨_, h, p⟩ :=
-      reach_orig (hx (lt_of_E (x := ⟨.orig y, by simp⟩) (y := ⟨.orig x, hs⟩) ⟨e, c⟩).le)
+      reach_orig (hx (Fork.lt_of_adj (x := ⟨.orig y, by simp⟩) (y := ⟨.orig x, hs⟩) ⟨e, c⟩).le)
     cases h; exact cycle e p
   · exact (hs _ _ rfl).elim
-  · cases into_tang (hx (lt_of_E (x := ⟨.orig x, by simp⟩) (y := ⟨.tang x _, hs⟩) rfl).le)
+  · cases into_tang (hx (Fork.lt_of_adj (x := ⟨.orig x, by simp⟩) (y := ⟨.tang x _, hs⟩) rfl).le)
 
 /-- Thm 1.2 (converse parts): tangs are maximal ... -/
 theorem tang_isMax {a h} : IsMax (⟨.tang a h, by simp⟩ : X G) := fun _ p =>
@@ -192,9 +192,9 @@ theorem input_isMax {a} (ha : Input a) (t : ¬ Tip a) : IsMax (⟨.orig a, by si
         simp [Conv, Finset.filter_eq_empty_iff.2 fun x _ => ha x] at c
 
 /-- Two parents in Γ̄ of a layer which is not a tip coincide. -/
-lemma parent_unique {a} (t : ¬ Tip a) {w w' : Fork G} (e : E w (.orig a)) (e' : E w' (.orig a)) :
-    w = w' := by
-  cases w <;> cases w' <;> simp only [E] at e e'
+lemma parent_unique {a} (t : ¬ Tip a) {w w' : Fork G} (e : w.Adj (.orig a))
+    (e' : w'.Adj (.orig a)) : w = w' := by
+  cases w <;> cases w' <;> simp only [Fork.Adj] at e e'
   all_goals first
     | exact (t ⟨_, e, ‹_›⟩).elim | exact (t ⟨_, e', ‹_›⟩).elim
     | (subst e; exact (e'.2 ‹_›).elim) | (subst e'; exact (e.2 ‹_›).elim)
@@ -204,23 +204,26 @@ lemma parent_unique {a} (t : ¬ Tip a) {w w' : Fork G} (e : E w (.orig a)) (e' :
   exact congrArg _ (Finset.card_le_one.1 this _ (by simpa using e.1) _ (by simpa using e'.1))
 
 /-- Covering in X: away from tips, an upper cover is a parent in Γ̄. -/
-lemma E_of_covBy {x y : X G} (t : ∀ a, x.1 = .orig a → ¬ Tip a) (h : x ⋖ y) : E y.1 x.1 := by
-  rcases (show R y.1 x.1 from h.le).cases_tail with h' | ⟨w, p, e⟩
+lemma Fork.adj_of_covBy {x y : X G} (t : ∀ a, x.1 = .orig a → ¬ Tip a) (h : x ⋖ y) :
+    Fork.Adj y.1 x.1 := by
+  rcases (show Fork.Reach y.1 x.1 from h.le).cases_tail with h' | ⟨w, p, e⟩
   · exact (h.ne (Subtype.ext h')).elim
   · have hw : ∀ a c, w ≠ .star a c := by
-      rintro a c rfl; cases hx : x.1 <;> simp only [E, ne_eq, hx] at e; exact t _ hx ⟨a, e, c⟩
-    have := eq_of_le_of_not_lt (show (⟨w, hw⟩ : X G) ≤ y from p) (h.2 (lt_of_E e))
+      rintro a c rfl
+      cases hx : x.1 <;> simp only [Fork.Adj, ne_eq, hx] at e
+      exact t _ hx ⟨a, e, c⟩
+    have := eq_of_le_of_not_lt (show (⟨w, hw⟩ : X G) ≤ y from p) (h.2 (Fork.lt_of_adj e))
     exact this ▸ e
 
 /-- §1.5, Remark after Thm 1.2: "the only possible divergences happen at tips". -/
 theorem divergence {x y z : X G} (hy : x ⋖ y) (hz : x ⋖ z) :
     y = z ∨ ∃ a, x.1 = .orig a ∧ Tip a := by
   by_contra! H
-  have ey := E_of_covBy H.2 hy; have ez := E_of_covBy H.2 hz
+  have ey := Fork.adj_of_covBy H.2 hy; have ez := Fork.adj_of_covBy H.2 hz
   obtain ⟨x | x | x, hs⟩ := x
   · exact H.1 (Subtype.ext (parent_unique (H.2 x rfl) ey ez))
   · exact hs _ _ rfl
-  · cases hy' : y.1 <;> simp [hy', E] at ey
+  · cases hy' : y.1 <;> simp [hy', Fork.Adj] at ey
 
 /-! ## §1.3 and §1.5: the topos C∼ -/
 
@@ -233,9 +236,9 @@ lemma tine_le {x a : G.V} (h : Conv a) (e : G.adj x a) : (.orig x : Fork G) ≤ 
 /-- Every arrow into `A★` is the identity or factors through a tine `a' → A★`. -/
 lemma le_star {V : Fork G} {a h} (f : V ≤ .star a h) :
     V = .star a h ∨ ∃ x, G.adj x a ∧ V ≤ .orig x := by
-  rcases (show R (.star a h) V from f).cases_head with h' | ⟨w, e, p⟩
+  rcases (show Fork.Reach (.star a h) V from f).cases_head with h' | ⟨w, e, p⟩
   · exact .inl h'.symm
-  · cases w <;> simp only [E] at e
+  · cases w <;> simp only [Fork.Adj] at e
     exact .inr ⟨_, e, p⟩
 
 /-- §1.3: "in every object x of C the only covering is the full category C|x, except when x is

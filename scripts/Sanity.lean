@@ -53,7 +53,7 @@ lemma decided_merge_Q : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) Q
 of a sample, do not change the state of the merge `2`, and the merge decides `Q`; so `Q` is
 invariant. -/
 example : Q ∈ Invariance.invariantSets (Equiv.Perm Bool) (Bool × Bool) :=
-  decided_invariant (G := xn) f (fun _ => ()) ε (H := Equiv.Perm Bool) (y := lpt (G := xn) 2)
+  decided_invariant (G := xn) f (fun _ => ()) ε (K := Equiv.Perm Bool) (y := lpt (G := xn) 2)
     (fun h ω => (obs_eq_iff _ _ _ _ _).2 fun b hb => by
       obtain rfl := le_two hb
       rw [run_2, run_2]
@@ -82,7 +82,7 @@ lemma g_equivariant : ∀ b, ¬ Input (G := ch) b → ∀ (h : Equiv.Perm Bool) 
   rfl
 
 /-- … so `run_smul` applies: the run of `h • ω` is `h` applied to the run of `ω`. -/
-example := run_smul (G := ch) (E := fun _ => Bool) g (fun _ => ()) (fun ω _ _ => ω) (H := Equiv.Perm Bool)
+example := run_smul (G := ch) (E := fun _ => Bool) g (fun _ => ()) (fun ω _ _ => ω) (K := Equiv.Perm Bool)
   g_equivariant (fun _ _ _ _ => rfl)
 
 /-- A real layer that reads its inputs: `f b v ins = v * (1 + ∑ ins)`. -/

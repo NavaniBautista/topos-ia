@@ -47,12 +47,12 @@ def A₃ : X res := ⟨.tang 3 conv_three, by simp⟩
 def S₃ : Fork res := .star 3 conv_three
 
 /-- The free quiver of Γ̄ (only used for `not_thin`; local, so it never clashes with the poset). -/
-@[reducible] def freeQuiver : Quiver (Fork res) := ⟨fun u v => PLift (E u v)⟩
+@[reducible] def freeQuiver : Quiver (Fork res) := ⟨fun u v => PLift (Fork.Adj u v)⟩
 
 attribute [local instance] freeQuiver
 
 /-- An edge of Γ̄, checked by `decide`. -/
-def edge (u v : Fork res) (h : E u v := by decide) : u ⟶ v := ⟨h⟩
+def edge (u v : Fork res) (h : Fork.Adj u v := by decide) : u ⟶ v := ⟨h⟩
 
 /-- Why C must be read as a poset: in the *free* category on Γ̄, C_X has two different arrows
 from the tip `2` to the tang `3` (paths `3 → 3★ → 2` and `3 → 3★ → 1 → 2` in Γ̄), so it would
@@ -63,7 +63,7 @@ theorem not_thin : ¬ Subsingleton (Quiver.Path A₃.1 x₂.1) := fun h => by
     (((Quiver.Path.nil.cons (edge A₃.1 S₃)).cons (edge S₃ x₁.1)).cons (edge x₁.1 x₂.1)))
   simp at this
 
-lemma x₂_lt_x₁ : x₂ < x₁ := lt_of_E (by decide)
+lemma x₂_lt_x₁ : x₂ < x₁ := Fork.lt_of_adj (by decide)
 lemma x₁_lt_A₃ : x₁ < A₃ :=
   lt_of_le_of_ne (.head (b := S₃) (by decide) (.single (by decide))) (by simp [x₁, A₃])
 
@@ -78,7 +78,7 @@ minimal. -/
 theorem not_joined_minimal :
     IsMax x₀ ∧ IsMax A₃ ∧ x₀ ≠ A₃ ∧ x₁ ≤ x₀ ∧ x₁ ≤ A₃ ∧ ¬ IsMin x₁ :=
   ⟨input_isMax (by decide) (by decide), tang_isMax, by simp [x₀, A₃],
-   (lt_of_E (by decide)).le, x₁_lt_A₃.le, fun h => x₂_lt_x₁.not_ge (h x₂_lt_x₁.le)⟩
+   (Fork.lt_of_adj (by decide)).le, x₁_lt_A₃.le, fun h => x₂_lt_x₁.not_ge (h x₂_lt_x₁.le)⟩
 
 /-- **BB's product at a tang is not functorial on the poset.** Let `F` be any presheaf on `X res`
 whose value at the tang `A₃` is the product `E₁ × E₂` of the values at the tips `1` and `2`, with

@@ -125,13 +125,13 @@ lemma lpt_le_pred {b c : G.V} (hb : ¬ Conv b) (e : G.adj c b) : lpt b ≤ lpt c
 successors. -/
 lemma le_lpt_cases {b c : G.V} (h : lpt b ≤ lpt c) :
     b = c ∨ ∃ d, G.adj c d ∧ ¬ Conv d ∧ lpt b ≤ lpt d := by
-  rcases (show R (.orig c) (.orig b) from h).cases_head with h' | ⟨u, e, p⟩
+  rcases (show Fork.Reach (.orig c) (.orig b) from h).cases_head with h' | ⟨u, e, p⟩
   · cases h'; exact .inl rfl
   · cases u with
     | orig d =>
-      have e' : G.adj c d ∧ ¬ Conv d := by simpa [Γ.E] using e
+      have e' : G.adj c d ∧ ¬ Conv d := by simpa [Fork.Adj] using e
       exact .inr ⟨d, e'.1, e'.2, p⟩
-    | _ => simp [Γ.E] at e
+    | _ => simp [Fork.Adj] at e
 
 /-- A layer without non-convergent successors has only itself below it. -/
 lemma eq_of_le_lpt {b c : G.V} (hc : ∀ d, ¬ (G.adj c d ∧ ¬ Conv d)) (h : lpt b ≤ lpt c) : b = c :=
