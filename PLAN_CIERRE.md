@@ -22,6 +22,7 @@ Las correcciones C1–C9 de esa versión están hechas.
 | Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR, [MAPA_BB](docs/MAPA_BB.md) y, nuevo, [docs/bb](docs/bb/README.md): la lectura de BB de principio a fin, citando el Lean |
 | Revisión | una revisión de todo el texto por especialidad ([historia/REVISION_EXPERTOS.md](docs/historia/REVISION_EXPERTOS.md)): ningún teorema falso; cinco afirmaciones mayores y trece menores corregidas en la prosa, un contraejemplo nuevo en Lean y la terminología al uso mexicano |
 | Seminario | la sesión 1 está completa y **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
+| Lo pendiente | **en pausa**, por decisión del autor (3 de diciembre de 2026): las decisiones P6 y P7 y la aprobación de la sesión 1 (F1), las sesiones 2–10 (F4, F6), la versión pública (F7, F8) y el ensayo general (F10) |
 | Publicación | respaldo privado en GitHub, [NavaniBautista/topos-ia](https://github.com/NavaniBautista/topos-ia) (F2). Nada es público todavía |
 
 ## 2. Lo que cambió al leer BB completo
