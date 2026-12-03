@@ -76,22 +76,26 @@ def f (b : Fin 4) (_ : Unit) (ins : {b' // xn.adj b' b} → Bool) : Bool :=
 /-- A sample is `(d, n)`; input `0` reads `d`, input `1` reads `n`. -/
 def ε (ω : Bool × Bool) (b : Fin 4) (_ : Input (G := xn) b) : Bool := if b = 0 then ω.1 else ω.2
 
+/-- The network `xn` fed with the samples `(d, n)`: every activity is a bit and there are no
+weights. -/
+abbrev net : Net xn (Bool × Bool) := ⟨fun _ => Bool, fun _ => Unit, f, fun _ => (), ε⟩
+
 /-- `P = "the data bit is true"`. -/
 def P : Set (Bool × Bool) := {ω | ω.1 = true}
 
 lemma run_input (ω : Bool × Bool) {b : Fin 4} (hb : Input (G := xn) b) :
-    val (run (G := xn) f (fun _ => ()) ε ω) b = ε ω b hb := by
-  have h := congrFun (congrFun (run_inputs (G := xn) f (fun _ => ()) ε ω) b) hb
+    val (run net ω) b = ε ω b hb := by
+  have h := congrFun (congrFun (run_inputs net ω) b) hb
   simpa [inputs] using h
 
-lemma run_0 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 0 = ω.1 := by
+lemma run_0 (ω : Bool × Bool) : val (run net ω) 0 = ω.1 := by
   rw [run_input ω (by decide)]; rfl
 
-lemma run_1 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 1 = ω.2 := by
+lemma run_1 (ω : Bool × Bool) : val (run net ω) 1 = ω.2 := by
   rw [run_input ω (by decide)]; rfl
 
-lemma run_2 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 2 = xor ω.1 ω.2 := by
-  rw [run_globalEq (G := xn) f (fun _ => ()) ε ω 2 (by decide)]
+lemma run_2 (ω : Bool × Bool) : val (run net ω) 2 = xor ω.1 ω.2 := by
+  rw [run_globalEq net ω 2 (by decide)]
   simp only [f, dite_true]
   rw [← run_0 ω, ← run_1 ω]
 
@@ -99,28 +103,28 @@ lemma run_2 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 2 = 
 lemma le_two {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 2) : b = 2 :=
   eq_of_le_lpt (by unfold Conv; decide) h
 
-theorem decided_data : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) P := by
+theorem decided_data : Decided net (lpt (G := xn) 0) P := by
   rw [decided_iff_separates]
   intro ω ω' hω hω' e
-  have := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 le_rfl
+  have := (obs_eq_iff net ω ω').1 e 0 le_rfl
   rw [run_0 ω, run_0 ω'] at this
   exact hω' (show ω'.1 = true by rw [← this]; exact hω)
 
-theorem not_decided_xor : ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) P := by
+theorem not_decided_xor : ¬ Decided net (lpt (G := xn) 2) P := by
   rw [decided_iff_separates]
   intro h
-  refine h (true, true) (false, false) rfl (by simp [P]) ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
+  refine h (true, true) (false, false) rfl (by simp [P]) ((obs_eq_iff _ _ _).2 fun b hb => ?_)
   obtain rfl := le_two hb
   rw [run_2, run_2]; rfl
 
 /-- **The tang of `2` decides every proposition.** Its tips are the two inputs, so two samples with
 the same state at the tang are equal. The merge function `f 2` plays no role. -/
 theorem decided_tang (Q : Set (Bool × Bool)) :
-    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) Q := by
+    Decided net (tang conv_two) Q := by
   rw [decided_iff_separates]
   intro ω ω' hω hω' e
-  have h0 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang conv_two (by decide))
-  have h1 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 1 (tip_le_tang conv_two (by decide))
+  have h0 := (obs_eq_iff net ω ω').1 e 0 (tip_le_tang conv_two (by decide))
+  have h1 := (obs_eq_iff net ω ω').1 e 1 (tip_le_tang conv_two (by decide))
   rw [run_0, run_0] at h0
   rw [run_1, run_1] at h1
   exact hω' (Prod.ext h0 h1 ▸ hω)
@@ -129,16 +133,16 @@ theorem decided_tang (Q : Set (Bool × Bool)) :
 below the tang. Nothing is lost and then recovered: deciding only goes up (`decided_mono`), the data
 layer and the merge are incomparable, and the merge function destroys what the tang knew. -/
 theorem nonvacuous :
-    Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) P ∧
-    ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) P ∧
-    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) P :=
+    Decided net (lpt (G := xn) 0) P ∧
+    ¬ Decided net (lpt (G := xn) 2) P ∧
+    Decided net (tang conv_two) P :=
   ⟨decided_data, not_decided_xor, decided_tang P⟩
 
 /-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the
 topos. -/
 theorem undecided_nontrivial :
-    lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧
-      tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P :=
+    lpt (G := xn) 2 ∈ undecided net P ∧
+      tang conv_two ∉ undecided net P :=
   ⟨not_decided_xor, fun h => h (decided_tang P)⟩
 
 /-- **Excluded middle fails at the tang** for the truth value `U = "P is undecided"`: `U` contains
@@ -147,12 +151,12 @@ the merge `2`, which lies below the tang, but not the tang. An instance of
 comparable points (`DoubleNeg.notMem_sup_compl_Iic`), so this says nothing about the data beyond
 `undecided_nontrivial`. -/
 theorem excluded_middle_fails :
-    tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔
-      (undecided (G := xn) f (fun _ => ()) ε P)ᶜ :=
+    tang conv_two ∉ undecided net P ⊔
+      (undecided net P)ᶜ :=
   DoubleNeg.notMem_sup_compl (lpt_le_tang conv_two) not_decided_xor fun h => h (decided_tang P)
 
 theorem excluded_middle_ne_top :
-    undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
+    undecided net P ⊔ (undecided net P)ᶜ ≠ ⊤ :=
   fun h => excluded_middle_fails (h ▸ LowerSet.mem_top)
 
 /-! ## Numbers: the merge destroys information -/
@@ -208,10 +212,10 @@ open scoped Classical in
 /-- **The layer `d xor n` has no information at all about the data** (one-time pad):
 `I(d xor n ; d) = 0`. -/
 theorem mutualInfo_xor :
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 := by
+    mutualInfo unif (states net (lpt (G := xn) 2)) (labelOf P) = 0 := by
   have hk : ∀ ω ω' : Bool × Bool,
-      Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω =
-        Quotient.mk (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) ω' ↔
+      Quotient.mk (states net (lpt (G := xn) 2)) ω =
+        Quotient.mk (states net (lpt (G := xn) 2)) ω' ↔
       xor ω.1 ω.2 = xor ω'.1 ω'.2 := by
     intro ω ω'
     rw [Quotient.eq, states_layer, run_2, run_2]
@@ -222,10 +226,10 @@ theorem mutualInfo_xor :
 
 /-- **The data layer and the tang have full information**: `I = H(d) = log 2`. -/
 theorem mutualInfo_data_tang :
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 := by
-  rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data,
-      mutualInfo_of_decided _ _ _ isLaw_unif (decided_tang P),
+    mutualInfo unif (states net (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states net (tang conv_two)) (labelOf P) = log 2 := by
+  rw [mutualInfo_of_decided _ isLaw_unif decided_data,
+      mutualInfo_of_decided _ isLaw_unif (decided_tang P),
     entropy_P]
   exact ⟨rfl, rfl⟩
 
@@ -235,9 +239,9 @@ and the data layer carry `log 2` of information about the data bit; the merge `d
 it drops from the tang down to the merge. -/
 theorem merge_destroys_information :
     lpt (G := xn) 2 ≤ tang conv_two ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 ∧
+    mutualInfo unif (states net (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states net (tang conv_two)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states net (lpt (G := xn) 2)) (labelOf P) = 0 ∧
     0 < log (2 : ℝ) :=
   ⟨lpt_le_tang conv_two, mutualInfo_data_tang.1, mutualInfo_data_tang.2, mutualInfo_xor,
     log_pos one_lt_two⟩
@@ -262,8 +266,8 @@ lemma le_zero {b : Fin 4} (h : lpt (G := xn) b ≤ lpt (G := xn) 0) : b = 0 ∨ 
       (by unfold Conv; decide : ∀ d : Fin 4, xn.adj 0 d → ¬ Conv (G := xn) d → d = 3) d e hd
     exact .inr (eq_of_le_lpt (by unfold Conv; decide) h')
 
-lemma run_3 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 3 = ω.1 := by
-  rw [run_globalEq (G := xn) f (fun _ => ()) ε ω 3 (by decide)]
+lemma run_3 (ω : Bool × Bool) : val (run net ω) 3 = ω.1 := by
+  rw [run_globalEq net ω 3 (by decide)]
   simp only [f]
   rw [← run_0 ω]
   rfl
@@ -272,20 +276,20 @@ lemma run_3 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 3 = 
 decides `d xor n`, a property of the pair; the tang, whose tips are both inputs, decides it
 (`decided_tang`). -/
 theorem synergy :
-    ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) Q ∧
-    ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 1) Q ∧
-    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) Q := by
+    ¬ Decided net (lpt (G := xn) 0) Q ∧
+    ¬ Decided net (lpt (G := xn) 1) Q ∧
+    Decided net (tang conv_two) Q := by
   refine ⟨?_, ?_, decided_tang Q⟩
   · rw [decided_iff_separates]
     intro h
-    refine h (true, false) (true, true) rfl (by simp [Q]) ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
+    refine h (true, false) (true, true) rfl (by simp [Q]) ((obs_eq_iff _ _ _).2 fun b hb => ?_)
     rcases le_zero hb with rfl | rfl
     · rw [run_0, run_0]
     · rw [run_3, run_3]
   · rw [decided_iff_separates]
     intro h
     refine h (true, false) (false, false) rfl (by simp [Q])
-      ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
+      ((obs_eq_iff _ _ _).2 fun b hb => ?_)
     obtain rfl := le_one hb
     rw [run_1, run_1]
 
@@ -302,10 +306,10 @@ lemma hardness_ten : 2 * Real.log (Fintype.card (Bool × Bool)) < 10 := by
 and at least `1/2` at the merge `d xor n` (exactly `log 4 / 10 − 1/2` and `1/2 + log 2 / 10`,
 checked by the oracle). -/
 theorem loss_tang_merge :
-    decidedLoss (G := xn) f (fun _ => ()) ε 10 (tang conv_two) P < 0 ∧
-    1 / 2 ≤ decidedLoss (G := xn) f (fun _ => ()) ε 10 (lpt (G := xn) 2) P :=
-  ⟨(decidedLoss_neg_iff_of_card _ _ _ hardness_ten _ P).2 (decided_tang P),
-   half_le_decidedLoss _ _ _ (by norm_num) not_decided_xor⟩
+    decidedLoss net 10 (tang conv_two) P < 0 ∧
+    1 / 2 ≤ decidedLoss net 10 (lpt (G := xn) 2) P :=
+  ⟨(decidedLoss_neg_iff_of_card _ hardness_ten _ P).2 (decided_tang P),
+   half_le_decidedLoss _ (by norm_num) not_decided_xor⟩
 
 end XorNet
 

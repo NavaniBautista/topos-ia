@@ -29,8 +29,7 @@ namespace Γ
 
 open VigneauxSite
 
-variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-  (w : ∀ b, W b) {Ω : Type*} [Fintype Ω] (ε : Ω → ∀ b, Input b → E b)
+variable {G : Γ} {Ω : Type*} [Fintype Ω] (N : Net G Ω)
 
 /-- The label of a proposition: the partition into `P` and `¬P`. -/
 def labelOf (P : Set Ω) : Setoid Ω := Setoid.ker (· ∈ P)
@@ -38,7 +37,7 @@ def labelOf (P : Set Ω) : Setoid Ω := Setoid.ker (· ∈ P)
 omit [Fintype Ω] in
 /-- `y` decides `P` iff the states of `y` refine the label of `P`. -/
 theorem decided_iff_le_label (y : X G) (P : Set Ω) :
-    Decided f w ε y P ↔ states f w ε y ≤ labelOf P := by
+    Decided N y P ↔ states N y ≤ labelOf P := by
   rw [decided_iff_separates]
   refine ⟨fun h ω ω' e => propext ⟨fun hω => by_contra fun hω' => h ω ω' hω hω' e,
     fun hω' => by_contra fun hω => h ω' ω hω' hω e.symm⟩, fun h ω ω' hω hω' e => ?_⟩
@@ -55,16 +54,16 @@ theorem condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) {r L : Setoid Ω} (h : r
 
 /-- **A point that decides `P` has full information about it**: `H(P | y) = 0`. -/
 theorem condEnt_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω}
-    (hd : Decided f w ε y P) :
-    condEnt p (labelOf P) (states f w ε y) = 0 :=
-  condEnt_eq_zero hp ((decided_iff_le_label f w ε y P).1 hd)
+    (hd : Decided N y P) :
+    condEnt p (labelOf P) (states N y) = 0 :=
+  condEnt_eq_zero hp ((decided_iff_le_label N y P).1 hd)
 
 /-- … equivalently `I(y ; P) = H(P)`. -/
 theorem mutualInfo_of_decided {p : Ω → ℝ} (hp : IsLaw p) {y : X G} {P : Set Ω}
-    (hd : Decided f w ε y P) :
-    mutualInfo p (states f w ε y) (labelOf P) = Hs p (labelOf P) := by
+    (hd : Decided N y P) :
+    mutualInfo p (states N y) (labelOf P) = Hs p (labelOf P) := by
   unfold mutualInfo
-  rw [condEnt_of_decided f w ε hp hd, sub_zero]
+  rw [condEnt_of_decided N hp hd, sub_zero]
 
 /-! ## The converse: full information means deciding -/
 
@@ -139,8 +138,8 @@ theorem le_of_condEnt_eq_zero {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 
 /-- **Deciding is having full information**, for a law that charges every sample. -/
 theorem decided_iff_mutualInfo {p : Ω → ℝ} (hp : IsLaw p) (hpos : ∀ ω, 0 < p ω) (y : X G)
     (P : Set Ω) :
-    Decided f w ε y P ↔ mutualInfo p (states f w ε y) (labelOf P) = Hs p (labelOf P) := by
-  refine ⟨mutualInfo_of_decided f w ε hp, fun h => (decided_iff_le_label f w ε y P).2 ?_⟩
+    Decided N y P ↔ mutualInfo p (states N y) (labelOf P) = Hs p (labelOf P) := by
+  refine ⟨mutualInfo_of_decided N hp, fun h => (decided_iff_le_label N y P).2 ?_⟩
   refine le_of_condEnt_eq_zero hp hpos ?_
   unfold mutualInfo at h
   linarith

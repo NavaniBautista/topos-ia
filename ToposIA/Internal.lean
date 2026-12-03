@@ -35,32 +35,31 @@ open CategoryTheory Opposite
 
 namespace Γ
 
-variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-  (w : ∀ b, W b) {Ω : Type*} (ε : Ω → ∀ b, Input b → E b)
+variable {G : Γ} {Ω : Type*} (N : Net G Ω)
 
 lemma Xw_map_obs {x y : X G} (h : x ≤ y) (ω : Ω) :
-    (Xw f w).map (homOfLE h).op (obs f w ε y ω) = obs f w ε x ω :=
-  (obs_res f w ε h ω).symm
+    (Xw N.f N.w).map (homOfLE h).op (obs N y ω) = obs N x ω :=
+  (obs_res N h ω).symm
 
 /-- `D_P`: at `y`, the local forward passes realized by some sample of `P`. -/
-def imageOf (P : Set Ω) : Subfunctor (Xw f w) where
-  obj y := obs f w ε y.unop '' P
+def imageOf (P : Set Ω) : Subfunctor (Xw N.f N.w) where
+  obj y := obs N y.unop '' P
   map {y x} i := by
     rintro _ ⟨ω, hω, rfl⟩
-    exact ⟨ω, hω, (Xw_map_obs f w ε (leOfHom i.unop) ω).symm⟩
+    exact ⟨ω, hω, (Xw_map_obs N (leOfHom i.unop) ω).symm⟩
 
 /-- The image of the data, `D = D_Ω ↪ X^w`. -/
-def dataImage : Subfunctor (Xw f w) := imageOf f w ε Set.univ
+def dataImage : Subfunctor (Xw N.f N.w) := imageOf N Set.univ
 
-lemma imageOf_le_dataImage (P : Set Ω) : imageOf f w ε P ≤ dataImage f w ε :=
+lemma imageOf_le_dataImage (P : Set Ω) : imageOf N P ≤ dataImage N :=
   fun _ => Set.image_mono (Set.subset_univ P)
 
 /-- The subobject of mixed states of `P`: realized both by a sample of `P` and by a sample of `¬P`.
 -/
-def mixedStates (P : Set Ω) : Subfunctor (Xw f w) := imageOf f w ε P ⊓ imageOf f w ε Pᶜ
+def mixedStates (P : Set Ω) : Subfunctor (Xw N.f N.w) := imageOf N P ⊓ imageOf N Pᶜ
 
 lemma mixedStates_obj (P : Set Ω) (y : X G) :
-    (mixedStates f w ε P).obj (op y) = Graded.mixed (obs f w ε y) P := rfl
+    (mixedStates N P).obj (op y) = Graded.mixed (obs N y) P := rfl
 
 /-! ## Global truth values -/
 
@@ -107,20 +106,20 @@ theorem existsTruth_eq_range {F : (X G)ᵒᵖ ⥤ Type} (S : Subfunctor F) :
 
 /-- **`∃ s mixed` is the undecidedness of `P`.** -/
 theorem exists_mixed_eq_undecided (P : Set Ω) :
-    existsTruth (mixedStates f w ε P) = undecided f w ε P := by
+    existsTruth (mixedStates N P) = undecided N P := by
   ext y
-  change (Graded.mixed (obs f w ε y) P).Nonempty ↔ ¬ Decided f w ε y P
+  change (Graded.mixed (obs N y) P).Nonempty ↔ ¬ Decided N y P
   rw [Decided, Set.nonempty_iff_ne_empty]
 
 /-- **What the topos forces about decisions.** At stage `y` the topos forces `¬ ∃ s mixed` iff every
 minimal point below `y` (an output or a tip) decides `P`; equivalently, every point below `y`
 decides `P`. -/
 theorem forces_not_mixed_iff (P : Set Ω) (y : X G) :
-    y ∈ (existsTruth (mixedStates f w ε P))ᶜ ↔ ∀ m ≤ y, IsMin m → Decided f w ε m P := by
+    y ∈ (existsTruth (mixedStates N P))ᶜ ↔ ∀ m ≤ y, IsMin m → Decided N m P := by
   rw [exists_mixed_eq_undecided, DoubleNeg.mem_compl_iff]
   simp only [mem_undecided, not_not]
   refine ⟨fun h m hm _ => h m hm, fun h x hx => ?_⟩
   obtain ⟨m, hmx, hmin⟩ := DoubleNeg.exists_isMin_le x
-  exact decided_mono f w ε hmx (h m (hmx.trans hx) hmin)
+  exact decided_mono N hmx (h m (hmx.trans hx) hmin)
 
 end Γ

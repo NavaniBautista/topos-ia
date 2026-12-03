@@ -16,7 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native_decide",
           "weak.linter.mathlibStandardSet", "snake_case", "axioms_all",
           # tactics
-          "fun_prop", "simp_all", "native_decide"}
+          "fun_prop", "simp_all", "native_decide",
+          # fields of a local network `N : Net G Ω`, not global names
+          "N.E", "N.W", "N.f", "N.w", "N.ε"}
 FILE_SUFFIXES = (".md", ".py", ".sh", ".lean", ".txt")
 OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL DoubleNeg Generation NetGeneration "
          "Invariance")

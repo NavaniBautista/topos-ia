@@ -41,8 +41,7 @@ open CategoryTheory Opposite
 
 namespace Γ
 
-variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-  (w : ∀ b, W b) {Ω : Type*} (ε : Ω → ∀ b, Input b → E b)
+variable {G : Γ} {Ω : Type*} (N : Net G Ω)
 
 /-- The tang of a convergent layer, as a point of `X`. -/
 abbrev tang {a : G.V} (h : Conv a) : X G := ⟨.tang a h, by simp⟩
@@ -54,21 +53,26 @@ lemma not_input_of_conv {a : G.V} (h : Conv a) : ¬ Input a := by
   rw [this] at h; simp at h
 
 /-- The value of the observable at a layer is the value of the run there. -/
-lemma obs_apply {y : X G} (ω : Ω) (b : Lay y) : (obs f w ε y ω).1 b = val (run f w ε ω) b.1 :=
+lemma obs_apply {y : X G} (ω : Ω) (b : Lay y) : (obs N y ω).1 b = val (run N ω) b.1 :=
   val_eq _ b
 
 /-- Two samples have the same observable at `y` iff the runs agree on every layer of `↓y`. -/
 lemma obs_eq_iff {y : X G} (ω ω' : Ω) :
-    obs f w ε y ω = obs f w ε y ω' ↔
-      ∀ b, lpt b ≤ y → val (run f w ε ω) b = val (run f w ε ω') b := by
+    obs N y ω = obs N y ω' ↔
+      ∀ b, lpt b ≤ y → val (run N ω) b = val (run N ω') b := by
   constructor
   · intro e b hb
-    have := congrArg (fun s : Loc f w y => s.1 ⟨b, hb⟩) e
+    have := congrArg (fun s : Loc N.f N.w y => s.1 ⟨b, hb⟩) e
     simpa only [obs_apply] using this
   · intro h
     exact Subtype.ext (funext fun b => by rw [obs_apply, obs_apply]; exact h b.1 b.2)
 
 /-! ## Extensionality of local forward passes (no data) -/
+
+section NoData
+
+variable {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
+  (w : ∀ b, W b)
 
 /-- **Below a layer, a local forward pass is determined by that layer.** Below `a` only
 non-convergent layers are reached, each computed (inside `↓y`) from its unique predecessor. -/
@@ -126,50 +130,53 @@ theorem Loc.ext_tang {a : G.V} (h : Conv a) {s s' : Loc f w (tang h)}
       · exact tips x ex b hx hb
     | tang _ _ => simp [Fork.Adj] at e
 
+end NoData
+
 /-! ## Read on the data -/
 
 /-- **The state of a layer is its activity**: two samples are in the same state at `b` iff the
 network gives them the same activity at `b`. -/
 theorem states_layer (b : G.V) (ω ω' : Ω) :
-    states f w ε (lpt b) ω ω' ↔ val (run f w ε ω) b = val (run f w ε ω') b := by
-  change obs f w ε (lpt b) ω = obs f w ε (lpt b) ω' ↔ _
-  refine ⟨fun e => ?_, fun e => Loc.ext_layer f w (by rw [obs_apply, obs_apply]; exact e)⟩
-  have := congrArg (fun s : Loc f w (lpt b) => s.1 ⟨b, le_rfl⟩) e
+    states N (lpt b) ω ω' ↔ val (run N ω) b = val (run N ω') b := by
+  change obs N (lpt b) ω = obs N (lpt b) ω' ↔ _
+  refine ⟨fun e => ?_, fun e => Loc.ext_layer N.f N.w (by rw [obs_apply, obs_apply]; exact e)⟩
+  have := congrArg (fun s : Loc N.f N.w (lpt b) => s.1 ⟨b, le_rfl⟩) e
   simpa only [obs_apply] using this
 
 /-- **The two models of the inputs agree.** If each sample `ω` enters through the layer maps `F ω`
-(BB §1.4: the maps of the input layers return the sample's inputs, the other layers are `f`), the
+(BB §1.4: the maps of the input layers return the sample's inputs, the other layers are `N.f`), the
 forward pass `fwd (F ω)` of `ToposIA.Backprop` is the run of `ω`. So the soft states of
 `ToposIA.Trainable`, computed from `fwd (F ω)`, are computed from the very activities whose kernels
 are the states (`states_layer`). -/
-theorem run_eq_fwd (F : Ω → ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-    (hF : ∀ ω b, ¬ Input b → F ω b = f b) (hin : ∀ ω b (hb : Input b) v ins,
-        F ω b v ins = ε ω b hb) (ω : Ω) :
-    val (run f w ε ω) = fwd (F ω) w :=
-  val_run_eq f w ε (fun b hb => by rw [fwd_eq, hF ω b hb]) fun b hb => by rw [fwd_eq, hin]
+theorem run_eq_fwd (F : Ω → ∀ b, N.W b → (∀ b' : {b' // G.adj b' b}, N.E b'.1) → N.E b)
+    (hF : ∀ ω b, ¬ Input b → F ω b = N.f b) (hin : ∀ ω b (hb : Input b) v ins,
+        F ω b v ins = N.ε ω b hb) (ω : Ω) :
+    val (run N ω) = fwd (F ω) N.w :=
+  val_run_eq N (fun b hb => by rw [fwd_eq, hF ω b hb]) fun b hb => by rw [fwd_eq, hin]
 
 /-- … hence the states of a layer are the kernel of the absorbed forward pass at that layer. -/
-theorem states_layer_fwd (F : Ω → ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-    (hF : ∀ ω b, ¬ Input b → F ω b = f b) (hin : ∀ ω b (hb : Input b) v ins, F ω b v ins = ε ω b hb)
-    (b : G.V) (ω ω' : Ω) : states f w ε (lpt b) ω ω' ↔ fwd (F ω) w b = fwd (F ω') w b := by
-  rw [states_layer, run_eq_fwd f w ε F hF hin, run_eq_fwd f w ε F hF hin]
+theorem states_layer_fwd (F : Ω → ∀ b, N.W b → (∀ b' : {b' // G.adj b' b}, N.E b'.1) → N.E b)
+    (hF : ∀ ω b, ¬ Input b → F ω b = N.f b)
+    (hin : ∀ ω b (hb : Input b) v ins, F ω b v ins = N.ε ω b hb)
+    (b : G.V) (ω ω' : Ω) : states N (lpt b) ω ω' ↔ fwd (F ω) N.w b = fwd (F ω') N.w b := by
+  rw [states_layer, run_eq_fwd N F hF hin, run_eq_fwd N F hF hin]
 
 /-- **Gluing at a merge.** Two samples that look the same at every tip of `a` look the same at the
 tang of `a`. -/
 theorem obs_tang_eq_of_tips {a : G.V} (h : Conv a) {ω ω' : Ω}
-    (ht : ∀ x, G.adj x a → obs f w ε (lpt x) ω = obs f w ε (lpt x) ω') :
-    obs f w ε (tang h) ω = obs f w ε (tang h) ω' :=
-  Loc.ext_tang f w h fun x e => by rw [← obs_res, ← obs_res]; exact ht x e
+    (ht : ∀ x, G.adj x a → obs N (lpt x) ω = obs N (lpt x) ω') :
+    obs N (tang h) ω = obs N (tang h) ω' :=
+  Loc.ext_tang N.f N.w h fun x e => by rw [← obs_res, ← obs_res]; exact ht x e
 
 /-- **The states of a tang are the meet of the states of its tips.** -/
 theorem states_tang {a : G.V} (h : Conv a) (ω ω' : Ω) :
-    states f w ε (tang h) ω ω' ↔ ∀ x, G.adj x a → states f w ε (lpt x) ω ω' :=
-  ⟨fun hT _ e => states_mono f w ε (tip_le_tang h e) hT, obs_tang_eq_of_tips f w ε h⟩
+    states N (tang h) ω ω' ↔ ∀ x, G.adj x a → states N (lpt x) ω ω' :=
+  ⟨fun hT _ e => states_mono N (tip_le_tang h e) hT, obs_tang_eq_of_tips N h⟩
 
 /-- For a merge of exactly two branches `t₁, t₂`, the states of the tang are `states t₁ ⊓ states
 t₂`. -/
 theorem states_tang_two {a t₁ t₂ : G.V} (h : Conv a) (ht : ∀ x, G.adj x a ↔ x = t₁ ∨ x = t₂) :
-    states f w ε (tang h) = states f w ε (lpt t₁) ⊓ states f w ε (lpt t₂) := by
+    states N (tang h) = states N (lpt t₁) ⊓ states N (lpt t₂) := by
   ext ω ω'
   rw [Setoid.inf_iff_and, states_tang]
   constructor
@@ -187,23 +194,23 @@ variable [Fintype Ω]
 /-- **Entropy at a merge of two branches**: `H(A) = H(t₁) + H(t₂ | t₁)`. -/
 theorem entropy_tang_two {a t₁ t₂ : G.V} (h : Conv a) (ht : ∀ x, G.adj x a ↔ x = t₁ ∨ x = t₂)
     {p : Ω → ℝ} (hp : IsLaw p) :
-    Hs p (states f w ε (tang h)) =
-      Hs p (states f w ε (lpt t₁)) +
-        act p (states f w ε (lpt t₁)) fun q => Hs q (states f w ε (lpt t₂)) := by
-  rw [states_tang_two f w ε h ht]
-  exact network_cocycle f w ε hp _ _
+    Hs p (states N (tang h)) =
+      Hs p (states N (lpt t₁)) +
+        act p (states N (lpt t₁)) fun q => Hs q (states N (lpt t₂)) := by
+  rw [states_tang_two N h ht]
+  exact network_cocycle N hp _ _
 
 /-- **Information at a merge of two branches**: what the tang knows about a label is what the two
 branches know jointly; in particular at least what each branch knows. -/
 theorem mutualInfo_tang {a t₁ t₂ : G.V} (h : Conv a) (ht : ∀ x, G.adj x a ↔ x = t₁ ∨ x = t₂)
     {p : Ω → ℝ} (hp : IsLaw p) (L : Setoid Ω) :
-    mutualInfo p (states f w ε (tang h)) L =
-      mutualInfo p (states f w ε (lpt t₁) ⊓ states f w ε (lpt t₂)) L ∧
-    max (mutualInfo p (states f w ε (lpt t₁)) L) (mutualInfo p (states f w ε (lpt t₂)) L) ≤
-      mutualInfo p (states f w ε (tang h)) L := by
-  refine ⟨by rw [states_tang_two f w ε h ht], max_le ?_ ?_⟩
-  · exact mutualInfo_monotone f w ε hp L (tip_le_tang h ((ht t₁).2 (.inl rfl)))
-  · exact mutualInfo_monotone f w ε hp L (tip_le_tang h ((ht t₂).2 (.inr rfl)))
+    mutualInfo p (states N (tang h)) L =
+      mutualInfo p (states N (lpt t₁) ⊓ states N (lpt t₂)) L ∧
+    max (mutualInfo p (states N (lpt t₁)) L) (mutualInfo p (states N (lpt t₂)) L) ≤
+      mutualInfo p (states N (tang h)) L := by
+  refine ⟨by rw [states_tang_two N h ht], max_le ?_ ?_⟩
+  · exact mutualInfo_monotone N hp L (tip_le_tang h ((ht t₁).2 (.inl rfl)))
+  · exact mutualInfo_monotone N hp L (tip_le_tang h ((ht t₂).2 (.inr rfl)))
 
 end Information
 

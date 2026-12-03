@@ -36,8 +36,7 @@ open Finset Real VigneauxSite
 
 namespace Γ
 
-variable {G : Γ} {E W : G.V → Type} (f : ∀ b, W b → (∀ b' : {b' // G.adj b' b}, E b'.1) → E b)
-  (w : ∀ b, W b) {Ω : Type*} [Fintype Ω] (ε : Ω → ∀ b, Input b → E b)
+variable {G : Γ} {Ω : Type*} [Fintype Ω] (N : Net G Ω)
 
 open scoped Classical in
 /-- Averaged conditioning of a function that is non-positive on laws is non-positive. -/
@@ -60,15 +59,15 @@ theorem Hs_antitone {p : Ω → ℝ} (hp : IsLaw p) {r s : Setoid Ω} (h : r ≤
 
 /-- **Information grows up the site**: a point sees at least as much as every point below it. -/
 theorem entropy_monotone {p : Ω → ℝ} (hp : IsLaw p) {x y : X G} (h : x ≤ y) :
-    Hs p (states f w ε x) ≤ Hs p (states f w ε y) :=
-  Hs_antitone hp (states_mono f w ε h)
+    Hs p (states N x) ≤ Hs p (states N y) :=
+  Hs_antitone hp (states_mono N h)
 
 /-- **Shannon's chain rule on the network**: for two points of the site, the entropy of their joint
 partition is the entropy of one plus the averaged conditional entropy of the other (entropy is a
 1-cocycle). -/
 theorem network_cocycle {p : Ω → ℝ} (hp : IsLaw p) (x y : X G) :
-    Hs p (states f w ε x ⊓ states f w ε y) =
-      Hs p (states f w ε x) + act p (states f w ε x) fun q => Hs q (states f w ε y) :=
+    Hs p (states N x ⊓ states N y) =
+      Hs p (states N x) + act p (states N x) fun q => Hs q (states N y) :=
   cocycle hp _ _
 
 open scoped Classical in
@@ -105,9 +104,9 @@ noncomputable def mutualInfo (p : Ω → ℝ) (r L : Setoid Ω) : ℝ := Hs p L 
 /-- **What a point of the site knows about a label grows up the site** (data processing along the
 network): for any labelling `L` of the samples, `x ≤ y → I(states x ; L) ≤ I(states y ; L)`. -/
 theorem mutualInfo_monotone {p : Ω → ℝ} (hp : IsLaw p) (L : Setoid Ω) {x y : X G} (h : x ≤ y) :
-    mutualInfo p (states f w ε x) L ≤ mutualInfo p (states f w ε y) L := by
+    mutualInfo p (states N x) L ≤ mutualInfo p (states N y) L := by
   unfold mutualInfo
-  linarith [condEnt_antitone hp L (states_mono f w ε h)]
+  linarith [condEnt_antitone hp L (states_mono N h)]
 
 open scoped Classical in
 /-- Mutual information is non-negative: `H(L | r) ≤ H(L)`. -/
@@ -116,7 +115,7 @@ theorem mutualInfo_nonneg {p : Ω → ℝ} (hp : IsLaw p) (r L : Setoid Ω) : 0 
   linarith [Entropy.avg_H_le hp.nonneg hp.sum_one (Quotient.mk r) (Quotient.mk L)]
 
 /-- The information structure of the network: its partitions and the trivial partition. -/
-def netStructure : Set (Setoid Ω) := Set.range (states f w ε) ∪ {⊤}
+def netStructure : Set (Setoid Ω) := Set.range (states N) ∪ {⊤}
 
 /-- **The easy half of Vigneaux's theorem on the network: coboundaries vanish.** If some point of
 the site has positive entropy, Shannon entropy is not the coboundary of any natural, local 0-cochain
@@ -126,9 +125,9 @@ This is only the *easy half* of Vigneaux's theorem: since the structure contains
 constant and all coboundaries vanish, so the statement amounts to `H ≠ 0`. The hard half (`H¹` is
 spanned by `H`) is not proved. -/
 theorem network_entropy_class_ne_zero {p : Ω → ℝ} (hp : IsLaw p) {y : X G}
-    (hy : Hs p (states f w ε y) ≠ 0) :
-    ¬ ∃ g, Cochain0 (netStructure f w ε) g ∧
-      ∀ X ∈ netStructure f w ε, ∀ Z ∈ netStructure f w ε, X ≤ Z → ∀ q, IsLaw q →
+    (hy : Hs p (states N y) ≠ 0) :
+    ¬ ∃ g, Cochain0 (netStructure N) g ∧
+      ∀ X ∈ netStructure N, ∀ Z ∈ netStructure N, X ≤ Z → ∀ q, IsLaw q →
         Hs q Z = act q Z (g X) - g X q :=
   entropy_class_ne_zero (Or.inr rfl) (Or.inl ⟨y, rfl⟩) hp hy
 

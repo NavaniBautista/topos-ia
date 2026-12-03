@@ -15,7 +15,7 @@ hypotheses can never hold is vacuously true; these examples rule that out.
 open CategoryTheory Γ Γ.XorNet
 
 /-- `topos_ia` on the network `data xor noise` with the uniform law. -/
-example := topos_ia (G := xn) f (fun _ => ()) ε isLaw_unif
+example := topos_ia net isLaw_unif
 
 /-- The full-support hypothesis of `decided_iff_mutualInfo` holds for the uniform law. -/
 example : ∀ ω, 0 < unif ω := fun _ => by norm_num [unif]
@@ -42,10 +42,10 @@ lemma xor_perm (h : Equiv.Perm Bool) (a b : Bool) : xor (h a) (h b) = xor a b :=
   cases a <;> cases b <;> cases ha : h true <;> cases hb : h false <;> simp_all
 
 /-- The merge `2` decides `Q = "d xor n"`. -/
-lemma decided_merge_Q : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) Q := by
+lemma decided_merge_Q : Decided net (lpt (G := xn) 2) Q := by
   rw [decided_iff_separates]
   intro ω ω' hω hω' e
-  have h2 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 2 le_rfl
+  have h2 := (obs_eq_iff net ω ω').1 e 2 le_rfl
   rw [run_2, run_2] at h2
   exact hω' (show xor ω'.1 ω'.2 = true by rw [← h2]; exact hω)
 
@@ -53,8 +53,8 @@ lemma decided_merge_Q : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) Q
 of a sample, do not change the state of the merge `2`, and the merge decides `Q`; so `Q` is
 invariant. -/
 example : Q ∈ Invariance.invariantSets (Equiv.Perm Bool) (Bool × Bool) :=
-  decided_invariant (G := xn) f (fun _ => ()) ε (K := Equiv.Perm Bool) (y := lpt (G := xn) 2)
-    (fun h ω => (obs_eq_iff _ _ _ _ _).2 fun b hb => by
+  decided_invariant net (K := Equiv.Perm Bool) (y := lpt (G := xn) 2)
+    (fun h ω => (obs_eq_iff _ _ _).2 fun b hb => by
       obtain rfl := le_two hb
       rw [run_2, run_2]
       simp only [Prod.smul_fst, Prod.smul_snd, Equiv.Perm.smul_def]
@@ -82,8 +82,8 @@ lemma g_equivariant : ∀ b, ¬ Input (G := ch) b → ∀ (h : Equiv.Perm Bool) 
   rfl
 
 /-- … so `run_smul` applies: the run of `h • ω` is `h` applied to the run of `ω`. -/
-example := run_smul (G := ch) (E := fun _ => Bool) g (fun _ => ()) (fun ω _ _ => ω) (K := Equiv.Perm Bool)
-  g_equivariant (fun _ _ _ _ => rfl)
+example := run_smul (⟨fun _ => Bool, fun _ => Unit, g, fun _ => (), fun ω _ _ => ω⟩ : Net ch Bool)
+  (K := Equiv.Perm Bool) g_equivariant (fun _ _ _ _ => rfl)
 
 /-- A real layer that reads its inputs: `f b v ins = v * (1 + ∑ ins)`. -/
 noncomputable def realLayer (b : Fin 2) (v : ℝ) (ins : {b' // ch.adj b' b} → ℝ) : ℝ :=
