@@ -39,6 +39,7 @@ variable {X E : Type w} [Groupoid.{w} X] [Groupoid.{w} E]
 /-- A **normal cleavage** of `q : X ⥤ E`: a chosen lift of every arrow out of every `q x`, which is
 the identity on the `eqToHom`s. -/
 structure Cleavage (q : X ⥤ E) where
+  /-- The chosen lift of each arrow out of each `q x`. -/
   lift : ∀ (x : X) {e : E} (f : q.obj x ⟶ e), NLift q x f
   normal_y : ∀ (x : X) {e : E} (f : q.obj x ⟶ e) (he : q.obj x = e),
       f = eqToHom he → (lift x f).y = x
@@ -132,6 +133,7 @@ variable {P : Type w} [Preorder P]
 /-- A **split type** over the network: normal cleavages at every level, commuting with restriction.
 -/
 structure DSplit {E B : GDiag P} (p : E ⟶ B) where
+  /-- The normal cleavage at each point. -/
   cl : ∀ x : P, Cleavage (p.app (op x))
   res_y : ∀ {x y : P} (h : y ≤ x) (e : E.obj (op x)) {b : B.obj (op x)}
     (f : (p.app (op x)).obj e ⟶ b),

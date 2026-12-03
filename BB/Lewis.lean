@@ -23,8 +23,8 @@ of fibre products `A ×_k B = {(a, b) | f a = g b}`, with elementary proofs.
 * `chain` (**Example III**, eq. (40)–(41)): for every `n` there is a domain whose spectrum is the
   chain with `n + 1` elements (iterating `dm` with `V = Frac(D)[[y]]`, exactly the paper's
   `D = A ×_{K((x))} K((x)){y}` of Example II).
-* `confluence`: `Spec(ℚ[[x]] ×_ℚ ℚ[[y]])` is the confluence `{β₁, β₂ < α}` (two inputs, one output):
-  a DNN poset that is not a chain.
+* `confluence`: `Spec(ℚ[[x]] ×_ℚ ℚ[[y]])` is the confluence `{β₁, β₂ < α}` of Lemma 2.6 (p. 39).
+  In a DNN, `α` is an input (or a tank) and `β₁, β₂` are outputs (or tips). It is not a chain.
 
 Key facts in the proofs:
 - `dm`: if `P` is a prime of `V ×_k D` missing some `s ∈ 𝔪`, then `{v | (s v, 0) ∈ P}` is the
@@ -415,7 +415,8 @@ theorem realizable_chain (n : ℕ) : Spectrum.Realizable (Fin (n + 1)) := by
   exact ⟨R, inferInstance, h⟩
 
 /-- **Joining maximal points**: `Spec(ℚ[[x]] ×_ℚ ℚ[[y]])` is the confluence `{β₁, β₂ < α}`: two
-generic points (inputs) and one closed point (output). This poset is not a chain. -/
+generic points (in a DNN, outputs or tips) below one closed point (an input or a tank). This poset
+is not a chain. -/
 noncomputable def confluence :
     PrimeSpectrum (pb (constantCoeff : ℚ⟦X⟧ →+* ℚ) (constantCoeff : ℚ⟦X⟧ →+* ℚ)) ≃o
       WithTop (Unit ⊕ Unit) :=

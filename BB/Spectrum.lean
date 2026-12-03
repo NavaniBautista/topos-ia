@@ -9,17 +9,20 @@ import Mathlib
 # Belfiore–Bennequin, Appendix B (Prop B.1): the space of a DNN as a prime spectrum
 
 Prop B.1 says that the canonical (sober) space of a DNN is the Zariski spectrum of a commutative
-ring (Hochster; for finite posets, Lewis 1973). The general construction (gluing local rings) is not
-formalized. **Example I** of the paper is:
+ring (Hochster; for finite posets, Lewis 1973). This file has **Example I** of the paper and the
+disjoint unions:
 
-* `shadoks` (p. 124): for any discrete valuation ring `R`, `Spec R` is the poset of Shadoks
+* `shadoks` (p. 126): for any discrete valuation ring `R`, `Spec R` is the poset of Shadoks
   `{β < α}`. It has exactly two points, the generic point `⊥` and the closed point `𝔪`, and
   `⊥ ⤳ 𝔪` in the Zariski topology.
 * `shadoks_powerSeries`: in particular `Spec k[[x]]`, the paper's example.
 * `specProd`, `Realizable.sum`: `Spec(R × S) ≃o Spec R ⊕ Spec S`. Realizable posets contain the
   point (`realizable_unit`) and the Shadoks (`realizable_shadoks`), and are closed under disjoint
-  unions. Hence every finite disjoint union of single layers and Shadoks pairs is a prime spectrum.
-  Longer chains need valuation rings of higher rank (Lewis 1973), which are not formalized.
+  unions.
+
+The two gluings of the paper, the chains of Examples II–III and the trees are in `BB/Lewis.lean` and
+`BB/LewisTree.lean`. Every finite poset is a prime spectrum: `Lewis.realizable_finite`, in
+`BB/LewisFinite.lean`.
 -/
 
 open IsLocalRing

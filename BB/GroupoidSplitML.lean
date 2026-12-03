@@ -205,7 +205,7 @@ lemma eqToHom_comp_eq_self {C : Type*} [Category C] {a b : C} (h : a = a) (v : a
 
 /-- **Identity types are split**: the canonical cleavage of the endpoints commutes with restriction
 (on the nose: the lift is a conjugation, and functors preserve conjugations). -/
-noncomputable def vendpointsDiag_split {E B : GDiag P} (p : E ⟶ B) : DSplit (vendpointsDiag p) :=
+noncomputable def vendpointsDiagSplit {E B : GDiag P} (p : E ⟶ B) : DSplit (vendpointsDiag p) :=
   have hy :
       ∀ {x y : P} (h : y ≤ x) (π : VPath (p.app (op x))) (z : Pb (p.app (op x)) (p.app (op x)))
       (u : (vendpoints (p.app (op x))).obj π ⟶ z),

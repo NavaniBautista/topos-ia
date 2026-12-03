@@ -3,10 +3,10 @@
 """The Lean declarations quoted in the documentation are the current ones
 (S4 of docs/historia/PLAN_SEMINARIO.md).
 
-Every block of Lean code in the living documents (`README.md`, `docs/*.md`, `Seminario/**/*.md`) is
-scanned for `theorem`, `lemma`, `def`, `abbrev`, `structure` and `inductive`. Each one must
-reproduce, up to whitespace and comments, the header of a declaration of that name in `ToposIA/`
-or in the seminar kit `Seminario/`:
+Every block of Lean code in the living documents (`README.md`, `docs/*.md`, `docs/bb/*.md`,
+`Seminario/**/*.md`) is scanned for `theorem`, `lemma`, `def`, `abbrev`, `structure` and
+`inductive`. Each one must reproduce, up to whitespace and comments, the header of a declaration of
+that name in `ToposIA/`, in `BB/` or in the seminar kit `Seminario/`:
 
 * a theorem: its statement, from the keyword to `:=`;
 * a definition: its signature, up to `:=`, `where` or its first pattern-matching alternative; if
@@ -97,9 +97,10 @@ def parts(text, m):
 
 
 def library():
-    """The declarations of the library and of the seminar kit (its demos state lemmas of their own)."""
+    """The declarations of the libraries and of the seminar kit (its demos state lemmas of their own)."""
     source = {}
     for path in sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True)
+                       + glob.glob(os.path.join(ROOT, "BB", "*.lean"))
                        + glob.glob(os.path.join(ROOT, "Seminario", "**", "*.lean"), recursive=True)):
         text = mask(open(path, encoding="utf-8").read())
         for m in DECL.finditer(text):
@@ -116,6 +117,7 @@ def main():
                 print(f"-- {path}\n{kind} {name} {whole if kind in ('def', 'abbrev') else head}\n")
         return
     docs = ([os.path.join(ROOT, "README.md")] + glob.glob(os.path.join(ROOT, "docs", "*.md"))
+            + glob.glob(os.path.join(ROOT, "docs", "bb", "*.md"))
             + glob.glob(os.path.join(ROOT, "Seminario", "**", "*.md"), recursive=True))
     bad, n = [], 0
     for path in sorted(p for p in docs if os.path.exists(p)):

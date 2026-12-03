@@ -71,12 +71,13 @@ lemma le_sieveHImp_iff {R S T : Sieve X} : R ≤ sieveHImp S T ↔ R ⊓ S ≤ T
   · intro h Y f hR Z g hS
     exact h (g ≫ f) ⟨R.downward_closed hR g, hS⟩
 
-instance : DistribLattice (Sieve X) :=
+/-- Sieves on an object form a distributive lattice. -/
+instance instDistribLatticeSieve : DistribLattice (Sieve X) :=
   DistribLattice.ofInfSupLe fun _ _ _ _ f ⟨ha, hbc⟩ =>
     ((Sieve.union_apply f).1 hbc).elim (fun hb => Or.inl ⟨ha, hb⟩) (fun hc => Or.inr ⟨ha, hc⟩)
 
 /-- Sieves on an object form a Heyting algebra (the subobjects of a representable presheaf). -/
-instance : HeytingAlgebra (Sieve X) :=
+instance instHeytingAlgebraSieve : HeytingAlgebra (Sieve X) :=
   HeytingAlgebra.ofHImp sieveHImp fun _ _ _ => le_sieveHImp_iff
 
 lemma himp_eq (S T : Sieve X) : S ⇨ T = sieveHImp S T := rfl

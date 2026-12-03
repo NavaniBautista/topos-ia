@@ -22,7 +22,7 @@ fact is that `P` is **absorbing** in `A_P`: `Q ∧ P = P`.
 * **Prop 3.8** (`prop_3_8`) and **Shannon's equation (3.138)** (`shannon`): for a monotone
   zero-cochain `F` of spaces, modelled as sets with `↣ = ⊆` and `\` the set difference,
   `H_Q(S) = F(S|Q) \ F(S)` satisfies the non-Abelian Shannon equation with equality, not just `∼`.
-* **Erratum (3.30)**: the paper argues with "`S | ⊤ = ⊤`", but `S | ⊤ = S` (`cond_top`). The
+* **Erratum (3.30)**: the paper argues with "`S | ⊤ = ⊤`", but `S | ⊤ = S` (`eq_3_30_false`). The
   conclusion is right, by conditioning with `Q = P` instead: `P ⇒ S = ¬P` for every `S` excluding
   `P` (`himp_eq_compl`). The constant value is `φ(¬P)`, not `φ(⊤)`.
 -/
@@ -142,7 +142,7 @@ omit [DistribMulAction M V] in
 additive `g` *from the target coefficients to the source ones*, the primitive `s` commutes with
 pulling cochains back. The paper's naturality goes the other way for coefficients ((3.29), (3.32)):
 see `s_natural_push` and `prop_3_6_global` below, which give the global form as stated. -/
-theorem s_natural {M' V' : Type*} [Monoid M'] [AddCommGroup V'] [DistribMulAction M' V']
+theorem s_natural {M' V' : Type*} [Monoid M'] [AddCommGroup V']
     (f : M →* M') (g : V' →+ V) {z : M} {z' : M'} (hf : f z = z') {n : ℕ}
     (φ : Cochain M' V' (n + 1)) :
     s z (fun q => g (φ (f ∘ q))) = fun q => g (s z' φ (f ∘ q)) := by
@@ -482,6 +482,7 @@ lemma Cocycle0.path (H : Strict P l u) {K : Type*} [AddCommGroup K] (φ : Cocycl
 /-- **Prop 3.4 over `~A'_strict`** ((3.31), p. 60): `Ext⁰_{A'}(K, Φ) = H⁰(~A'_strict; K) = K^{π₀}`.
 The natural `0`-cocycles correspond exactly to the functions on the weakly connected components: on
 each logic the cocycle is the constant `φ(¬P)`, and the constants agree along every arrow. -/
+@[nolint defsWithUnderscore]
 def prop_3_4_global (H : Strict P l u) (K : Type*) [AddCommGroup K] :
     Cocycle0 H K ≃ (Quiver.WeaklyConnectedComponent ι → K) where
   toFun φ := Quotient.lift (s := Quiver.zigzagSetoid ι) (fun i => φ.1 i Fin.elim0 (negP (P i)))

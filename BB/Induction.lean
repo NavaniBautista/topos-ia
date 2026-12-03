@@ -113,7 +113,7 @@ open CategoryTheory
 variable {C : Type*} [Groupoid C] (O : C)
 
 /-- **Prop C.1**: a connected groupoid is equivalent to the full subcategory on one object `O`. That
-subcategory has a single hom-set, the vertex group `O ⟶ O` (`propC1_hom`). -/
+subcategory has a single hom-set, the vertex group `O ⟶ O` (`propC1Hom`). -/
 noncomputable def propC1 (conn : ∀ x y : C, Nonempty (x ⟶ y)) :
     ObjectProperty.FullSubcategory (fun x : C => x = O) ≌ C :=
   haveI : (ObjectProperty.ι (fun x : C => x = O)).EssSurj :=
@@ -122,7 +122,7 @@ noncomputable def propC1 (conn : ∀ x y : C, Nonempty (x ⟶ y)) :
   (ObjectProperty.ι (fun x : C => x = O)).asEquivalence
 
 /-- The only hom-set of the one-object category is the vertex group of `O`. -/
-def propC1_hom : ((⟨O, rfl⟩ : ObjectProperty.FullSubcategory (fun x : C => x = O)) ⟶ ⟨O, rfl⟩) ≃
+def propC1Hom : ((⟨O, rfl⟩ : ObjectProperty.FullSubcategory (fun x : C => x = O)) ⟶ ⟨O, rfl⟩) ≃
     (O ⟶ O) :=
   (ObjectProperty.fullyFaithfulι _).homEquiv
 
@@ -134,7 +134,7 @@ def rmul : Action.ofMulAction G2 G2 ⟶ Action.ofMulAction G2 G2 :=
   ⟨TypeCat.ofHom (fun x : G2 => x * Multiplicative.ofAdd (1 : ZMod 2)), fun g => by
     ext x; exact mul_assoc g x _⟩
 
-/-- **Erratum, Prop C.2** (p. 127), in the reading `E = E_G`, the topos of presheaves on a groupoid.
+/-- **Erratum, Prop C.2** (p. 128), in the reading `E = E_G`, the topos of presheaves on a groupoid.
 The paper says `E` is isomorphic to `Sh(Ω_K; J_K)`, the sheaves on a discrete space (`≃ Set^K`,
 localic). For `G = ℤ/2` and `X` a point (`K = 1`) this would give `ℤ/2-Set ≃ Set`, which is false.
 The free `ℤ/2`-set is not initial, so its image in `Set` would be nonempty. A point of it would then

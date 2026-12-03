@@ -81,7 +81,7 @@ theorem netML : NetML P where
   pi_universal H G hG h := dpiLam_unique H G hG h
   pi_eta H := dpiLam_ev H
   id_refl p := vreflDiag_vendpointsDiag p
-  id_type p := ⟨vendpointsDiag_split p⟩
+  id_type p := ⟨vendpointsDiagSplit p⟩
   id_triv p x := vrefl_trivial p x
   J s d hd := ⟨dvJ_section s d hd, vreflDiag_dvJ s d hd⟩
 

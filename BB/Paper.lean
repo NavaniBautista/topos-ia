@@ -49,9 +49,10 @@ import BB.StackLogic
 Every formalized result of Belfiore and Bennequin, *Topos and Stacks of Deep Neural Networks*
 (arXiv:2106.14587v3), under a name that follows the paper: `BB.lemma_2_4`, `BB.thm_2_2`,
 `BB.prop_C_2_false`. Each name is an alias of the declaration that proves it, in `ToposIA` (chapter
-1, the case of groups, the model of data) or in `BB/` (the rest). Names ending in `_false` are
+1, the case of groups, the model of data) or in `BB/` (the rest). Names ending in _false are
 errata: they prove the negation of a statement of the paper as written. `docs/MAPA_BB.md` says, part
-by part, how faithful each one is.
+by part, how faithful each one is. The entries that are data (an equivalence, a construction) keep
+the numbering of the paper too, hence their `nolint defsWithUnderscore`.
 -/
 
 namespace BB
@@ -92,6 +93,7 @@ alias sec_1_3_product_false := Γ.res_product_false
 `C = Bool`). -/
 alias sec_1_3_sheafification_false := Γ.res_sheafification_false
 /-- §2.1: the topos of a group is Boolean — invariant subsets form a Boolean algebra … -/
+@[nolint defsWithUnderscore]
 alias sec_2_1_boolean := Invariance.invariantSets
 /-- … whose atoms are the orbits. -/
 alias sec_2_1_atoms := Invariance.isAtom_iff
@@ -157,6 +159,7 @@ alias prop_B_1_shadoks := Spectrum.shadoks
 alias prop_B_1_powerSeries := Spectrum.shadoks_powerSeries
 /-- Prop B.1: `Spec(R × S) ≃o Spec R ⊕ Spec S`, so realizable posets are closed under disjoint
 unions. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_prod := Spectrum.specProd
 /-- Prop B.1: realizable posets (prime spectra) are closed under disjoint unions … -/
 alias prop_B_1_sum := Spectrum.Realizable.sum
@@ -166,15 +169,19 @@ alias prop_B_1_point := Spectrum.realizable_unit
 alias prop_B_1_shadoks_realizable := Spectrum.realizable_shadoks
 /-- Prop B.1, gluing along a generic point (Examples II–III, eq. (38)):
 `Spec(V ×_k D) ≃o (Spec V ∖ 𝔪) ⊕ₗ Spec D`. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_gluing := Lewis.dm
 /-- Prop B.1, joining maximal points: `Spec(A ×_k B) ≃o WithTop ((Spec A ∖ 𝔪) ⊕ (Spec B ∖ 𝔪))`. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_join := Lewis.wedge
 /-- Prop B.1, Example III (eqs. (40)–(41)): every finite chain is the spectrum of a domain. -/
 alias prop_B_1_chain := Lewis.chain
 /-- Prop B.1: the confluence `{β₁, β₂ < α}` is `Spec(ℚ[[x]] ×_ℚ ℚ[[y]])`. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_confluence := Lewis.confluence
 /-- Prop B.1 (Lewis), joining several maximal points:
 `Spec(k ×_k ∏ Rᵢ) ≃o WithTop (Σᵢ Spec Rᵢ ∖ 𝔪ᵢ)`. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_join_n := Lewis.wedgeN
 /-- Prop B.1: posets realized by local rings over `k((x))` stay realized over `k` after adding a
 top. -/
@@ -188,6 +195,7 @@ alias prop_B_1_forest := Lewis.realizable_forest
 /-- **Prop B.1, the general gluing** (p. 126, "fiber product … over a product of fields"; Fontana,
 Lewis): `Spec(A ×_{k^r} B)` is `Spec A` with its closed points `𝔪ⱼ` replaced by the points `𝔫ⱼ` of
 `Spec B`: `Q ≤ q ⟺ ∃ j, Q ⊆ 𝔪ⱼ ∧ 𝔫ⱼ ⊆ q`. -/
+@[nolint defsWithUnderscore]
 alias prop_B_1_glue := Lewis.glue
 /-- **Prop B.1 for a residual block**: the fork poset of a residual block (one layer below the two
 maximal layers) is a prime spectrum, by two gluings over fields on a semilocal fan. -/
@@ -195,7 +203,7 @@ alias prop_B_1_resblock := Lewis.realizable_resblock
 /-- **Prop B.1 for an inception module**: its fork poset is a prime spectrum (gluing along two
 points). -/
 alias prop_B_1_inception := Lewis.realizable_inception
-/-- **Prop B.1** (p. 125–126; Lewis 1973, Hochster 1969): every finite poset, in particular the
+/-- **Prop B.1** (pp. 125–126; Lewis 1973, Hochster 1969): every finite poset, in particular the
 poset of any DNN (Thm 1.2), is the prime spectrum of a commutative ring. Built by adding minimal
 elements one at a time, each step a fibre product over a product of fields with a semilocal fan. -/
 alias prop_B_1 := Lewis.realizable_finite
@@ -242,6 +250,7 @@ alias thm_2_3_id_type := GroupoidModel.endpoints_isIsofibration
 /-- Thm 2.3, identity types: reflexivity is injective on objects (a cofibration)… -/
 alias thm_2_3_id_cofibration := GroupoidModel.refl_injective
 /-- … and an equivalence of groupoids (so a trivial cofibration). -/
+@[nolint defsWithUnderscore]
 alias thm_2_3_id_equiv := GroupoidModel.reflEquiv
 /-- Thm 2.3, Arndt–Kapulkin condition (1) for groupoids: trivial cofibrations are stable under
 pullback along fibrations. -/
@@ -255,6 +264,7 @@ alias thm_2_3_pi_eta := GroupoidModel.lam_ev
 /-- Thm 2.3, `Π` over a context: for an isofibration `p`, the dependent product `Π_p q` is a
 groupoid (objects: sections over the fibres; morphisms: natural families indexed by all the lifts).
 -/
+@[nolint defsWithUnderscore]
 noncomputable alias thm_2_3_pi_ctx_groupoid := GroupoidModel.instGroupoidPiObj
 /-- Thm 2.3, `Π` over a context, the key lemma: the composite does not depend on the factorization.
 -/
@@ -280,6 +290,7 @@ alias thm_2_3_id_ctx_type := GroupoidModel.vendpoints_isIsofibration
 /-- Thm 2.3, identity types in context: `r` is injective on objects (a cofibration). -/
 alias thm_2_3_id_ctx_cofibration := GroupoidModel.vrefl_injective
 /-- Thm 2.3, identity types in context: `r` is an equivalence (a trivial cofibration). -/
+@[nolint defsWithUnderscore]
 noncomputable alias thm_2_3_id_ctx_equiv := GroupoidModel.vreflEquiv
 /-- Thm 2.3, the eliminator `J`: for a type `q` over the vertical paths and a term `d` over the
 reflexivity paths, `J(d)` is a section of `q`. -/
@@ -309,6 +320,7 @@ alias thm_2_3_net_id_type := GroupoidModel.vendpointsDiag_isDType
 alias thm_2_3_net_id_triv := GroupoidModel.vrefl_trivial
 /-- Thm 2.3 over the network poset, `Π` (M6 part 2): `(Π_p q)(x)`, the compatible families of
 sections over the fibres at every `y ≤ x`, is a groupoid. -/
+@[nolint defsWithUnderscore]
 noncomputable alias thm_2_3_net_pi_groupoid := GroupoidModel.instGroupoidDPiObj
 /-- Thm 2.3 over the network poset, `Π`, β-rule: evaluating an abstraction gives back the functor.
 -/
@@ -342,6 +354,7 @@ alias thm_2_3_net := GroupoidModel.netML
 /-- Thm 2.3 over the network: on a well-founded poset, every Reedy fibration of diagrams of
 groupoids (levelwise isofibration whose matching maps lift, `IsDReedy`) is split, by well-founded
 recursion. -/
+@[nolint defsWithUnderscore]
 noncomputable alias thm_2_3_net_reedy_split := GroupoidModel.reedySplit
 /-- Thm 2.3 over the network: the lifts chosen for a Reedy type restrict to the lifts chosen below.
 -/
@@ -359,12 +372,13 @@ alias prop_2_1_false := Classifier.prop_2_1_false'
 /-- Prop 2.1, corrected: the classifier of `(∇F)^∧` is the presheaf of sieves of the total category.
 This is Mathlib's `Presheaf.classifier` applied to the total category; the content of the entry is
 the identification. -/
+@[nolint defsWithUnderscore]
 alias prop_2_1_corrected := Classifier.prop_2_1_corrected
 /-- Thm 2.2 on the Shadoks `0 < 1`: exactly the condition of Lemma 2.5. -/
 alias thm_2_2_shadoks := Reedy.thm_2_2_shadoks
 /-- Thm 2.2, local form on tree-like (DNN) posets: fibrant ⟺ `F(x) → ∏_{lower covers} F(c)` onto. -/
 alias thm_2_2_tree := Reedy.thm_2_2_tree
-/-- Corollary of Thm 2.2 (p. 41), **any model category `M`**, DNN (tree-like) poset: `F` fibrant in
+/-- Corollary of Thm 2.2 (p. 40), **any model category `M`**, DNN (tree-like) poset: `F` fibrant in
 the injective structure ⟺ every `F(x) → ∏_{lower covers} F(c)` is a fibration (multi-fibration). -/
 alias thm_2_2_cor := ReedyModel.thm_2_2_cor
 /-- Thm 2.2, Reedy form for any model category: fibrant ⟺ every matching map `F(x) → lim_{y<x} F(y)`
@@ -386,6 +400,7 @@ alias prop_A_1 := OmegaSet.propA1
 /-- Prop A.2 (first half): `X_Ω` is a sheaf for the canonical topology of `Ω` (covers by joins). -/
 alias prop_A_2_sheaf := OmegaSet.presheaf_isSheaf
 /-- Prop A.2: sections of `X_Ω` over `U` are the open coverings (28) of `U`. -/
+@[nolint defsWithUnderscore]
 alias prop_A_2_sections := OmegaSet.secEquiv
 /-- **Prop A.2** (Fourman–Scott): `X ↦ X_Ω` is an equivalence of categories `Set_Ω ≃ Sh(Ω)`. -/
 alias prop_A_2 := OmegaSet.propA2
@@ -443,7 +458,8 @@ alias braid_center := Braid.c_central
 /-- §4.4: `c ≠ 1`. -/
 alias braid_center_ne_one := Braid.c_ne_one
 /-- §4.4 (corrected): `B₃ ≅ ⟨a, b | a² = b³⟩`, `a = σ₁σ₂σ₁`, `b = σ₁σ₂`. -/
-alias braid_ab := Braid.b3_equiv
+@[nolint defsWithUnderscore]
+alias braid_ab := Braid.b3Equiv
 /-- Erratum, §4.4: "`B₃/C` is generated by `a, b` with `a² = b³`". -/
 alias braid_quotient_false := Braid.erratum
 /-- §4.4: the quotient `𝔖₃`. -/
@@ -453,21 +469,27 @@ alias braid_SL2 := Braid.toSL_surjective
 /-- §4.4: "`c` generates the centre of `B₃`": `Z(B₃) = ⟨c⟩` (ping-pong on `ℍ`). -/
 alias braid_center_eq := Braid.center_eq
 /-- §4.4: "the quotient by `a²` is `PSL₂(ℤ)`": `B₃/⟨c⟩ ≅ ℤ/2 * ℤ/3`. -/
-alias braid_PSL2 := Braid.quotient_c
+@[nolint defsWithUnderscore]
+alias braid_PSL2 := Braid.quotientC
 /-- §4.4: `ker (B₃ → SL₂(ℤ)) = ⟨a⁴⟩`. -/
 alias braid_ker_SL2 := Braid.ker_toSL
 /-- §4.4: "the quotient by `a⁴` is `SL₂(ℤ)`". -/
-alias braid_quotient_SL2 := Braid.quotient_c_sq
+@[nolint defsWithUnderscore]
+alias braid_quotient_SL2 := Braid.quotientCSq
 /-- Prop E.3: `A ↦ A ⊸ P` is a tensorial negation — (63) as an adjunction (`¬ ⊣ ¬ᵒᵖ` in the paper's
 notation). -/
+@[nolint defsWithUnderscore]
 alias prop_E_3 := Linear.negAdj
 /-- Prop E.3: the tensorial axiom (64). -/
+@[nolint defsWithUnderscore]
 alias prop_E_3_tensorial := Linear.tensorial
 /-- Prop E.3: the pole `¬1 ≅ P`. -/
+@[nolint defsWithUnderscore]
 alias prop_E_3_pole := Linear.pole
 /-- Lemma E.1: the strength `¬¬A ⊗ B → ¬¬(A ⊗ B)`. -/
 alias lemma_E_1 := Linear.strength
 /-- Lemma E.1: the costrength. -/
+@[nolint defsWithUnderscore]
 alias lemma_E_1_co := Linear.costrength
 /-- Lemma E.2: conditioning by `Q` (with `R → R ⊗ Q`) preserves "excludes `R`". -/
 alias lemma_E_2 := Linear.lemma_E_2
@@ -479,7 +501,8 @@ alias app_E_adjunction_false := Linear.erratum_E_adj
 /-- Prop E.1: propositions implied by `!Γ` contain `1` and are closed under `⊗`. -/
 alias prop_E_1 := Linear.prop_E_1
 /-- App. E: `!Γ → Q` gives the action of conditioning by `Q` on theories excluding `!Γ`. -/
-alias prop_E_1_action := Linear.exclusion_action
+@[nolint defsWithUnderscore]
+alias prop_E_1_action := Linear.exclusionAction
 /-- Prop E.2 (remark): in `Set`, `η_{¬1}` is not an isomorphism for `¬ = − ⊸ 2`. -/
 alias prop_E_2_set := Linear.prop_E_2_set
 /-- **Prop E.2** in `Set` (Hasegawa's criterion): `¬ = (− → P)` is monoidal iff every `η_{¬A}` is
@@ -548,7 +571,7 @@ absorbing element). Globally this needs the absorbing elements to be transported
 alias sec_3_5_acyclic_automatic := InfoCohomology.acyclic_of_finite
 /-- Lemma 3.4 (3.52): naturality of the monoidal action, `π^★[π_★π^★P₀ ⇒ T'] = π^★P₀ ⇒ π^★T'`. -/
 alias lemma_3_4 := Propagation.lemma_3_4
-/-- Lemma 3.5 (p. 71): naturality of the operations under `π^★π_★ = Id` — the identity
+/-- Lemma 3.5 (p. 72): naturality of the operations under `π^★π_★ = Id` — the identity
 `(π^★Y).T = π^★[Y.π_★T]`. -/
 alias lemma_3_5 := Propagation.eq_3_16
 /-- Lemma 3.6 (3.132), model of (3.139): `Q.H_Q = H_{Q⊗Q} \ H_Q`. -/
@@ -566,6 +589,7 @@ are natural coboundaries, i.e. `Extⁿ_{A'}(K, Φ) = 0` computed by the bar comp
 Ext is not formalized). -/
 alias prop_3_6_global := InfoCohomology.prop_3_6_global
 /-- **Prop 3.4 as stated** (3.31): `Ext⁰_{A'}(K, Φ) = H⁰(~A'_strict; K) = K^{π₀}`. -/
+@[nolint defsWithUnderscore]
 alias prop_3_4_global := InfoCohomology.prop_3_4_global
 /-- Prop 3.8: `H_Q = F(−|Q) \ F` satisfies the non-Abelian Shannon equation (3.134) (same statement
 as `prop_3_7` in the model (3.139)). -/
@@ -585,6 +609,7 @@ alias remark_p64 := StackLogic.remark_p64
 alias shannon := InfoCohomology.shannon
 /-- §3.1 (p. 45), cat's manifolds: sections of the extension `X^w₊` to `C₊` (layers `B★`, `B`,
 `ω_b`, `ω_1`) are exactly the sections of `X^w` whose output satisfies `P_out`. -/
+@[nolint defsWithUnderscore]
 alias sec_3_1_cat_manifold := Γ.extEquiv
 /-- §3.1: with prescribed inputs, `X^w₊` has at most one section ("sections singletons"). -/
 alias sec_3_1_singleton := Γ.ext_subsingleton

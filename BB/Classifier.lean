@@ -78,6 +78,7 @@ theorem prop_2_1_false' (c : Subobject.Classifier ((Fin 2)ᵒᵖ ⥤ Type)) :
 /-- **Prop 2.1, corrected**: for the total category `𝒳 = ∇F` of any fibration (p. 24, (2.2)), the
 classifier of the classifying topos `𝒳^∧` is the presheaf of sieves of `𝒳`. At `(U, ξ)` it
 contains, besides `Ω_U(ξ)`, the morphisms coming from the other fibres. -/
+@[nolint defsWithUnderscore]
 noncomputable def prop_2_1_corrected (𝒳 : Type) [SmallCategory 𝒳] :
     Subobject.Classifier (𝒳ᵒᵖ ⥤ Type) :=
   Presheaf.classifier 𝒳

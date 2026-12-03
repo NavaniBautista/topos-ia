@@ -25,7 +25,9 @@ absorbed into the `f_b` of the input layers.
 * (1.3): `dF(δw) = F_★ dξ_n(δw)` for an energy `F` (`backprop`).
 
 Theorem 1.1 ("backpropagation is a flow of natural transformations of W") is not a precise
-mathematical statement in the paper and is not formalized.
+mathematical statement in the paper, and this library does not formalize it. The library `BB` proves
+one reading of it (`BB.thm_1_1`): with the activities frozen at a section of `X^w`, the
+backpropagation step is a natural endomorphism of `W`.
 -/
 
 open Relation

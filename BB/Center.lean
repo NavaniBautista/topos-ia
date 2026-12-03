@@ -20,9 +20,9 @@ the action (`ker_ρ`). A central element maps to a central matrix, `±1`, which 
 
 * `ker_ρ`: `B₃` acts trivially on `ℍ` exactly on `⟨c⟩`.
 * **`center_eq`**: `Z(B₃) = ⟨c⟩`.
-* **`quotient_c`**: `B₃/⟨c⟩ ≃ ℤ/2 * ℤ/3` (the modular group `PSL₂(ℤ)`). This is the corrected form
+* **`quotientC`**: `B₃/⟨c⟩ ≃ ℤ/2 * ℤ/3` (the modular group `PSL₂(ℤ)`). This is the corrected form
   of the paper's `B₃/C`; see `Braid.erratum`.
-* **`ker_toSL`, `quotient_c_sq`**: `ker (B₃ → SL₂(ℤ)) = ⟨c²⟩ = ⟨a⁴⟩`, so `B₃/⟨a⁴⟩ ≃ SL₂(ℤ)`.
+* **`ker_toSL`, `quotientCSq`**: `ker (B₃ → SL₂(ℤ)) = ⟨c²⟩ = ⟨a⁴⟩`, so `B₃/⟨a⁴⟩ ≃ SL₂(ℤ)`.
 -/
 
 open MatrixGroups UpperHalfPlane Monoid Pointwise
@@ -63,8 +63,9 @@ instance (i : Fin 2) : NeZero (i.val + 2) := ⟨by omega⟩
 /-- `ℤ/2 * ℤ/3`. -/
 abbrev M := CoprodI H
 
-/-- The generators `x ∈ ℤ/2`, `y ∈ ℤ/3`. -/
+/-- The generator `x` of `ℤ/2`. -/
 def x : M := CoprodI.of (i := 0) (.ofAdd 1)
+/-- The generator `y` of `ℤ/3`. -/
 def y : M := CoprodI.of (i := 1) (.ofAdd 1)
 
 lemma x_sq : x ^ 2 = 1 := by
@@ -261,7 +262,7 @@ lemma c_mem_ker_κ : Subgroup.zpowers c ≤ κ.ker :=
 
 /-- **`B₃/⟨c⟩ ≅ ℤ/2 * ℤ/3`** (the modular group `PSL₂(ℤ)`): the corrected form of the paper's
 `B₃/C`. -/
-def quotient_c : B3 ⧸ Subgroup.zpowers c ≃* M :=
+def quotientC : B3 ⧸ Subgroup.zpowers c ≃* M :=
   MonoidHom.toMulEquiv (QuotientGroup.lift _ κ c_mem_ker_κ) toQ
     (QuotientGroup.monoidHom_ext _ (by
       rw [MonoidHom.comp_assoc, show (QuotientGroup.lift _ κ c_mem_ker_κ).comp (QuotientGroup.mk' _)
@@ -294,7 +295,7 @@ theorem ker_toSL : toSL.ker = Subgroup.zpowers (c ^ 2) := by
 instance : (Subgroup.zpowers (c ^ 2)).Normal := ker_toSL ▸ toSL.normal_ker
 
 /-- **`B₃/⟨a⁴⟩ ≅ SL₂(ℤ)`** (BB p. 106). -/
-def quotient_c_sq : B3 ⧸ Subgroup.zpowers (c ^ 2) ≃* SL(2, ℤ) :=
+def quotientCSq : B3 ⧸ Subgroup.zpowers (c ^ 2) ≃* SL(2, ℤ) :=
   (QuotientGroup.quotientMulEquivOfEq ker_toSL.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ toSL_surjective)
 

@@ -15,8 +15,9 @@ import Mathlib.Tactic.ByContra
 # Belfiore–Bennequin §2.1–2.2: invariance, in the case of groups
 
 A layer with a symmetry is a `K`-set for a group `K` (BB write `Gₐ`; here `G` is the network). The
-topos of `K`-sets is the "fibre" of the stack of §2. The stacks of BB §2–3 themselves are out of
-scope: only the group case is formalized.
+topos of `K`-sets is the "fibre" of the stack of §2. This library formalizes only the group case;
+the stacks of BB §2–3 are in the library `BB` (Thm 2.1 for the classifiers of a stack:
+`BB.thm_2_1`).
 
 * `invariantSets`: the subobjects of a `K`-set `α` (the `K`-invariant subsets) form a **Boolean
   algebra**. This is the paper's "the presheaves on a groupoid form a Boolean topos". Its atoms are
@@ -94,7 +95,7 @@ theorem invariantSets_le {K' : Type*} [Group K'] (φ : K' →* K) :
 /-- **Restriction along a surjective morphism is an isomorphism of logics**: when `φ : K' →* K` is
 surjective, a set is `K'`-invariant iff it is `K`-invariant, so propositions propagate both ways. A
 three-line lemma about groups; it illustrates the propagation of BB's Thm 2.1 (`λ_α ∘ τ'_α = Id`,
-eq. (2.30)) in the group case and is not that theorem, which is about stacks (not formalized). -/
+eq. (2.30)) in the group case and is not that theorem, which is about stacks (`BB.thm_2_1`). -/
 theorem invariantSets_eq_of_surjective {K' : Type*} [Group K'] {φ : K' →* K}
     (hφ : Function.Surjective φ) : invariantSetsVia K φ α = invariantSets K α :=
   le_antisymm (fun S hS k x hx => by obtain ⟨g', rfl⟩ := hφ k; exact hS g' x hx)

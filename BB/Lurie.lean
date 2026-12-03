@@ -45,11 +45,20 @@ lemma extend_of_not {α β γ : Type*} {η : α → β} (u : α → γ) (d : β 
 
 /-- A presheaf on `1 → 0`: a map `a : A₀ → A₁`. -/
 structure Arr where
-  (A₀ A₁ : Type) (a : A₀ → A₁)
+  /-- The value at `0`. -/
+  A₀ : Type
+  /-- The value at `1`. -/
+  A₁ : Type
+  /-- The restriction along `1 → 0`. -/
+  a : A₀ → A₁
 
 /-- Natural transformations. -/
 structure Arr.Hom (H F : Arr) where
-  (f₀ : H.A₀ → F.A₀) (f₁ : H.A₁ → F.A₁) (comm : ∀ x, F.a (f₀ x) = f₁ (H.a x))
+  /-- The component at `0`. -/
+  f₀ : H.A₀ → F.A₀
+  /-- The component at `1`. -/
+  f₁ : H.A₁ → F.A₁
+  comm : ∀ x, F.a (f₀ x) = f₁ (H.a x)
 
 /-- Fibrant: every `H → F` extends along every componentwise-injective `H → H'`. -/
 def Arr.Fibrant (F : Arr) : Prop :=
@@ -81,13 +90,31 @@ theorem lemma_2_5 (F : Arr) : F.Fibrant ↔ Nonempty F.A₀ ∧ Surjective F.a :
 
 /-! ## Lemma 2.6: the confluence `1 → 0 ← 2` (contravariant: `F₀ → F₁`, `F₀ → F₂`) -/
 
+/-- A presheaf on the confluence `1 → 0 ← 2`: maps `a₁ : A₀ → A₁` and `a₂ : A₀ → A₂`. -/
 structure Conf where
-  (A₀ A₁ A₂ : Type) (a₁ : A₀ → A₁) (a₂ : A₀ → A₂)
+  /-- The value at `0`. -/
+  A₀ : Type
+  /-- The value at `1`. -/
+  A₁ : Type
+  /-- The value at `2`. -/
+  A₂ : Type
+  /-- The restriction along `1 → 0`. -/
+  a₁ : A₀ → A₁
+  /-- The restriction along `2 → 0`. -/
+  a₂ : A₀ → A₂
 
+/-- Natural transformations. -/
 structure Conf.Hom (H F : Conf) where
-  (f₀ : H.A₀ → F.A₀) (f₁ : H.A₁ → F.A₁) (f₂ : H.A₂ → F.A₂)
-  (c₁ : ∀ x, F.a₁ (f₀ x) = f₁ (H.a₁ x)) (c₂ : ∀ x, F.a₂ (f₀ x) = f₂ (H.a₂ x))
+  /-- The component at `0`. -/
+  f₀ : H.A₀ → F.A₀
+  /-- The component at `1`. -/
+  f₁ : H.A₁ → F.A₁
+  /-- The component at `2`. -/
+  f₂ : H.A₂ → F.A₂
+  c₁ : ∀ x, F.a₁ (f₀ x) = f₁ (H.a₁ x)
+  c₂ : ∀ x, F.a₂ (f₀ x) = f₂ (H.a₂ x)
 
+/-- Fibrant: every `H → F` extends along every componentwise-injective `H → H'`. -/
 def Conf.Fibrant (F : Conf) : Prop :=
   ∀ (H H' : Conf) (η : Conf.Hom H H'), Injective η.f₀ → Injective η.f₁ → Injective η.f₂ →
     ∀ u : Conf.Hom H F, ∃ u' : Conf.Hom H' F, (∀ x, u'.f₀ (η.f₀ x) = u.f₀ x) ∧
@@ -127,13 +154,31 @@ theorem lemma_2_6 (F : Conf) :
 
 /-! ## Lemma 2.7: the divergence `1 ← 0 → 2` (contravariant: `F₁ → F₀`, `F₂ → F₀`) -/
 
+/-- A presheaf on the divergence `1 ← 0 → 2`: maps `a₁ : A₁ → A₀` and `a₂ : A₂ → A₀`. -/
 structure Div where
-  (A₀ A₁ A₂ : Type) (a₁ : A₁ → A₀) (a₂ : A₂ → A₀)
+  /-- The value at `0`. -/
+  A₀ : Type
+  /-- The value at `1`. -/
+  A₁ : Type
+  /-- The value at `2`. -/
+  A₂ : Type
+  /-- The restriction along `0 → 1`. -/
+  a₁ : A₁ → A₀
+  /-- The restriction along `0 → 2`. -/
+  a₂ : A₂ → A₀
 
+/-- Natural transformations. -/
 structure Div.Hom (H F : Div) where
-  (f₀ : H.A₀ → F.A₀) (f₁ : H.A₁ → F.A₁) (f₂ : H.A₂ → F.A₂)
-  (c₁ : ∀ x, F.a₁ (f₁ x) = f₀ (H.a₁ x)) (c₂ : ∀ x, F.a₂ (f₂ x) = f₀ (H.a₂ x))
+  /-- The component at `0`. -/
+  f₀ : H.A₀ → F.A₀
+  /-- The component at `1`. -/
+  f₁ : H.A₁ → F.A₁
+  /-- The component at `2`. -/
+  f₂ : H.A₂ → F.A₂
+  c₁ : ∀ x, F.a₁ (f₁ x) = f₀ (H.a₁ x)
+  c₂ : ∀ x, F.a₂ (f₂ x) = f₀ (H.a₂ x)
 
+/-- Fibrant: every `H → F` extends along every componentwise-injective `H → H'`. -/
 def Div.Fibrant (F : Div) : Prop :=
   ∀ (H H' : Div) (η : Div.Hom H H'), Injective η.f₀ → Injective η.f₁ → Injective η.f₂ →
     ∀ u : Div.Hom H F, ∃ u' : Div.Hom H' F, (∀ x, u'.f₀ (η.f₀ x) = u.f₀ x) ∧

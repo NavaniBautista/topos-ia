@@ -10,7 +10,7 @@ import BB.LewisTree
 # Prop B.1 for real DNN posets (residual blocks, inception)
 
 The posets of real networks (Thm 1.2, with forks) are not forests: in a residual block one layer
-lies below the two maximal layers (the output and the tangent of the join). This file realizes such
+lies below the two maximal points (the input and the tang of the join). This file realizes such
 posets as prime spectra by iterating the general gluing `Lewis.glue` (a fibre product over a product
 of fields). Ingredients:
 
@@ -70,8 +70,7 @@ instance : PartialOrder (GlueP X m Y z) where
     · exact (h₁ : False).elim
     · exact congrArg GlueP.inr (le_antisymm (α := Y) h₁ h₂)
 
-instance [DecidableEq X] [DecidableRel (· ≤ · : X → X → Prop)]
-    [DecidableRel (· ≤ · : Y → Y → Prop)] :
+instance [DecidableRel (· ≤ · : X → X → Prop)] [DecidableRel (· ≤ · : Y → Y → Prop)] :
     DecidableRel (· ≤ · : GlueP X m Y z → GlueP X m Y z → Prop)
   | .inl a, .inl b => inferInstanceAs (Decidable (a.1 ≤ b.1))
   | .inr a, .inr b => inferInstanceAs (Decidable (a ≤ b))
@@ -123,8 +122,10 @@ end GlueP
 
 /-- A realization of `Y`: a commutative ring with `Spec B ≃o Y`. -/
 structure Rz (Y : Type) [PartialOrder Y] where
+  /-- The ring. -/
   B : Type
   inst : CommRing B
+  /-- The order isomorphism from its prime spectrum. -/
   φ : PrimeSpectrum B ≃o Y
 
 attribute [instance] Rz.inst
@@ -459,10 +460,6 @@ end Semilocal
 
 /-! ## Real DNN posets -/
 
-/-- A finite poset given by a Boolean order table. -/
-structure FinPoset (n : ℕ) where
-  le : Fin n → Fin n → Bool
-
 /-- The poset of a residual block (`Net(4, [(0,1),(1,2),(2,3),(1,3)])` in `scripts/fork.py`):
 `0 = orig 0`, `1 = orig 1`, `2 = orig 2`, `3 = orig 3`, `4 = tang 3`. Its covers are
 `1 < 0`, `2 < 1`, `1 < 4`, `3 < 4`: layer `1` lies below the two maximal layers `0` and `4`. -/
@@ -489,6 +486,7 @@ instance : DecidableEq Res := inferInstanceAs (DecidableEq (Fin 5))
 -/
 def Inc := Fin 6
 
+/-- The order table of `Inc`: reflexivity and the order relations listed. -/
 def incLe : Fin 6 → Fin 6 → Bool := fun a b =>
   a == b || (a, b) ∈ [((1 : Fin 6), (0 : Fin 6)), (2, 0), (3, 0), (1, 5), (2, 5), (3, 5), (4, 5)]
 
@@ -551,12 +549,14 @@ noncomputable def inc₃ := (dvrRz ℚ).glue inc₂ (dvr_closes ℚ)
     (((fanRz ℚ 2).glue_marks (fanRz ℚ 2) (fan_closes ℚ 2) (fan_closes ℚ 2).2
         (fan_closes ℚ 2).2).sel 1))
 
+/-- The glued poset that realizes `Inc` (`incMap`). -/
 abbrev IncGlued := GlueP (Fin 2) (fun _ : Fin 1 => (1 : Fin 2))
   (GlueP (Fan 2) (fun j => Fan.pt j)
     (GlueP (Fan 2) (fun j => Fan.pt j) (Fan 2) (fun j => Fan.pt j))
     (fun j => .inr (Fan.pt j)))
   (fun _ => .inr (.inr (Fan.pt 1)))
 
+/-- The order isomorphism from the glued poset onto `Inc` (`incMap_le`, `incMap_surj`). -/
 def incMap : IncGlued → Inc
   | .inl _ => (4 : Fin 6)
   | .inr (.inl _) => (3 : Fin 6)

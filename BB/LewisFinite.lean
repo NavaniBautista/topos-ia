@@ -18,7 +18,7 @@ The proof is an induction that adds one minimal element at a time:
 - removing a minimal `a` from `X` leaves `X'`;
 - in `X`, `a` lies below exactly the elements above the minimal points `z₁, …, z_r` of
   `{y | a < y}`;
-- so `X ≃o GlueP (Fan r) pt X' z` (`addMin_iso`).
+- so `X ≃o GlueP (Fan r) pt X' z` (`addMinIso`).
 
 That glued poset is realized by gluing the semilocal fan `F_r` (one generic point below `r` closed
 points) onto the ring of `X'` along `z₁, …, z_r`, a fibre product over `L^r` (`Lewis.glue`). Here
@@ -162,7 +162,7 @@ theorem step {Y : Type} [PartialOrder Y] (R : Rz Y) (hR : Pointed R) {r : ℕ} (
 
 /-- In `X`, a minimal `a` lies below exactly the elements above the minimal points of `{y | a < y}`:
 `X ≃o GlueP (Fan r) pt X' z`. -/
-noncomputable def addMin_iso {X : Type} [PartialOrder X] [Finite X] (a : X)
+noncomputable def addMinIso {X : Type} [PartialOrder X] [Finite X] (a : X)
     (ha : ∀ b, b ≤ a → a ≤ b) {r : ℕ} (e : Fin r ≃ {y : {x : X // x ≠ a} //
       a < y.1 ∧ ∀ y' : {x : X // x ≠ a}, a < y'.1 → y'.1 ≤ y.1 → y.1 ≤ y'.1}) :
     GlueP (Fan r) (fun j => Fan.pt j) {x : X // x ≠ a} (fun j => (e j).1) ≃o X :=
@@ -217,7 +217,7 @@ theorem exists_pointed : ∀ (n : ℕ) (X : Type) [PartialOrder X] [Fintype X], 
       a < y.1 ∧ ∀ y' : {x : X // x ≠ a}, a < y'.1 → y'.1 ≤ y.1 → y.1 ≤ y'.1}
     let e : Fin (Fintype.card Z) ≃ Z := (Fintype.equivFin Z).symm
     obtain ⟨R'', hR''⟩ := step R' hR' (fun j => (e j).1)
-    exact ⟨⟨R''.B, R''.inst, R''.φ.trans (addMin_iso a ha' e)⟩, hR''⟩
+    exact ⟨⟨R''.B, R''.inst, R''.φ.trans (addMinIso a ha' e)⟩, hR''⟩
 
 /-- **Prop B.1 (Lewis 1973, Hochster 1969) for every finite poset**: every finite poset, in
 particular the poset of any DNN, is the prime spectrum of a commutative ring. -/

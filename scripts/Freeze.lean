@@ -25,7 +25,13 @@ run_cmd do
     let some idx := env.getModuleIdxFor? n | continue
     let m := env.header.moduleNames[idx.toNat]!
     unless (`ToposIA).isPrefixOf m do continue
-    if n.isInternalDetail || n.isInternal then continue
+    -- Skip compiler-generated names. `isInternalDetail` alone would also hide statements named after
+    -- the paper's equations (`eq_2_30`, `eq_3_16`): a name `p.eq_…` (or `match_…`, `proof_…`) is
+    -- generated only when `p` is itself a declaration.
+    let generated := match n with
+      | .str p _ => n.isInternalDetail && (env.contains p || p.isInternalOrNum)
+      | _ => n.isInternalDetail
+    if n.isInternal || generated then continue
     let kind := match ci with
       | .thmInfo _ => "theorem" | .defnInfo _ => "def" | .axiomInfo _ => "AXIOM"
       | .inductInfo _ => "inductive" | .ctorInfo _ => "ctor" | .recInfo _ => "rec"

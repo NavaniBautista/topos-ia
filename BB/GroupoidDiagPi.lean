@@ -129,6 +129,7 @@ variable {E B X : GDiag P} (p : E ⟶ B) (q : X ⟶ E)
 
 /-- An object of `(Π_p q)(x)`: a compatible family of sections over the fibres at every `y ≤ x`. -/
 structure DPiObj (x : P) where
+  /-- The section over the fibres at each `y ≤ x`. -/
   σ : ∀ y : P, y ≤ x → PiObj (p.app (op y)) (q.app (op y))
   bc : ∀ (y z : P) (hy : y ≤ x) (hz : z ≤ y), (B.res hz).obj (σ y hy).b = (σ z (hz.trans hy)).b
   sc : ∀ (y z : P) (hy : y ≤ x) (hz : z ≤ y) (e : E.obj (op y))
@@ -144,6 +145,7 @@ variable {p q} [∀ y : Pᵒᵖ, (p.app y).IsPreFibered]
 
 /-- A morphism of `(Π_p q)(x)`: a compatible family of morphisms of sections. -/
 structure DPiHom {x : P} (σ τ : DPiObj p q x) where
+  /-- The morphism of sections at each `y ≤ x`. -/
   θ : ∀ (y : P) (hy : y ≤ x), σ.σ y hy ⟶ τ.σ y hy
   βc : ∀ (y z : P) (hy : y ≤ x) (hz : z ≤ y), HEq ((B.res hz).map (θ y hy).β) (θ z (hz.trans hy)).β
   θc : ∀ (y z : P) (hy : y ≤ x) (hz : z ≤ y) {e e' : E.obj (op y)} (φ : e ⟶ e')

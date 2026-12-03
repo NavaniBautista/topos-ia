@@ -20,16 +20,19 @@ object. Write `¬A = A ⊸ P` (`neg`).
   as in the paper's proof: (64), then (63), then `¬`, then (64) again, starting from `η_{A⊗B}`.
 * **Lemma E.2** (`lemma_E_2`): if `R → R ⊗ Q`, then `Q ⊸ ¬R → ¬R`. Conditioning by `Q` keeps
   "`T` excludes `R`".
-* **Prop E.1** (`prop_E_1`, `exclusion_action`): for an exponential object `G = !Γ` (a comonoid),
+* **Prop E.1** (`prop_E_1`, `exclusionAction`): for an exponential object `G = !Γ` (a comonoid),
   the propositions implied by `G` contain `1` and are closed under `⊗`. They act by conditioning on
   the theories excluding `G`.
 * **Prop E.2** (`SetModel.prop_E_2`), in the model `Set` (`⊗ = ×`, `¬A = A → P`): `¬` is monoidal
   (the two double strengths (60), (61) of `¬¬` coincide) iff every `η_{¬A}` is a bijection; both
-  hold iff `P` has at most one element. `prop_E_2_set` is the paper's remark `P ≉ ((P ⇒ P) ⇒ P)` for
-  `P = 2`. Hasegawa's theorem in a general closed symmetric monoidal category is not formalized.
+  hold iff `P` has at most one element (`negMonoidal_iff`). At `A = 1` the condition reads
+  `P ≈ ((P ⇒ P) ⇒ P)`, which the paper calls non-trivial (p. 139); it fails for `P = 2`
+  (`prop_E_2_set`). Hasegawa's theorem in a general closed symmetric monoidal category is not
+  formalized.
 * **Corollary after Prop E.2** (`cor_prop_E_2`): `¬` induces an equivalence between the full
   subcategory `𝒜_η` (objects where `η` is an isomorphism) and its opposite, in any closed symmetric
-  monoidal category, without the commutativity hypothesis (Melliès, Prop 1.31).
+  monoidal category, without the commutativity hypothesis. The paper states it in the commutative
+  case and cites [Bel08, Prop 1.31].
 * **Erratum** (`erratum_E`): the paper says that a negation gives "a canonical bijection between
   `Hom(¬A, B)` and `Hom(¬B, A)`". For the negation of Prop E.3 this fails already in `Set`
   (`P = 2`, `A = ∅`, `B = 1`). The correct bijection is (63), `Hom(B, ¬A) ≃ Hom(A, ¬B)`. The paper's
@@ -132,14 +135,14 @@ theorem prop_E_1 : Nonempty (G ⟶ 𝟙_ C) ∧
 
 /-- App. E, end: if `G = !Γ` implies `Q`, then `G → G ⊗ G → G ⊗ Q`. So by Lemma E.2, conditioning by
 `Q` sends theories excluding `G` to theories excluding `G`. -/
-def exclusion_action {Q : C} (f : G ⟶ Q) : (ihom Q).obj (neg P G) ⟶ neg P G :=
+def exclusionAction {Q : C} (f : G ⟶ Q) : (ihom Q).obj (neg P G) ⟶ neg P G :=
   lemma_E_2 P (Δ ≫ G ◁ f)
 
 end Exponential
 
 /-! ## Corollary after Prop E.2: `¬` is an equivalence between `𝒜_η` and its opposite
 
-The paper (p. 138, citing Melliès, Prop 1.31) states it in the commutative case; it holds in
+The paper (p. 138, citing [Bel08, Prop 1.31]) states it in the commutative case; it holds in
 general. `𝒜_η` is the full subcategory of the objects on which `η` is an isomorphism. -/
 
 section Fixed
@@ -203,7 +206,7 @@ instance (Y : (etaIso P).FullSubcategoryᵒᵖ) : IsIso ((negAdjEta P).counit.ap
     rw [h]; exact IsIso.comp_isIso
   exact (etaIso P).fullyFaithfulι.op.isIso_of_isIso_map _
 
-/-- **Corollary after Prop E.2** (Melliès, Prop 1.31): `¬` induces an equivalence between the full
+/-- **Corollary after Prop E.2** (p. 138): `¬` induces an equivalence between the full
 subcategory `𝒜_η` and its opposite. No commutativity is needed. -/
 noncomputable def cor_prop_E_2 : (etaIso P).FullSubcategory ≌ (etaIso P).FullSubcategoryᵒᵖ :=
   (negAdjEta P).toEquivalence
@@ -258,8 +261,8 @@ theorem prop_E_2 (P : Type u) : NegMonoidal P ↔ ∀ A : Type u, Function.Bijec
 end Linear.SetModel
 
 /-- **Prop E.2** (Hasegawa's criterion: `¬` is monoidal iff every `η_{¬A}` is an isomorphism). The
-criterion fails for `¬ = (− ⊸ 2)` on `Set`, already at `A = 1` (the paper's remark
-`P ≉ ((P ⇒ P) ⇒ P)`). `η_{¬1}` is not surjective. -/
+criterion fails for `¬ = (− ⊸ 2)` on `Set`, already at `A = 1`, where it reads
+`P ≈ ((P ⇒ P) ⇒ P)` (non-trivial, the paper notes on p. 139). `η_{¬1}` is not surjective. -/
 theorem Linear.prop_E_2_set :
     ¬ IsIso (Linear.η (C := Type) Bool (Linear.neg Bool (𝟙_ Type))) := fun h => by
   obtain ⟨x, hx⟩ := ((isIso_iff_bijective _).1 h).2 (TypeCat.ofHom fun _ => true)

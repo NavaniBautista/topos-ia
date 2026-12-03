@@ -14,7 +14,7 @@ lifts to an arrow out of `e` that extends any given compatible family of lifts o
 of `f` at the points `z < x`. This is the right lifting property of the matching map
 `E(x) → B(x) ×_{M_x B} M_x E` against the arrows of groupoids, written elementwise.
 
-* `reedy_split`: a Reedy type that is levelwise an isofibration is **split**: the cleavages are
+* `reedySplit`: a Reedy type that is levelwise an isofibration is **split**: the cleavages are
   built by well-founded recursion, each one extending the lifts already chosen below.
 
 With `netML`, the type formers of Theorem 2.3 apply to all Reedy fibrations between diagrams of
@@ -37,6 +37,7 @@ abbrev resArr {x z : P} (hz : z ≤ x) {e : E.obj (op x)} {b : B.obj (op x)}
 
 /-- A compatible family of lifts of the restrictions of `f` at the points below `x`. -/
 structure LowFam {x : P} (e : E.obj (op x)) {b : B.obj (op x)} (f : (p.app (op x)).obj e ⟶ b) where
+  /-- The lift at each `z < x`. -/
   L : ∀ z (hz : z < x), NLift (p.app (op z)) ((E.res hz.le).obj e) (resArr p hz.le f)
   cy : ∀ z z' (hz : z < x) (hz' : z' < z), (E.res hz'.le).obj (L z hz).y = (L z' (hz'.trans hz)).y
   cκ : ∀ z z' (hz : z < x) (hz' : z' < z),

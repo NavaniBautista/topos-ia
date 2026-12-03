@@ -34,7 +34,9 @@ variable {P : Type} [PartialOrder P]
 
 /-- A presheaf of sets on the poset `P`. -/
 structure Psh (P : Type) [PartialOrder P] where
+  /-- The value at each point. -/
   obj : P → Type
+  /-- Restriction to a smaller point. -/
   res : ∀ {x y : P}, y ≤ x → obj x → obj y
   res_id : ∀ {x} (a : obj x), res le_rfl a = a
   res_comp : ∀ {x y z} (h₁ : y ≤ x) (h₂ : z ≤ y) (a : obj x),

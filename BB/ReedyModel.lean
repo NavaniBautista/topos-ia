@@ -17,13 +17,13 @@ cofibration `H ⟶ H'` (`Fibrant`). This works for any class `J` of maps of `M` 
   `F` is fibrant iff, at every vertex `x`, the matching map `F(x) → lim_{y<x} F(y)` has the right
   lifting property against `J`. This is first stated in cone form (`MatchingLift`), then with the
   matching object as a limit (`matchingLift_iff_rlp`).
-* `thm_2_2_cor` (**Corollary of Thm 2.2**, p. 41) for a model category `M` (Mathlib's
+* `thm_2_2_cor` (**Corollary of Thm 2.2**, p. 40) for a model category `M` (Mathlib's
   `ModelCategory`) and a tree-like poset: `F` is fibrant iff every map `F(x) → ∏_{c} F(c)` to the
   layers just below is a fibration of `M`. At a minimal vertex the product is terminal, so this is
   "`F(x)` fibrant". With one lower neighbour it is a fibration along the arrow, and at a confluence
-  a *multi-fibration* (the paper's term, p. 41).
+  a *multi-fibration* (the paper's term, p. 40).
 
-The paper's proof (p. 41) is the (⇐) direction: induction on vertices, lifting at a maximal vertex
+The paper's proof (p. 40) is the (⇐) direction: induction on vertices, lifting at a maximal vertex
 against the matching map. (⇒) is the "conversely" step. Its general form needs test presheaves on
 three levels (`tri`): the boundary of a representable with `A` at `x` and `B` below `x`.
 `Reedy.lean` is the case `M = Set`.
@@ -65,7 +65,7 @@ def MatchingLift (J : MorphismProperty M) (F : Pᵒᵖ ⥤ M) (x : P) : Prop :=
     Compat F x b → (∀ y hy, j ≫ b y hy = a ≫ res F hy.le) →
     ∃ l : B ⟶ F.obj (op x), j ≫ l = a ∧ ∀ y hy, l ≫ res F hy.le = b y hy
 
-/-! ## (⇐): extension by induction on down-closed sets (the paper's proof, p. 41) -/
+/-! ## (⇐): extension by induction on down-closed sets (the paper's proof, p. 40) -/
 
 section Extension
 
@@ -463,7 +463,7 @@ theorem multiLift_iff_rlp (F : Pᵒᵖ ⥤ M) {x : P} {cov : Set P} (hc : ∀ c 
 
 open HomotopicalAlgebra
 
-/-- **Corollary of Thm 2.2** (p. 41), for any model category `M` and a finite poset in which every
+/-- **Corollary of Thm 2.2** (p. 40), for any model category `M` and a finite poset in which every
 vertex is tree-like (the posets of DNNs): `F` is fibrant in the injective (left) structure iff each
 map `F(x) → ∏_{c} F(c)` to the layers just below is a fibration of `M`. That is: fibrant at the
 minimal vertices, a fibration along each arrow with one lower neighbour, and a multi-fibration at

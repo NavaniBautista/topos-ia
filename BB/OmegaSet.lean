@@ -24,7 +24,8 @@ import Mathlib
 * `secEquiv`: `X_Ω(U)` is the set of "open coverings" (28) `s : X → Ω` with `⨆ s = U`.
 * **`presheaf_isSheaf`**: `X_Ω` is a sheaf for the canonical topology (covers by joins). So
   `X ↦ X_Ω` lands in `Sh(Ω)`; this is the first half of the equivalence.
-* Not formalized: the inverse functor (Ω-set of subsingletons of a sheaf) and the unit and counit.
+* The rest of Prop A.2 is in `BB/FourmanScott.lean`: the Ω-set of the local sections of a sheaf
+  (the way back), the counit, and the equivalence (`propA2`).
 -/
 
 open CategoryTheory
@@ -35,13 +36,16 @@ variable {Ω : Type} [Order.Frame Ω]
 
 /-- (18) An Ω-set. -/
 structure OSet (Ω : Type) [Order.Frame Ω] where
+  /-- The underlying set. -/
   X : Type
+  /-- The `Ω`-valued equality. -/
   δ : X → X → Ω
   symm : ∀ x y, δ x y = δ y x
   trans : ∀ x y z, δ x y ⊓ δ y z ≤ δ x z
 
 /-- (19)–(22) A morphism of Ω-sets. -/
 @[ext] structure Hom (A B : OSet Ω) where
+  /-- The `Ω`-valued relation. -/
   f : A.X → B.X → Ω
   h19 : ∀ x y x', A.δ x y ⊓ f x x' ≤ f y x'
   h20 : ∀ x x' y', f x x' ⊓ B.δ x' y' ≤ f x y'
@@ -166,6 +170,7 @@ of `U`" of (28). Compatible families on a cover `U = ⨆ Vᵢ` glue, uniquely, b
 
 /-- Sections over `U` in the form (28). -/
 @[ext] structure Sec (A : OSet Ω) (U : Ω) where
+  /-- The value at each element. -/
   s : A.X → Ω
   h20 : ∀ x y, s x ⊓ A.δ x y ≤ s y
   h21 : ∀ x y, s x ⊓ s y ≤ A.δ x y

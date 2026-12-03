@@ -24,7 +24,9 @@ variable {Ω : Type} [Order.Frame Ω]
 
 /-- Sheaves of sets on the frame `Ω` (canonical topology: covers by joins). -/
 structure Shf (Ω : Type) [Order.Frame Ω] where
+  /-- The sections over each element of the frame. -/
   obj : Ω → Type
+  /-- Restriction to a smaller element. -/
   res : ∀ {U V : Ω}, V ≤ U → obj U → obj V
   res_id : ∀ {U} (s : obj U), res le_rfl s = s
   res_comp : ∀ {U V W : Ω} (h₁ : V ≤ U) (h₂ : W ≤ V) (s : obj U),
@@ -35,6 +37,7 @@ structure Shf (Ω : Type) [Order.Frame Ω] where
 
 /-- Morphisms of sheaves: natural families. -/
 @[ext] structure Shf.Hom (S T : Shf Ω) where
+  /-- The component over each element of the frame. -/
   app : ∀ U, S.obj U → T.obj U
   nat : ∀ {U V} (h : V ≤ U) (s : S.obj U), app V (S.res h s) = T.res h (app U s)
 
@@ -323,7 +326,7 @@ end EssSurj
 instance Fs_essSurj : (Fs (Ω := Ω)).EssSurj where
   mem_essImage S := ⟨G S, ⟨counitIso S⟩⟩
 
-/-- **Prop A.2** (Fourman–Scott, p. 122): `X ↦ X_Ω` is an equivalence `Set_Ω ≃ Sh(Ω)`. -/
+/-- **Prop A.2** (Fourman–Scott, p. 123): `X ↦ X_Ω` is an equivalence `Set_Ω ≃ Sh(Ω)`. -/
 theorem propA2 : (Fs (Ω := Ω)).IsEquivalence where
 
 end OmegaSet

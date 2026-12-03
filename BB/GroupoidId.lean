@@ -36,8 +36,11 @@ variable {E B : Type w} [Groupoid.{w} E] [Groupoid.{w} B] (p : E ⥤ B)
 
 /-- A vertical path of `p`: an arrow `e₀ ⟶ e₁` of `E` over an identity of `B`. -/
 structure VPath where
+  /-- The source of the path. -/
   src : E
+  /-- The target of the path. -/
   tgt : E
+  /-- The arrow of `E`. -/
   path : src ⟶ tgt
   h : p.obj src = p.obj tgt
   vert : p.map path = eqToHom h
@@ -46,7 +49,9 @@ variable {p}
 
 /-- A morphism of vertical paths: a commuting square. -/
 @[ext] structure VPathHom (x y : VPath p) where
+  /-- The arrow between the sources. -/
   s : x.src ⟶ y.src
+  /-- The arrow between the targets. -/
   t : x.tgt ⟶ y.tgt
   w : x.path ≫ t = s ≫ y.path
 
@@ -150,7 +155,9 @@ variable {X E : Type w} [Groupoid.{w} X] [Groupoid.{w} E] {q : X ⥤ E}
 
 /-- A lift along `q` of an arrow `f` out of `q x`. -/
 structure NLift (q : X ⥤ E) (x : X) {e : E} (f : q.obj x ⟶ e) where
+  /-- The target of the lift. -/
   y : X
+  /-- The lifted arrow. -/
   κ : x ⟶ y
   lies : q.IsHomLift f κ
 

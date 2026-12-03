@@ -107,7 +107,9 @@ variable {A : Type*} [Groupoid A] (p : E ⥤ B) (f : A ⥤ B)
 
 /-- Objects of the strict pullback `A ×_B E`. -/
 structure Pb where
+  /-- The component in `A`. -/
   a : A
+  /-- The component in `E`. -/
   e : E
   h : f.obj a = p.obj e
 
@@ -115,7 +117,9 @@ variable {p f}
 
 /-- Morphisms of the strict pullback: a commuting pair of morphisms. -/
 @[ext] structure PbHom (x y : Pb p f) where
+  /-- The arrow in `A`. -/
   fst : x.a ⟶ y.a
+  /-- The arrow in `E`. -/
   snd : x.e ⟶ y.e
   w : f.map fst ≫ eqToHom y.h = eqToHom x.h ≫ p.map snd
 
@@ -210,15 +214,20 @@ variable (A : Type*) [Groupoid A]
 
 /-- The path groupoid `A^{0↔1}`: an object is an arrow `a₀ ⟶ a₁` of `A`. -/
 structure Path where
+  /-- The source of the path. -/
   src : A
+  /-- The target of the path. -/
   tgt : A
+  /-- The arrow of `A`. -/
   path : src ⟶ tgt
 
 variable {A}
 
 /-- A morphism of paths: a commuting square. -/
 @[ext] structure PathHom (x y : Path A) where
+  /-- The arrow between the sources. -/
   s : x.src ⟶ y.src
+  /-- The arrow between the targets. -/
   t : x.tgt ⟶ y.tgt
   w : x.path ≫ t = s ≫ y.path
 
@@ -358,6 +367,7 @@ variable {E₀ X : Type w} [Groupoid.{w} E₀] [Groupoid.{w} X] (q : X ⥤ E₀)
 
 /-- A section of `q`: a functor `s : E₀ ⥤ X` with `s ⋙ q = 𝟭`. -/
 structure Sect where
+  /-- The functor. -/
   s : E₀ ⥤ X
   sec : s ⋙ q = 𝟭 E₀
 
@@ -367,6 +377,7 @@ lemma Sect.obj_eq (σ : Sect q) (e : E₀) : q.obj (σ.s.obj e) = e := Functor.c
 
 /-- A vertical natural transformation between sections. -/
 @[ext] structure SectHom (σ τ : Sect q) where
+  /-- The natural transformation. -/
   θ : σ.s ⟶ τ.s
   vert : ∀ e, q.map (θ.app e) = eqToHom ((σ.obj_eq e).trans (τ.obj_eq e).symm)
 

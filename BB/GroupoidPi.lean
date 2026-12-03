@@ -75,9 +75,12 @@ variable {E B X : Type w} [Groupoid.{w} E] [Groupoid.{w} B] [Groupoid.{w} X] (p 
 
 /-- An object of `Π_p q` over `b`: a section of `q` over the fibre of `p` over `b`. -/
 structure PiObj where
+  /-- The point of `B` over which the section lies. -/
   b : B
+  /-- The value of the section at each `e` over `b`. -/
   s : ∀ e : E, p.obj e = b → X
   lies : ∀ e h, q.obj (s e h) = e
+  /-- The section on the vertical arrows of the fibre over `b`. -/
   vmap : ∀ {e e' : E} (u : e ⟶ e') [p.IsHomLift (𝟙 b) u],
     s e (IsHomLift.domain_eq p (𝟙 b) u) ⟶ s e' (IsHomLift.codomain_eq p (𝟙 b) u)
   vlift : ∀ {e e' : E} (u : e ⟶ e') [p.IsHomLift (𝟙 b) u], q.IsHomLift u (vmap u)
@@ -89,7 +92,9 @@ variable {p q}
 
 /-- A morphism of `Π_p q` over `β`: a natural family indexed by all the lifts of `β`. -/
 structure PiHom (x y : PiObj p q) where
+  /-- The arrow of `B` under the morphism. -/
   β : x.b ⟶ y.b
+  /-- The component at each lift `φ` of `β`. -/
   θ : ∀ {e e' : E} (φ : e ⟶ e') [p.IsHomLift β φ],
     x.s e (IsHomLift.domain_eq p β φ) ⟶ y.s e' (IsHomLift.codomain_eq p β φ)
   lift : ∀ {e e' : E} (φ : e ⟶ e') [p.IsHomLift β φ], q.IsHomLift φ (θ φ)

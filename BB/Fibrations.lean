@@ -37,7 +37,7 @@ namespace Fibrations
 
 variable {𝒳 𝒮 : Type*} [Category 𝒳] [Category 𝒮]
 
-/-- **Lemma 2.8** (p. 41): a functor that is surjective on objects, full and faithful (a trivial
+/-- **Lemma 2.8** (p. 42): a functor that is surjective on objects, full and faithful (a trivial
 fibration of the canonical model structure on `Cat`) is a Grothendieck fibration. Every morphism has
 a strongly cartesian lift: the unique preimage. -/
 theorem lemma_2_8 (p : 𝒳 ⥤ 𝒮) [p.Full] [p.Faithful] (hp : ∀ R : 𝒮, ∃ b : 𝒳, p.obj b = R) :
@@ -216,7 +216,7 @@ theorem lift_factorization (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {a c : 𝒳} (φ : 
 /-- **Thm 2.3, Π part, connectedness**: any other lifted factorization `φ = χ' ≫ ψ'` maps to the
 cartesian one by a unique vertical morphism `θ`, with `θ ≫ ψ = ψ'` and `χ' ≫ θ = χ`. So the category
 of lifts of a factorization is connected: `p` is a Conduché functor. -/
-theorem lift_factorization_connected (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {a b b' c : 𝒳} {R : 𝒮}
+theorem lift_factorization_connected (p : 𝒳 ⥤ 𝒮) {a b b' c : 𝒳} {R : 𝒮}
     (f : p.obj a ⟶ R) (g : R ⟶ p.obj c) (χ : a ⟶ b) (ψ : b ⟶ c) [p.IsStronglyCartesian g ψ]
     [p.IsHomLift f χ] (χ' : a ⟶ b') (ψ' : b' ⟶ c) [p.IsHomLift f χ'] [p.IsHomLift g ψ']
     (hφ : χ' ≫ ψ' = χ ≫ ψ) :
