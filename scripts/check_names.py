@@ -14,6 +14,8 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native_decide",
+          # notation of the notes (docs/NOTACION.md), not Lean names
+          "E_b", "U_P", "obs_y",
           "weak.linter.mathlibStandardSet", "snake_case", "axioms_all",
           # tactics
           "fun_prop", "simp_all", "native_decide",

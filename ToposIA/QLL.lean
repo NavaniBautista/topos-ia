@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Quantitative Linear Logic: soundness and an explicit approximation rate
 
-Flinkow, Atkey, Capucci, Komendantskaya et al., *Quantitative Linear Logic for Neuro-Symbolic
+Flinkow, Komendantskaya, Capucci and Monahan, *Quantitative Linear Logic for Neuro-Symbolic
 Learning and Verification* (arXiv:2605.13845v2). Truth values are extended reals with the **reverse
 order**: lower is truer, like a loss (§3). The non-linear connectives of their eq. (1) are, for
 hardness `p > 0`,

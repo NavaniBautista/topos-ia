@@ -1,60 +1,84 @@
-# Topos-IA: formalización en Lean 4
+# Topos-IA: el topos de una red neuronal, formalizado en Lean 4
 
 Jorge Navani Bautista Serrano, investigador independiente.
 
-Una red neuronal es un grafo acíclico de capas. Siguiendo a Belfiore–Bennequin, con una lectura que corrige (con
-demostración) las imprecisiones de su §1, el grafo define un **sitio** y un **topos**. La red con sus pesos
-**funciona** como una pregavilla sobre ese sitio, y los datos que la recorren forman un cono sobre ella. De ese único
-objeto se demuestra lo siguiente:
+**Qué es.** Una formalización en Lean 4 y Mathlib de la primera parte de *Topos and Stacks of Deep Neural Networks*
+(Belfiore–Bennequin, arXiv:2106.14587). Una red neuronal define un sitio y un topos, y su funcionamiento es una
+pregavilla en ese sitio. Los datos que recorren la red se leen de dos maneras: como lógica (qué decide cada capa) y
+como información (cuánto sabe). La formalización corrige, con demostración, las imprecisiones de BB §1. Todo está
+demostrado, sin `sorry` y con sólo los axiomas estándar.
 
-* **pegado:** en cada fusión, lo que sabe la tang es lo que saben sus puntas juntas;
-* **el estado de una capa es su actividad**, y la derivada de la salida respecto a un peso es una suma sobre caminos
-  (Lema 1.1 de BB, en modo directo);
-* **lógica interna:** "existe un estado mezclado" es un subobjeto, y su valor de verdad es el conjunto de capas que
-  no deciden;
-* **lógica e información** a lo largo de la red: lo que decide un punto es una subálgebra booleana de `𝒫(Ω)` (los
-  conjuntos medibles para sus estados), que crece hacia arriba;
-* **simetría** en redes equivariantes;
-* **una pérdida suave** (lógica cuantitativa de Flinkow et al.) que, a partir de la dureza `2 log |Ω|`, es negativa
-  exactamente cuando la capa decide `P` (teorema del signo).
+**Para quién.** Para un seminario de diez sesiones con público mixto, de matemáticas y de aprendizaje automático.
+Basta con álgebra lineal y órdenes parciales: el topos se construye en el camino.
 
-Un ejemplo concreto, con ruido como entrada, muestra que estos teoremas no son vacíos. El teorema que reúne todo es
-`Γ.topos_ia` (`ToposIA/Main.lean`).
+**Por dónde empezar.**
 
-Ver [docs/historia/ANALISIS.md](docs/historia/ANALISIS.md) para tres cosas: las imprecisiones corregidas, la tabla
-de resultados y los huecos (resueltos y abiertos). La auditoría más reciente está en
-[docs/historia/AUDITORIA_FINAL.md](docs/historia/AUDITORIA_FINAL.md) y el plan vigente en
-[PLAN_SEMINARIO.md](PLAN_SEMINARIO.md).
+* [docs/GUIA.md](docs/GUIA.md): la teoría en el orden del seminario. Cada resultado trae su intuición, su enunciado,
+  su enunciado en Lean y lo que NO dice.
+* [docs/NOTACION.md](docs/NOTACION.md): la notación de BB, la de las notas y la de Lean, y un glosario
+  español–inglés.
+* [docs/INSTALAR.md](docs/INSTALAR.md): instalación, con espacio y tiempos medidos.
+* [PLAN_SEMINARIO.md](PLAN_SEMINARIO.md) es el plan vigente. Los análisis y las auditorías anteriores están en
+  [docs/historia/](docs/historia/).
+
+## Qué se demuestra
+
+Todos los resultados son sobre una misma red con datos, `N : Net G Ω`:
+
+* **la tang no es el límite de sus puntas**: la estrella `A★` es el límite desnudo, y la tang es ese límite con las
+  ecuaciones entre las puntas (sesión 4);
+* **pegado**: en cada fusión, lo que sabe la tang es lo que saben sus puntas juntas (sesión 5);
+* lo que decide un punto es una **subálgebra booleana** de `𝒫(Ω)` que crece hacia arriba (sesión 5);
+* **lógica interna**: el valor de verdad de «algún estado está mezclado» es el conjunto de puntos que no deciden
+  (sesión 6);
+* **decidir es tener información completa**: `I(y ; P) = H(P)`, y el recíproco vale si la ley carga todas las
+  muestras (sesión 7);
+* **simetría**: en una red equivariante, lo decidido es estable bajo el grupo (sesión 8);
+* **una pérdida cuyo signo decide**: a partir de la dureza `2 log |Ω|`, la pérdida es negativa exactamente cuando
+  el punto decide (sesión 9).
+
+Un ejemplo con ruido, la red `xn`, muestra que nada de esto es vacío: la tang de la fusión decide toda proposición,
+y la fusión `d xor n` no sabe nada del dato. `Γ.topos_ia` (`ToposIA/Main.lean`) reúne 17 de estos enunciados como
+un mapa.
 
 ## Compilar y verificar
 
 ```sh
-lake exe cache get
-./build.sh                    # compila con los linters de Mathlib (advertencia = error), prohíbe
-                              # sorry/axiomas, audita axiomas, re-verifica con leanchecker y
-                              # comprueba que cada nombre citado en la documentación exista
-python3 scripts/mutation.py   # (lento) pruebas de mutación: romper definiciones clave debe fallar
+lake exe cache get            # Mathlib ya compilado
+lake build                    # la biblioteca: 13 a 16 s en la máquina de referencia
+bash scripts/verify.sh        # la verificación completa: 1 min 30 s
 ```
 
-Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
+Requiere elan (Lean 4.33.1, Mathlib `0df444a3`) y Python 3. La verificación compila con los linters de Mathlib
+(toda advertencia es un error). También audita los axiomas, revisa cada módulo con `leanchecker`, compara los
+enunciados con los congelados, contrasta los ejemplos con un oráculo independiente en Python, y comprueba que las
+figuras y las citas de la documentación correspondan a la biblioteca. Con `MUTATION=1`, además rompe 53 definiciones
+clave y exige que cada mutante haga fallar la compilación (hoy fallan los 53).
 
 ## Mapa de módulos
 
-| Módulo | Contenido |
-|---|---|
-| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; imprecisiones de BB §1 sobre el bloque residual `res` (incluido el producto en la tang) |
-| `Generation`, `NetGeneration` | `J` es la topología generada por las bifurcaciones |
-| `Backprop`, `Functioning` | pregavilla de funcionamiento `X^w`; secciones globales = pasos hacia adelante |
-| `Data` | observables (cono sobre `X^w`) y estados |
-| `Gluing` | estados, entropía e información en las fusiones |
-| `Graded`, `DoubleNeg`, `Logic`, `Internal` | decidir, verdad graduada, subobjetos y valores de verdad del topos |
-| `Entropy`, `VigneauxSite`, `Conditioning`, `Information` | entropía, información mutua, regla de la cadena |
-| `Bridge` | lógica ↔ información: decidir `P` ⇒ información completa sobre `P` |
-| `Invariance`, `Symmetry` | redes equivariantes (sólo el caso de grupos; los stacks de BB §2–3 quedan fuera) |
-| `QLL`, `Learning`, `Trainable` | lógica cuantitativa, átomos suaves; pérdida `C^m` en los pesos de la red |
-| `Star` | la gavilla de actividad en `A★`: pegado explícito de las puntas; `S(A) → S(A★)` inyectiva, no sobreyectiva |
-| `Examples/XorNet`, `Examples/TipNet` | red `dato xor ruido` (la tang decide todo; la fusión destruye la información del dato; sinergia de Williams–Beer) y red `tn` (la tang no es el límite) |
-| `Main` | el teorema `topos_ia` |
+| Módulo | Contenido | Sesión |
+|---|---|---|
+| `Examples/XorNet`, `Examples/TipNet` | la red `xn` (dato xor ruido) y la red `tn` (la tang no es el límite) | 1, 4 |
+| `Site`, `Errata` | Γ̄, el poset X, la topología J, `Sh(C,J) ≃ Sh(X)`, el Thm 1.2; imprecisiones de BB §1 en el bloque residual `res` | 2, 3 |
+| `Generation`, `NetGeneration` | J es la topología generada por los forks (Caramello–Lafforgue) | 3 |
+| `Functioning`, `Gluing`, `Star` | la pregavilla de funcionamiento `X^w`; secciones globales = pasos hacia adelante; la tang y la estrella | 4 |
+| `Data`, `Logic`, `Graded` | observables, estados, decidir; la pregavilla de álgebras booleanas | 5 |
+| `Internal`, `DoubleNeg` | subobjetos, valores de verdad, doble negación | 6 |
+| `Entropy`, `VigneauxSite`, `Conditioning`, `Information`, `Bridge` | entropía, cociclo, información mutua; decidir = información completa | 7 |
+| `Invariance`, `Symmetry` | conjuntos invariantes, convoluciones, redes equivariantes | 8 |
+| `Backprop`, `Trainable`, `QLL`, `Learning` | Lema 1.1, suavidad en los pesos, lógica cuantitativa, el teorema del signo | 9 |
+| `Main` | el mapa `Γ.topos_ia` | — |
+
+## Límites
+
+* Sólo BB §1 y, de §2, el caso de los grupos. Los *stacks* de BB §2–3 quedan fuera.
+* El espacio de muestras Ω es finito.
+* De la cohomología de la información sólo está la mitad fácil: `H¹` generado por `H` no está demostrado.
+* Nada dice que entrenar baje la pérdida, ni que los estados suaves tiendan a los duros.
+* La lógica se calcula en las pregavillas en X. Su transporte a `Sh(C, J)` no está formalizado.
+
+La sesión 10 de la guía enumera estos problemas como proyectos.
 
 ## Licencia
 

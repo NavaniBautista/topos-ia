@@ -77,5 +77,7 @@ for name,path,old,new in M:
     print(f"{'KILLED' if r.returncode else 'SURVIVED'} | {name} | {len(errs)} errors in {files}")
     open(path, 'w').write(s)  # restore the saved original (never touches git)
     killed += bool(r.returncode); total += 1
+# rebuild the restored sources: the last mutant's compiled files must not outlive it
+subprocess.run(['lake', 'build'], capture_output=True, text=True, env=env, timeout=3000)
 print(f"V6: {killed}/{total} mutants killed ({100 * killed // max(total, 1)} %)")
 
