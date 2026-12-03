@@ -68,9 +68,13 @@ debajo, con las ecuaciones de la red que se pueden verificar ahí. Con eso, el p
 exactamente la única sección global con esa entrada (`section_input_unique`). No son refutaciones: con la lectura
 correcta, los enunciados que importan son verdaderos.
 
-## 5. Lo que añadimos: los datos
+## 5. Los datos: la idea de BB §2.3, hecha precisa
 
-El ingrediente nuevo es uno solo: **un conjunto finito de muestras**, los datos con que se alimenta la red.
+La idea viene del propio BB. En §2.3 llaman **funcionamiento semántico** a un cociente de las actividades de cada
+capa, con un mapa que manda cada clase a una teoría. Proponen además una **información lógica cruda**: la proporción
+de las decisiones pedidas que la actividad de una capa predice, promediada sobre las entradas (p. 34). Lo dejan como
+esbozo, sin teoremas. Aquí se hace preciso con un solo ingrediente: **un conjunto finito de muestras**, los datos con
+que se alimenta la red.
 
 En cada punto de X, cada muestra produce algo que ese punto ve. Las muestras que un punto no puede distinguir forman
 uno de sus **estados**, de modo que cada punto parte los datos en estados. Al bajar por la red, las particiones sólo
@@ -83,7 +87,7 @@ Esa familia de particiones es **el** objeto del proyecto. De ella se leen cuatro
   hacia arriba (`decidedAlgebra_mono`), y en una fusión la tang sabe exactamente lo que sus puntas saben juntas
   (`states_tang`). La lógica del topos aparece aquí: el valor de verdad de «algún estado mezcla la proposición» es
   la región de la red que no la decide (`exists_mixed_eq_undecided`). Es una respuesta concreta a la advertencia de
-  BB: con datos, la lógica del topos sí dice algo.
+  BB, en la dirección que ellos mismos sugieren en §2.3: con datos, la lógica del topos sí dice algo.
 * **Información.** Con una ley de probabilidad en las muestras, cada partición tiene una entropía de Shannon y una
   información mutua con cualquier etiqueta. Ambas crecen hacia arriba (`mutualInfo_monotone`). Y lo central:
   **decidir es tener información completa** (`decided_iff_mutualInfo`, si la ley no ignora ninguna muestra).
@@ -120,9 +124,12 @@ Esta es la parte más importante para quien viene del aprendizaje automático.
 * **Sólo datos finitos.** Las leyes continuas quedan fuera.
 * **Nada sobre el entrenamiento.** No se demuestra que entrenar baje la pérdida, ni que la pérdida del signo sea útil
   en la práctica.
-* **Sólo el principio de BB.** De los capítulos 2 y 3 sólo está el caso de los grupos. La parte difícil de la
-  cohomología de la información no está demostrada. El «Teorema 1.1» de BB, que dice que la retropropagación es un
-  flujo de transformaciones naturales, no es un enunciado preciso en el artículo y no está formalizado.
+* **No todo BB.** En esta biblioteca están el capítulo 1, el caso de los grupos de §2.1 y, en el modelo de datos,
+  el Lema 2.4 (la saturación) y el paso de negación del Lema 3.2. Los resultados centrales de los capítulos 2 a 4,
+  como los Teoremas 2.1, 2.2, 2.3 y 4.1 en general, no están aquí; [MAPA_BB.md](MAPA_BB.md) dice, parte por parte,
+  qué está demostrado y dónde. La parte difícil de la cohomología de la información no está demostrada. El «Teorema
+  1.1» de BB, que dice que la retropropagación es un flujo de transformaciones naturales, no es un enunciado preciso
+  en el artículo y no está formalizado.
 
 ## 7. Cómo sabemos que es verdad, y qué garantiza eso
 
@@ -142,14 +149,16 @@ está arriba de la fusión, no después.
 
 ## 8. Qué es nuevo y qué no
 
-**No es nuevo:** la idea del topos de una red (BB), la sinergia del xor (Williams y Beer), la desigualdad de
+**No es nuevo:** la idea del topos de una red y la de leer la semántica en cocientes de las actividades (BB),
+la sinergia del xor (Williams y Beer), la desigualdad de
 procesamiento de datos, los resultados de equivariancia (Ravanbakhsh et al.; Kondor y Trivedi), las cotas del
 log-suma-exp y la derivada como suma sobre caminos.
 
 **Es de este proyecto**, hasta donde encontramos:
 
 * una formalización verificada del capítulo 1 de BB, con sus imprecisiones corregidas y demostradas;
-* la familia de particiones de los datos como el objeto único del que salen la lógica y la información del sitio;
+* la forma precisa del funcionamiento semántico que BB esbozan en §2.3: la familia de particiones de los datos
+  como el objeto único del que salen la lógica, la información, la simetría y el aprendizaje;
 * el puente «decidir es información completa» y la pérdida cuyo signo decide, en ese marco;
 * un seminario en el que cada afirmación es un teorema verificado.
 
@@ -178,6 +187,7 @@ Al terminar, quien participe se lleva:
 
 * [GUIA.md](GUIA.md): la teoría completa, en el orden de las sesiones.
 * [NOTACION.md](NOTACION.md): la notación, un glosario español–inglés y lecturas en español.
+* [MAPA_BB.md](MAPA_BB.md): qué dice cada parte de BB y qué está demostrado.
 * [INSTALAR.md](INSTALAR.md): cómo instalar todo, con tiempos medidos.
 * [Seminario/](../Seminario/): las notas, los ejercicios y los laboratorios de cada sesión.
 * J.-C. Belfiore y D. Bennequin, *Topos and Stacks of Deep Neural Networks*, arXiv:2106.14587.

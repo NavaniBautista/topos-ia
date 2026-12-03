@@ -14,6 +14,7 @@ Basta con álgebra lineal y órdenes parciales: el topos se construye en el cami
 **Por dónde empezar.**
 
 * [docs/RELATO.md](docs/RELATO.md): lo que hacemos aquí, de principio a fin, en lenguaje llano. Empieza por aquí.
+* [docs/MAPA_BB.md](docs/MAPA_BB.md): qué dice cada parte de BB y qué está demostrado.
 * [docs/GUIA.md](docs/GUIA.md): la teoría en el orden del seminario. Cada resultado trae su intuición, su enunciado,
   su enunciado en Lean y lo que NO dice.
 * [docs/NOTACION.md](docs/NOTACION.md): la notación de BB, la de las notas y la de Lean, y un glosario
@@ -78,7 +79,8 @@ clave y exige que cada mutante haga fallar la compilación (hoy fallan los 53).
   genéricos y activaciones estrictamente monótonas, dos entradas distintas no dan la misma actividad. La noción es
   informativa con actividades discretas, ruido acotado o estados agrupados; la información es su versión graduada
   ([docs/RELATO.md](docs/RELATO.md), §6).
-* Sólo BB §1 y, de §2, el caso de los grupos. Los *stacks* de BB §2–3 quedan fuera.
+* No todo BB: el capítulo 1, el caso de los grupos de §2.1 y, en el modelo de datos, el Lema 2.4 y el paso de
+  negación del Lema 3.2. Lo demás, parte por parte, en [docs/MAPA_BB.md](docs/MAPA_BB.md).
 * El espacio de muestras Ω es finito.
 * De la cohomología de la información sólo está la mitad fácil: `H¹` generado por `H` no está demostrado.
 * Nada dice que entrenar baje la pérdida, ni que los estados suaves tiendan a los duros.

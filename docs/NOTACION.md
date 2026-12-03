@@ -58,10 +58,10 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | el paso hacia adelante | `ξ(w)` | la corrida de `ω` | `run N ω`; en `Backprop`, `fwd` |
 | la gavilla de actividad en `(C, J)` | — | `S` | `activitySheaf` |
 | lo que ve el punto `y` | — | el observable `obs_y` | `obs N y` |
-| las muestras que `y` no distingue | — | los estados de `y`, una partición de Ω | `states N y` |
+| las muestras que `y` no distingue | el cociente `D_U` del funcionamiento semántico (§2.3, p. 34), en su forma más fina | los estados de `y`, una partición de Ω | `states N y` |
 | el espacio de muestras | — | Ω, finito | `Ω` con `[Fintype Ω]` |
 | una proposición sobre los datos | — | `P ⊆ Ω` | `P : Set Ω` |
-| `y` decide `P` | el paso de negación `π★¬P = ¬π★P` de la prueba del Lema 3.2 | ningún estado de `y` mezcla `P` y `¬P` | `Decided N y P` |
+| `y` decide `P` | «la actividad predice `P`» (§2.3, p. 34); la saturación del Lema 2.4; el paso de negación `π★¬P = ¬π★P` de la prueba del Lema 3.2 | ningún estado de `y` mezcla `P` y `¬P` | `Decided N y P` |
 
 ## 3. Lógica interna, información, simetría y aprendizaje
 

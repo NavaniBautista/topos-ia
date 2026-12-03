@@ -1,101 +1,163 @@
-# Plan de cierre: terminar el seminario y publicarlo
+# Plan de cierre, versión 2: terminar lo más que se pueda, con BB leído completo
 
-Jorge Navani Bautista Serrano. 2 de diciembre de 2026. Para lo que falta, sustituye a
-[docs/historia/PLAN_SEMINARIO.md](docs/historia/PLAN_SEMINARIO.md), del que están hechas las fases S1–S4 y la
-sesión 1 de S5.
+Jorge Navani Bautista Serrano. 3 de diciembre de 2026. Sustituye a la versión 1
+([docs/historia/PLAN_CIERRE_v1.md](docs/historia/PLAN_CIERRE_v1.md)), que se escribió antes de leer BB completo.
+Las correcciones C1–C9 de esa versión están hechas.
 
-**Meta.** Publicar en GitHub un seminario de diez sesiones en el que cada afirmación es un teorema verificado y que
-una persona puede seguir sin el autor al lado. Antes de eso, el repositorio sube a GitHub en privado, como respaldo
-y para que la integración continua corra por primera vez.
+**Meta.** Terminar todo lo que se pueda terminar, sin bajar la calidad actual:
+
+1. que la biblioteca cubra todo lo que BB dicen sobre el funcionamiento de una red con datos (el capítulo 1, §2.1,
+   §2.3, §3.1 y §3.3–3.4), con teoremas verificados;
+2. que el resto de BB quede mapeado parte por parte ([docs/MAPA_BB.md](docs/MAPA_BB.md)), y que lo ya demostrado en
+   el repositorio anterior se traiga con los estándares de éste, empezando por las erratas;
+3. que las diez sesiones del seminario estén completas;
+4. que todo quede publicado en GitHub.
 
 ## 1. Dónde estamos
 
 | Pieza | Estado |
 |---|---|
-| Biblioteca `ToposIA` | 26 módulos, unas 4 500 líneas, 582 declaraciones congeladas. Sin `sorry`, sólo los tres axiomas estándar; 53 de 53 mutantes detectados; oráculo independiente en 400 redes. **Terminada.** |
-| Documentos | README, [RELATO](docs/RELATO.md) (nuevo), [GUÍA](docs/GUIA.md) con las diez sesiones en cuatro capas, NOTACION e INSTALAR |
-| Kit del seminario | sesión 1 completa, **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
-| Verificación | `scripts/verify.sh`: todo en verde, en menos de dos minutos |
-| Publicación | nada publicado: no hay remoto y todos los commits son locales |
+| Biblioteca `ToposIA` | 26 módulos, unas 4 600 líneas, 582 declaraciones congeladas. Sin `sorry` y con sólo los tres axiomas estándar; 53 de 53 mutantes detectados; oráculo independiente en 400 redes. Tiene 8 de los 48 enunciados numerados de BB (4 enteros y 4 en casos particulares) |
+| Repositorio anterior (el **archivo**) | 67 módulos, unas 15 700 líneas, 219 entradas de BB: una versión formal de cada uno de los 48 enunciados numerados, con 14 erratas, 9 hipótesis faltantes y 2 versiones corregidas. No está publicado ni revisado con los estándares de éste, y su historia contiene PDFs de terceros |
+| Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR y, nuevo, [MAPA_BB](docs/MAPA_BB.md) |
+| Seminario | la sesión 1 está completa y **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
+| Publicación | no hay nada publicado: no hay remoto y todos los commits son locales |
 
-## 2. Lo que cambió con la revisión humana
+## 2. Lo que cambió al leer BB completo
 
-Al explicar todo de principio a fin en lenguaje llano ([docs/RELATO.md](docs/RELATO.md)) salieron estas correcciones.
-Están en Lean, en la documentación y en git.
-
-| # | Corrección | Dónde |
+| # | Hallazgo | Consecuencia |
 |---|---|---|
-| C1 | **Decidir no depende de ninguna ley.** La fusión de `xn` no decide el dato por una colisión: `(0,0)` y `(1,1)` le dan la misma actividad. El cifrado de un solo uso sólo explica que la información sea cero, y eso sí requiere ruido uniforme. Antes se mezclaban las dos cosas | GUÍA 1.2–1.3; notas; docstrings de `XorNet`, `Gluing` y `Main` |
-| C2 | **Las tres situaciones de una red real.** Sin colisiones se decide todo: es el nuevo teorema `decided_of_injective`, y la tang de `xn` decide todo por `XorNet.tang_injective`. Con ruido de soporte completo no se decide nada. En medio está lo interesante: actividades discretas, ruido acotado (decidir es separar con margen) y agrupamientos. Antes decía «la teoría muerde cuando hay ruido», que es impreciso | Lean; GUÍA 1.5; notas §7; README; RELATO |
-| C3 | **Información disponible no es información utilizable** (Xu et al. 2020; Pimentel et al. 2020) | GUÍA 7.3 |
-| C4 | **Decidir es una sonda sin restricciones y sin error**, el puente con lo que ya conoce la gente de ML (Alain y Bengio 2016; Belinkov 2022) | GUÍA; notas §1; NOTACION |
-| C5 | **Agrupamientos.** El «Lo que NO dice» de la GUÍA 5.5 era impreciso. Ahora dice que los agrupamientos no son monótonos y que los estimadores por cubetas miden agrupamiento (Goldfeld et al. 2019) | GUÍA 5.5 |
-| C6 | **Simetría en su contexto.** Pesos compartidos por órbitas (Ravanbakhsh et al. 2017); «equivariante es convolución» (Kondor y Trivedi 2018) | GUÍA 8.2 |
-| C7 | **Referencias verificadas.** Once nuevas en la GUÍA; el temario del curso de Pérez Buendía (UNAM) y su artículo en español sobre dualidad de Stone; Calculemus, ejercicios de Lean 4 en español; el choque de notación «estado» | GUÍA; NOTACION |
-| C8 | **Formato de las sesiones, con el método de Sutton y Barto.** Motivación humana al principio, Lean que se puede saltar, ejercicios opcionales marcados con *, y resumen y notas bibliográficas al final | sesión 1 |
-| C9 | **El relato.** Lo que hacemos, de principio a fin, para quien llega por primera vez | docs/RELATO.md |
+| L1 | **La idea central de la biblioteca es de BB.** En §2.3 (p. 34) definen el *funcionamiento semántico*: un cociente de las actividades de cada capa con un mapa a teorías. Definen también una *información lógica cruda*: la proporción de las decisiones pedidas que la actividad predice. Es un esbozo, sin teoremas, y nuestros estados son ese cociente. El RELATO decía que los datos eran «el ingrediente nuevo» | **hecho**: corregido en el RELATO (§5, §6, §8), el README, la GUÍA (sesión 5) y la NOTACION. La fase F3 formaliza la definición de BB |
+| L2 | BB ya dicen dónde vive el caso interesante: en sus experimentos, el cociente sale de neuronas que saturan en pocos valores (p. 34). Es nuestro régimen intermedio | el MAPA lo cita; la GUÍA 1.5 y la sesión 5 citarán la página |
+| L3 | BB verificaron la coherencia entre la transmisión lógica y la neuronal «sólo aproximadamente, con alta probabilidad» (p. 58) | es la verdad graduada de la biblioteca; F3 hace explícito el vínculo |
+| L4 | En el caso booleano, la información semántica de BB es la de Carnap y Bar-Hillel (p. 67) | F3: promediada sobre los datos, la información de Carnap y Bar-Hillel de lo que expresa una capa es la entropía de Shannon de sus estados. Lo comprobé por fuerza bruta en 3 000 casos al azar, sin fallas; falta la demostración en Lean |
+| L5 | **Una imprecisión nueva.** Ninguna función cumple la concavidad estricta de (3.61), porque con `Q = ⊤` la doble diferencia es 0. Así, «el logaritmo da una función estrictamente cóncava» (pp. 67 y 130) no puede valer tal como está escrito. Sí vale la concavidad simple (3.62) | F3, con demostración |
+| L6 | BB enumeran sus resultados principales (p. 5): los Thms 1.1–1.2, 2.1 y 2.2–2.3, la información semántica de §3.4–3.5 y el Thm 4.1. La biblioteca sólo tiene los del capítulo 1 y casos particulares del 2.1 | F5 y F9 traen lo ya demostrado; el README y el RELATO dicen ahora con precisión qué hay |
 
-## 3. Definición de terminado (v1.0, la versión pública)
+## 3. Definición de terminado
+
+**v1.0, la versión pública:**
 
 - [ ] Aprobaste la sesión 1: formato y contenido.
-- [ ] Las sesiones 2–4 están completas con ese formato: notas, demostración en vivo, y ejercicios con soluciones
-      verificadas.
-- [ ] Las sesiones 5–10 tienen una ficha de una página: objetivo, lectura, plan de 90 minutos, ejercicios
-      propuestos, trampas y referencias. La teoría ya está en la GUÍA.
-- [ ] `verify.sh` está en verde en un clon limpio, con mutación, y la integración continua está en verde en GitHub.
-- [ ] Hay `CITATION.cff`, todos los enlaces relativos funcionan y no hay rutas de esta máquina ni archivos de
+- [ ] F3: la biblioteca tiene la parte de BB con datos, es decir §2.3, §3.1 y §3.3–3.4 en el modelo de datos y el
+      Thm 2.1 en ese modelo. Los enunciados están congelados, citados en la GUÍA y contrastados con el oráculo.
+- [ ] Las sesiones 2–10 están completas con el formato de la sesión 1. Si en P6 eliges fichas, bastan las sesiones
+      2–4 completas y una ficha de una página para cada una de las sesiones 5–10.
+- [ ] F5: las erratas, las hipótesis faltantes y las versiones corregidas de los capítulos 2–5 y de los apéndices
+      están en una biblioteca `BB` del mismo repositorio, cada una con su página.
+- [ ] El MAPA de BB está al día.
+- [ ] `verify.sh` está en verde en un clon limpio y con mutación, y la integración continua está en verde en GitHub.
+- [ ] Hay `CITATION.cff`, todos los enlaces relativos funcionan, y no hay rutas de esta máquina ni archivos de
       terceros.
 
-Lo que no esté en esta lista no bloquea la publicación.
+**v1.1:** el resto del archivo que elijas en P5 (F9) y las correcciones del ensayo general (F10).
+
+Lo que no esté en estas listas no bloquea la publicación.
 
 ## 4. Fases
 
-### F1. Tu revisión (punto de control)
+### F1. Tu revisión y tus decisiones (punto de control)
 
-Lee [Seminario/Sesion01/NOTAS.md](Seminario/Sesion01/NOTAS.md) y [docs/RELATO.md](docs/RELATO.md). Si el formato te
-convence, las sesiones 2–4 lo copian; si no, se corrige aquí primero, porque es más barato corregir una sesión que
-cuatro. En el mismo momento decides lo de la §5: dónde, con qué nombre y con qué correo se sube.
+Lee [Seminario/Sesion01/NOTAS.md](Seminario/Sesion01/NOTAS.md), [docs/RELATO.md](docs/RELATO.md) y
+[docs/MAPA_BB.md](docs/MAPA_BB.md). Si el formato de la sesión 1 te convence, las demás lo copian; si no, se corrige
+aquí primero. En el mismo momento tomas las decisiones de la §5.
 
-### F2. Subir a GitHub en privado (minutos, con tu OK)
+### F2. Respaldo privado en GitHub (minutos, con tu OK)
 
-1. Si eliges el correo noreply (P4), reescribir el autor de los commits, con respaldo previo de `.git`.
+1. Si eliges el correo *noreply* (P4), reescribir el autor de los commits, con respaldo previo de `.git`.
 2. `gh repo create <nombre> --private --source . --push`.
 3. Ver la primera corrida de la integración continua y corregir lo que falle.
 
-A partir de aquí, cada commit se sube al terminar su tarea.
+A partir de aquí, cada commit se sube al terminar su tarea. La máquina ya tuvo dos pantallazos azules por memoria,
+así que el respaldo va primero.
 
-### F3. Sesiones 2–4 completas (yo; una jornada por sesión)
+### F3. BB con datos, en la biblioteca (yo; unas dos jornadas)
+
+Un módulo nuevo, `ToposIA/Semantic.lean`, y añadidos pequeños a los que ya hay. Cada bloque lleva su enunciado con
+la página de BB en el docstring, su registro en `docs/historia/CAMBIOS_DE_ENUNCIADOS.md`, su sección en la GUÍA, su
+fila en NOTACION, una comprobación en el oráculo o en un laboratorio cuando hay números, y mutantes para cada
+definición nueva. `Γ.topos_ia` gana las cláusulas que lo merezcan.
+
+| Bloque | BB | Qué se demuestra |
+|---|---|---|
+| F3.1 Funcionamiento semántico | §2.3, p. 34; (3.24), p. 57 | La teoría que expresa un punto en una muestra: las proposiciones de su álgebra decidida que son verdaderas en esa muestra, el ultrafiltro que genera su estado. Todo lo que afirma es verdadero. Los lenguajes crecen hacia arriba, y la coherencia (3.24) es exacta: lo que expresa un punto de abajo es lo que expresa uno de arriba, restringido a su lenguaje |
+| F3.2 Información lógica cruda | p. 34 | Su media es exactamente la media de las verdades graduadas de las decisiones pedidas. Crece hacia arriba y vale 1 si y sólo si el punto decide todas, cuando la ley carga todas las muestras |
+| F3.3 Variedades del gato | (3.1)–(3.4), pp. 45–46; pp. 58–59 | La variedad de una proposición de salida la decide todo punto de arriba de la salida: es el acuerdo que BB llaman semántica. En `xn`, a «`d xor n`» la deciden la fusión y la tang, pero no las entradas por separado |
+| F3.4 Carnap y Bar-Hillel | (3.59)–(3.64), pp. 66–68 | El condicionamiento booleano `T ∪ Qᶜ`, la concavidad del contenido y de su logaritmo (3.62) y la imprecisión de la concavidad estricta (L5). Y el puente con Shannon: promediada sobre los datos, la información de Carnap y Bar-Hillel de la teoría que expresa un punto es la entropía de sus estados, así que crece hacia arriba |
+| F3.5 El Thm 2.1 en el modelo de datos | p. 31 y (2.30); def. 3.1, Props 3.1–3.2, Thm 3.1 y (3.16), pp. 53–55 | Entre actividades realizadas, la restricción es sobreyectiva, así que `λ ∘ τ′ = Id` vale siempre; `τ′ ∘ λ` es la saturación; una proposición sobre los datos viaja sin pérdida si y sólo si se decide. El condicionamiento es una acción que preserva lo excluido, y la identidad del Thm 3.1 y (3.16) valen para lo decidido y fallan en general |
+
+Antes de escribir cada bloque, lo explico en lenguaje llano. Si la explicación expone algo impreciso, se corrige en
+Lean, en la documentación y en git, como en la revisión humana.
+
+### F4. Sesiones 2–4 completas (yo; una jornada por sesión)
 
 | Sesión | Pregunta | Demostración en vivo | Ejercicios, con soluciones verificadas | Lectura |
 |---|---|---|---|---|
-| 2 | ¿Por qué hace falta cirugía? Del grafo al sitio | `ofEdges`; el Γ̄ y el orden X de `res`, calculados con `decide`; los contraejemplos de `Errata` | las cubiertas y los puntos maximales y minimales de `xn` y `res`; qué capas son puntas; acíclica una lista de aristas | BB §1.3–1.5 |
+| 2 | ¿Por qué hace falta cirugía? Del grafo al sitio | `ofEdges`; el Γ̄ y el orden X de `res`, calculados con `decide`; los contraejemplos de `Errata` | las cubiertas y los puntos maximales y minimales de `xn` y `res`; qué capas son puntas; que una lista de aristas sea acíclica | BB §1.3–1.5 |
 | 3 | ¿Qué es el topos de una red? | los valores de verdad como conjuntos inferiores (`truthEquiv`); un poset de tres puntos; la topología generada por los forks | los valores de verdad de un poset pequeño; su negación; el tercero excluido falla | BB §1.5; Caramello y Lafforgue, III.1 |
-| 4 | ¿Qué hace la red en cada punto? | los pasos locales de `xn`; la sección global es el paso hacia adelante; la red `tn` | un paso local a mano; la tang queda determinada por sus puntas; otra red donde la tang no es el límite | BB §1.3 |
+| 4 | ¿Qué hace la red en cada punto? | los pasos locales de `xn`; la sección global es el paso hacia adelante; la red `tn` | un paso local a mano; la tang queda determinada por sus puntas; otra red en la que la tang no es el límite | BB §1.3 |
 
 Cada sesión lleva notas de 5 a 8 páginas con el formato de la sesión 1, un `Demo.lean`, y `Ejercicios.lean` y
 `Soluciones.lean` emparejados. `scripts/check_seminar.py` las verifica sin cambios.
 
-### F4. Fichas de las sesiones 5–10 (yo; una jornada)
+### F5. Las erratas del archivo (yo; una jornada, después de medir)
 
-Una página por sesión. Los kits completos se escriben durante el seminario, una semana antes de cada sesión.
+1. **Medir primero.** Compilar los módulos del archivo con los linters de esta biblioteca y contar los avisos, el
+   tiempo y la memoria, con `nice` y sin compilaciones simultáneas. El plan de F5 y F9 se ajusta a esa medición.
+2. **La biblioteca `BB`.** Una biblioteca de Lean aparte, en este mismo repositorio, con los nombres `BB.*` y un
+   archivo por capítulo o apéndice. Lleva el encabezado GPL, docstrings con la página y la verificación de siempre:
+   congelado de enunciados, auditoría de axiomas, `leanchecker` y nombres. No lleva mutación, porque casi todo son
+   contraejemplos.
+3. **Qué se trae.** Las 10 erratas (X) que todavía no están en esta biblioteca, las 9 hipótesis faltantes (G), las
+   2 versiones corregidas (C) y la observación crítica sobre §3.4 (K). Cada enunciado se vuelve a comparar con la
+   página impresa de BB antes de entrar.
+4. **`docs/FIDELIDAD.md`.** Una fila por entrada, con el enunciado de BB, su página, su letra y su nombre en Lean.
+   Lo genera un script, que `verify.sh` comprueba.
 
-### F5. Preparar la versión pública (yo; media jornada)
+### F6. Sesiones 5–10 completas (yo; una jornada por sesión)
+
+Con el mismo formato y en el orden del propio BB:
+
+| Sesión | Pregunta | BB | Biblioteca |
+|---|---|---|---|
+| 5 | ¿Qué sabe una capa? | §2.3: funcionamiento semántico e información cruda | `Data`, `Logic`, `Semantic` |
+| 6 | ¿Qué lógica usa la red? | la advertencia de la p. 18; Lema 2.4, Thm 2.1 y Lema 3.2 en el modelo de datos | `Internal`, `DoubleNeg`, `Graded`, `Semantic` |
+| 7 | ¿Cuánto sabe? | §3.4: Carnap y Bar-Hillel; la entropía como cociclo (Baudot y Bennequin; Vigneaux) | `Entropy` … `Bridge`, `Semantic` |
+| 8 | ¿Qué cambia una simetría? | §2.1 | `Invariance`, `Symmetry` |
+| 9 | ¿Cómo se aprende a decidir? | el Lema 1.1; el aprendizaje semántico (p. 35) | `Backprop`, `Trainable`, `QLL`, `Learning` |
+| 10 | ¿Qué falta? | el MAPA; las erratas; la conjetura abierta del apéndice D; §3.5 | `BB` |
+
+### F7. Preparar la versión pública (yo; media jornada)
 
 1. `CITATION.cff` con tu nombre y la licencia.
 2. Un comprobador de enlaces relativos para todos los `.md`, que se agrega a `verify.sh`.
 3. Clon limpio, `verify.sh` con mutación, y medir las descargas, que INSTALAR todavía marca como «no medido».
-4. Revisar que no haya rutas de esta máquina, correos ni archivos de terceros. Hoy no hay ninguno.
+4. Revisar que no haya rutas de esta máquina, correos ni archivos de terceros.
 
-### F6. Hacerlo público (tu OK)
+### F8. Hacerlo público: v1.0 (tu OK)
 
 Hacer público el repositorio, poner el tag v1.0 y publicar un *release* con un párrafo del RELATO.
 
-### F7. Ensayo general (tú, con alguien)
+### F9. El resto del archivo: v1.1 (yo; según P5)
+
+Igual que F5: medir, traer, comparar con la página y registrar en FIDELIDAD. Los tamaños son las líneas de los
+módulos del archivo donde están las entradas de cada bloque, medidas a partir de su índice; algunos módulos se
+comparten entre bloques.
+
+| Bloque | Qué | Entradas | Líneas en el archivo |
+|---|---|---|---|
+| F9.1 | el Thm 2.1 en pilas (fibraciones y grupoides), los Lemas 2.1–2.4, las Props 2.1–2.2 y la def. 2.1 derivada | 28 | unas 1 200 |
+| F9.2 | el Thm 2.2 y su corolario, los Lemas 2.5–2.8 y la Prop 2.3 | 14 | unas 1 200 |
+| F9.3 | §3.1 y §3.3–3.5 en sus modelos: los Lemas 3.1–3.6, las Props 3.3–3.8 y el Thm 3.1 | 45 | unas 2 200 |
+| F9.4 | el Thm 4.1 en parte, la cúspide y las trenzas; los apéndices A–E | 63 | unas 800 del capítulo 4 y unas 3 000 de los apéndices |
+| F9.5 | el Thm 2.3 con grupoides, el bloque más grande | 47 | unas 4 100 |
+
+### F10. Ensayo general (tú, con alguien)
 
 Instalar desde cero en otra máquina siguiendo INSTALAR y dar la sesión 1 a un colega, o a ti mismo con cronómetro.
-Cada fricción que aparezca se anota y se corrige, y el resultado es v1.1.
+Cada fricción se anota y se corrige; el resultado entra en v1.1.
 
-## 5. Decisiones de publicación (tuyas, en F1)
+## 5. Tus decisiones, en F1
 
 | # | Decisión | Opciones | Recomendación |
 |---|---|---|---|
@@ -103,33 +165,44 @@ Cada fricción que aparezca se anota y se corrige, y el resultado es v1.1.
 | P2 | Nombre | `topos-ia`, `topos-ia-core`, otro | `topos-ia` |
 | P3 | Visibilidad | privado primero, público al terminar / público ya | privado primero |
 | P4 | Correo de los commits | dejar `nav@localhost` / reescribirlos con tu correo *noreply* de GitHub | *noreply*: los commits quedan ligados a tu perfil sin exponer tu correo. Reescribir es seguro ahora, porque nada se ha publicado |
+| P5 | Cuánto del archivo se trae | (a) sólo las erratas (F5) / (b) además F9.1–F9.4 / (c) todo, con el Thm 2.3 (F9.5) | (b): cubre los resultados principales de BB salvo el Thm 2.3, cuyo modelo con grupoides es el más grande y el que menos sirve al seminario |
+| P6 | Sesiones 5–10 | kits completos / fichas de una página, con los kits escritos durante el seminario | kits completos, para que nadie dependa del autor |
+| P7 | El repositorio anterior | no publicarlo / publicarlo aparte, después de limpiar su historia | no publicarlo: lo útil se trae en F5 y F9, y su historia contiene PDFs de terceros |
 
-## 6. Lo que no haremos ahora
+## 6. Lo que no haremos
 
-* Matemáticas nuevas, como la mitad difícil de Vigneaux, Ω infinito o los *stacks*: son proyectos de la sesión 10.
-* Más herramientas de verificación, salvo que algo falle.
+* Matemáticas que BB no proponen, como la mitad difícil de Vigneaux o un Ω infinito: son proyectos de la sesión 10.
+* Formalizar §3.5, el capítulo 5 o los *Ansätze* del ejemplo de Carnap y Bar-Hillel: son conjeturas y programas,
+  no enunciados.
+* Más herramientas de verificación, salvo FIDELIDAD y el comprobador de enlaces, o que algo falle.
 * Una traducción al inglés: después de la primera ronda del seminario.
-* Diapositivas: las notas en Markdown y Lean en vivo bastan (D8).
+* Diapositivas: las notas en Markdown y Lean en vivo bastan.
 
 ## 7. Riesgos
 
 | Riesgo | Mitigación |
 |---|---|
-| Inestabilidad de la RAM (dos BSOD) | el respaldo en GitHub desde F2; un commit por tarea; compilar con `nice` y sin compilaciones simultáneas |
-| La integración continua nunca ha corrido en GitHub | se prueba en privado (F2), antes de que nadie lo vea |
-| Que crezca el alcance | la definición de terminado (§3) es el criterio de parada |
-| Que las sesiones 5–10 se atrasen durante el seminario | la GUÍA y las fichas ya tienen la teoría; cada kit se escribe una semana antes |
+| Inestabilidad de la RAM (dos pantallazos azules) | el respaldo en GitHub desde F2; un commit por tarea; compilar con `nice` y sin compilaciones simultáneas; medir la memoria en F5 antes de crecer |
+| Que el archivo no pase los linters de esta biblioteca | F5 mide primero; si la deuda es grande, se traen primero los enunciados más cortos |
+| Traer enunciados que no dicen lo que BB dicen | cada uno se compara con la página impresa antes de entrar, y FIDELIDAD lo deja auditable |
+| La integración continua nunca ha corrido en GitHub | se prueba en privado en F2, antes de que nadie lo vea |
+| Que crezca el alcance | la definición de terminado (§3) es el criterio de parada; F9 no bloquea la v1.0 |
 
 ## 8. Orden y esfuerzo
 
+Los esfuerzos son estimaciones. Los de F5 y F9 se ajustan con la medición de F5.
+
 | Fase | Quién | Esfuerzo |
 |---|---|---|
-| F1 | tú | una lectura y cuatro decisiones |
+| F1 | tú | tres lecturas y siete decisiones |
 | F2 | yo, con tu OK | minutos, más la primera corrida de la integración continua |
-| F3 | yo | tres jornadas |
-| F4 | yo | una jornada |
-| F5 | yo | media jornada |
-| F6 | tú decides, yo ejecuto | minutos |
-| F7 | tú y un colega | una tarde |
+| F3 | yo | dos jornadas |
+| F4 | yo | tres jornadas |
+| F5 | yo | una jornada |
+| F6 | yo | seis jornadas, o una si eliges fichas |
+| F7 | yo | media jornada |
+| F8 | tú decides, yo ejecuto | minutos |
+| F9 | yo | con (b), unas cuatro jornadas; F9.5 añade unas dos |
+| F10 | tú y un colega | una tarde |
 
-Puntos de control tuyos: F1, F2 y F6.
+Tus puntos de control: F1, F2, F8 y la elección de P5 antes de F9.

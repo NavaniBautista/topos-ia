@@ -3,7 +3,7 @@
 #
 # Continuous integration: the whole verification of `scripts/verify.sh` (task S3.6 of
 # docs/historia/PLAN_SEMINARIO.md). It runs only once the repository is on GitHub; publishing is
-# the author's decision (PLAN_CIERRE.md, F5). Not yet exercised on GitHub's runners: the first
+# the author's decision (PLAN_CIERRE.md, F2). Not yet exercised on GitHub's runners: the first
 # push is its first run.
 name: verify
 

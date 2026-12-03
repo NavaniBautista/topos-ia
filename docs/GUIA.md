@@ -474,6 +474,11 @@ theorem tang_to_star_not_surjective :
 
 ## Sesión 5. Lo que una capa sabe
 
+**De dónde viene.** BB llaman **funcionamiento semántico** a un cociente de las actividades de cada capa, con un mapa
+que manda cada clase a una teoría, y en sus experimentos ese cociente sale de neuronas que saturan en pocos valores
+(§2.3, p. 34). Los estados de esta sesión son ese cociente en su forma más fina, y «la actividad predice `P`» quiere
+decir que `P` es decidida en el estado de la muestra.
+
 ### 5.1 Los observables forman un cono; los estados se hacen más gruesos hacia abajo
 
 **Enunciado.** Si `x ≤ y`, lo que ve `x` es la restricción de lo que ve `y`. Por lo tanto, la partición en estados
