@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Check that every Lean identifier cited in the documentation exists.
 
-Collects the backticked identifiers (containing `_` or `.`) from the Markdown files and from the
-docstrings of `ToposIA/**/*.lean`, and runs `#check` on each. Mathematical notation (`S_X`, `D_P`, …)
-is listed in `IGNORE`. Exit code 1 if some identifier is unknown.
+Collects the backticked identifiers (containing `_` or `.`) from the living Markdown documents
+(`*.md`, `docs/*.md`; not `docs/historia/`, which keeps old names on purpose) and from the docstrings
+of `ToposIA/**/*.lean`, and runs `#check` on each. Mathematical notation (`S_X`, `D_P`, …) is listed
+in `IGNORE`. Exit code 1 if some identifier is unknown.
+
+The notes of the seminar (`Seminario/**/*.md`) also cite the lemmas of the kit, which is built
+after this check; `check_seminar.py` checks them with the same functions.
 """
 import glob
 import os
@@ -24,28 +28,45 @@ IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native
 FILE_SUFFIXES = (".md", ".py", ".sh", ".lean", ".txt")
 OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL DoubleNeg Generation NetGeneration "
          "Invariance")
+CITE = re.compile(r"`([A-Za-z_][\w.₀-₉']*)`")
+ENV = dict(os.environ, PATH=os.path.expanduser("~/.elan/bin") + os.pathsep + os.environ["PATH"])
 
-names = set()
-# the living documents (not docs/historia/, which keeps old names on purpose) and the docstrings
-DOCS = (glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "docs", "*.md"))
-        + glob.glob(os.path.join(ROOT, "Seminario", "**", "*.md"), recursive=True))
-for f in DOCS + glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True):
-    s = open(f, encoding="utf-8").read()
-    if f.endswith(".lean"):
-        s = " ".join(re.findall(r"/-[!-]?(.*?)-/", s, re.S))
-    for m in re.findall(r"`([A-Za-z_][\w.₀-₉']*)`", s):
-        if ("_" in m or "." in m) and not m.startswith("ToposIA") and not m.endswith(FILE_SUFFIXES):
-            if m not in IGNORE:
+
+def cited(files):
+    """The identifiers cited in `files` (Markdown, or the docstrings of Lean files)."""
+    names = set()
+    for f in files:
+        s = open(f, encoding="utf-8").read()
+        if f.endswith(".lean"):
+            s = " ".join(re.findall(r"/-[!-]?(.*?)-/", s, re.S))
+        for m in CITE.findall(s):
+            if (("_" in m or "." in m) and not m.startswith(("ToposIA", "Seminario"))
+                    and not m.endswith(FILE_SUFFIXES) and m not in IGNORE):
                 names.add(m)
+    return names
 
-with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False, encoding="utf-8") as t:
-    t.write(f"import ToposIA\nopen {OPENS}\n")
-    for n in sorted(names):
-        t.write(f"#check @{n}\n")
-r = subprocess.run(["lake", "env", "lean", t.name], cwd=ROOT, capture_output=True, text=True)
-os.unlink(t.name)
-bad = sorted(set(re.findall(r"Unknown identifier `([^`]*)`", r.stdout + r.stderr)))
-print(f"{len(names)} cited identifiers, {len(bad)} unknown")
-for b in bad:
-    print("  unknown:", b)
-sys.exit(1 if bad or r.returncode not in (0, 1) else 0)
+
+def unknown(names, imports=("ToposIA",), opens=OPENS):
+    """The names that Lean does not know, after importing `imports` and opening `opens`."""
+    with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False, encoding="utf-8") as t:
+        t.write("".join(f"import {i}\n" for i in imports) + f"open {opens}\n")
+        for n in sorted(names):
+            t.write(f"#check @{n}\n")
+    r = subprocess.run(["lake", "env", "lean", t.name], cwd=ROOT, capture_output=True, text=True, env=ENV)
+    os.unlink(t.name)
+    bad = sorted(set(re.findall(r"Unknown identifier `([^`]*)`", r.stdout + r.stderr)))
+    return bad, r.returncode
+
+
+def main():
+    docs = glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "docs", "*.md"))
+    names = cited(docs + glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True))
+    bad, rc = unknown(names)
+    print(f"{len(names)} cited identifiers, {len(bad)} unknown")
+    for b in bad:
+        print("  unknown:", b)
+    sys.exit(1 if bad or rc not in (0, 1) else 0)
+
+
+if __name__ == "__main__":
+    main()

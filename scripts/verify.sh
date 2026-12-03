@@ -27,5 +27,7 @@ python3 scripts/oracle.py 400
 echo "== figures and documentation: drawn by the code, quoting the current statements"
 python3 scripts/figuras.py --check
 python3 scripts/check_docs.py
+echo "== the seminar kit: demos and solutions build, exercises match their solutions, labs agree"
+python3 scripts/check_seminar.py
 if [ "${MUTATION:-0}" = 1 ]; then echo "== V6: mutation"; python3 scripts/mutation.py; fi
 echo "VERIFY: ALL GREEN"

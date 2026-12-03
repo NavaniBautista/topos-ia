@@ -14,3 +14,9 @@ rev = "0df444a360eaa60ab8c11dca51a86af692955474"
 
 [[lean_lib]]
 name = "ToposIA"
+
+# The seminar kit (Seminario/): outside the default target, so that the `sorry`s of the exercises never
+# reach build.sh. `lake build Seminario` builds the demos and the solutions; verify.sh also builds the
+# exercises and accepts no warning other than their `sorry`s.
+[[lean_lib]]
+name = "Seminario"

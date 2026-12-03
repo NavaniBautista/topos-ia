@@ -4,7 +4,8 @@
 
 Every block of Lean code in the living documents (`README.md`, `docs/*.md`, `Seminario/**/*.md`) is
 scanned for `theorem`, `lemma`, `def`, `abbrev`, `structure` and `inductive`. Each one must
-reproduce, up to whitespace and comments, the header of a declaration of that name in `ToposIA/`:
+reproduce, up to whitespace and comments, the header of a declaration of that name in `ToposIA/`
+or in the seminar kit `Seminario/`:
 
 * a theorem: its statement, from the keyword to `:=`;
 * a definition: its signature, up to `:=`, `where` or its first pattern-matching alternative; if
@@ -95,8 +96,10 @@ def parts(text, m):
 
 
 def library():
+    """The declarations of the library and of the seminar kit (its demos state lemmas of their own)."""
     source = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True)):
+    for path in sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True)
+                       + glob.glob(os.path.join(ROOT, "Seminario", "**", "*.lean"), recursive=True)):
         text = mask(open(path, encoding="utf-8").read())
         for m in DECL.finditer(text):
             name, head, whole, _ = parts(text, m)
