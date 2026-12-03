@@ -3,7 +3,7 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import ToposIA.Examples
+import ToposIA.Gluing
 import Mathlib.Combinatorics.Quiver.ReflQuiver
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.Set
@@ -23,9 +23,9 @@ gavilla `S` on the site `(C, J)` through the abstract equivalence `cor_1`. Here 
   forward passes, compatibly with restriction;
 * `tang_to_star_injective`: the restriction `S(A) → S(A★)` from the tang to the star is
   **injective** (a local pass at the tang is determined by the tips, `Loc.ext_tang`);
-* `TipNet.tang_to_star_not_surjective`: and **not surjective** in general: on the network `tn` some
-  section at `A★`, a compatible family of tips, is not the restriction of any section at the tang
-  (`TipNet.tang_not_limit`).
+* and **not surjective** in general: on the network `tn` some section at `A★`, a compatible family
+  of tips, is not the restriction of any section at the tang (`TipNet.tang_to_star_not_surjective`,
+  in `ToposIA.Examples.TipNet`).
 
 So BB's `A★` is the bare limit over the tips, and the tang `A` is that limit cut down by the layer
 equations among the tips: the fork separates the two, and the gavilla sees both.
@@ -114,72 +114,5 @@ theorem tang_to_star_injective {a : G.V} (h : Conv a) :
   rw [hc, op_comp, Functor.map_comp_apply, Functor.map_comp_apply, e]
 
 end Activity
-
-/-! ## On `tn`: the tang is strictly smaller than the star -/
-
-namespace TipNet
-
-/-- The tips of `3` in `tn` are `0` and `2`. -/
-lemma tips_three (x : Fin 4) (hx : tn.adj x 3) : x = 0 ∨ x = 2 := by revert x; decide
-
-/-- The compatible family: activity `true` on the tip `2`, `false` on the tip `0`. -/
-def tipFamily (i : Tips (G := tn) 3) :
-    Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt i.1) := by
-  obtain ⟨x, hx⟩ := i
-  exact ⟨fun _ => decide (x = 2), fun b hin => by
-    rcases tips_three x hx with rfl | rfl
-    · obtain ⟨b, hb⟩ := b
-      rcases le_zero hb with rfl | rfl
-      · exact absurd (show Input (G := tn) 0 by unfold Input; decide) hin.1
-      · simp [f]
-    · obtain ⟨b, hb⟩ := b
-      obtain rfl := le_two hb
-      exact absurd (hin.2 0 (by exact (by decide : tn.adj 0 2))) fun h => by
-        have := le_two h; exact absurd this (by decide)⟩
-
-lemma tipFamily_two : tipFamily ⟨2, by decide⟩ = tipTwoPass :=
-  Subtype.ext (funext fun _ => by simp [tipFamily, tipTwoPass])
-lemma tipFamily_zero : tipFamily ⟨0, by decide⟩ = tipZeroPass :=
-  Subtype.ext (funext fun _ => by simp [tipFamily, tipZeroPass])
-
-/-- **The tang is strictly smaller than the star**: some section of the activity gavilla at `A★` (a
-compatible family of tips) is not the restriction of any section at the tang `A`. -/
-theorem tang_to_star_not_surjective :
-    ¬ Function.Surjective ((activitySheaf (G := tn) (E := fun _ => Bool) f (fun _ => ())).obj.map
-      (homOfLE (star_le_tang conv_three)).op) := by
-  intro hsurj
-  set S := activitySheaf (G := tn) (E := fun _ => Bool) f (fun _ => ())
-  -- lift the family to the gavilla and glue it at the star
-  choose σ hσ using fun i : Tips (G := tn) 3 =>
-    sheafVal_surjective (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt i.1) (tipFamily i)
-  obtain ⟨t, ht, -⟩ := sheaf_star conv_three S σ fun i j Z hi hj => by
-    by_cases hij : i = j
-    · subst hij; rfl
-    · exfalso
-      obtain ⟨c, rfl, -⟩ := reach_orig (show R (Fork.orig i.1) Z from hi)
-      obtain ⟨x, hx⟩ := i
-      obtain ⟨y, hy⟩ := j
-      rcases tips_three x hx with rfl | rfl <;> rcases tips_three y hy with rfl | rfl
-      · exact hij rfl
-      · exact tips_disjoint (show lpt (G := tn) c ≤ lpt (G := tn) 2 from hj) hi
-      · exact tips_disjoint (show lpt (G := tn) c ≤ lpt (G := tn) 2 from hi) hj
-      · exact hij rfl
-  obtain ⟨u, hu⟩ := hsurj t
-  -- the local pass at the tang restricts to the family at both tips
-  have key : ∀ i : Tips (G := tn) 3,
-      (sheafVal (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang conv_three) u).res
-          (tip_le_tang conv_three i.2) =
-        tipFamily i := by
-    intro i
-    rw [← sheafVal_res, ← hσ i, ← ht i, ← hu]
-    congr 1
-    have hc : homOfLE (show (lpt (G := tn) i.1 : X tn).1 ≤ (tang conv_three).1 from
-        tip_le_tang conv_three i.2) =
-        tine conv_three i ≫ homOfLE (star_le_tang conv_three) := Subsingleton.elim _ _
-    rw [hc, op_comp, Functor.map_comp_apply]
-  exact tang_not_limit ⟨sheafVal (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang conv_three) u,
-    (key ⟨2, by decide⟩).trans tipFamily_two, (key ⟨0, by decide⟩).trans tipFamily_zero⟩
-
-end TipNet
 
 end Γ

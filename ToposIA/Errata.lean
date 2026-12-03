@@ -8,7 +8,7 @@ import ToposIA.Site
 /-!
 # Errata of Belfiore–Bennequin §1: imprecisions, and the reading that fixes them
 
-On the residual block `res` of `ToposIA.Site` (`0 → 1 → 2 → 3` with the skip connection `1 → 3`;
+On the residual block `res` (defined below, `0 → 1 → 2 → 3` with the skip connection `1 → 3`;
 layer `3` is convergent, with tips `1` and `2`):
 
 * `not_thin`: in the *free* category on `Γ̄` the category `C_X` is not thin, so the site must be
@@ -25,6 +25,26 @@ layer `3` is convergent, with tips `1` and `2`):
 open Relation CategoryTheory Opposite
 
 namespace Γ
+
+/-! ## The residual block  0 → 1 → 2 → 3,  1 → 3  (skip connection)
+
+Layer 3 is convergent with tips 1 and 2; the input 0 is not a tip, as the paper recommends. -/
+
+/-- The residual block. -/
+abbrev res : Γ := ofEdges 4 [(0, 1), (1, 2), (2, 3), (1, 3)] (by decide)
+
+lemma conv_three : Conv (G := res) 3 := by decide
+
+/-- The input layer `0` of `res`. -/
+def x₀ : X res := ⟨.orig 0, by simp⟩
+/-- The layer `1` of `res` (a tip of `3`). -/
+def x₁ : X res := ⟨.orig 1, by simp⟩
+/-- The layer `2` of `res` (a tip of `3`). -/
+def x₂ : X res := ⟨.orig 2, by simp⟩
+/-- The tang `A₃` of the convergent layer `3`. -/
+def A₃ : X res := ⟨.tang 3 conv_three, by simp⟩
+/-- The star `A★₃` of the convergent layer `3`. -/
+def S₃ : Fork res := .star 3 conv_three
 
 /-- The free quiver of Γ̄ (only used for `not_thin`; local, so it never clashes with the poset). -/
 @[reducible] def freeQuiver : Quiver (Fork res) := ⟨fun u v => PLift (E u v)⟩

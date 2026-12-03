@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from golf import ROOT, elaborates  # noqa: E402
 
 LINE = "open scoped Classical in"
-for path in sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "*.lean"))):
+for path in sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True)):
     lines = open(path, encoding="utf-8").read().split("\n")
     idx = [i for i, l in enumerate(lines) if l.strip() == LINE]
     dropped = 0

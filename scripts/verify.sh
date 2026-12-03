@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."; export PATH="$HOME/.elan/bin:$PATH"
 echo "== build.sh (Mathlib linters, axioms of the cited results, leanchecker, cited names)"
 ./build.sh > build.log 2>&1 || { tail -20 build.log; exit 1; }
 tail -1 build.log
+echo "== imports: no stale local import, every module in ToposIA.lean"
+python3 scripts/check_imports.py
 echo "== V1/V2: frozen statements, axioms of ALL declarations"
 lake env lean scripts/Freeze.lean
 if ! diff -q snapshot/statements.txt snapshot/statements.new.txt >/dev/null; then

@@ -5,13 +5,10 @@ Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Gluing
 import ToposIA.Internal
-import ToposIA.Symmetry
 import ToposIA.Learning
 import ToposIA.Bridge
 import ToposIA.NetGeneration
-import ToposIA.Errata
 import ToposIA.Star
-import ToposIA.Trainable
 
 /-!
 # Topos-IA: the main theorem
@@ -60,7 +57,8 @@ any probability law `p` on it (a law forces `Ω` to be nonempty, `VigneauxSite.I
 * Learning: nothing says that training decreases the loss, or that soft states tend to hard ones
   as the scores sharpen.
 
-`ToposIA.Examples` shows that the statements are not vacuous and that the gaps are real:
+`ToposIA.Examples.XorNet` and `ToposIA.Examples.TipNet` show that the statements are not vacuous and
+that the gaps are real:
 * `XorNet.nonvacuous`, `XorNet.merge_destroys_information`: on a network with a noise input, the
   tang of the merge decides every proposition (`XorNet.decided_tang`), while the merge `data xor
   noise` below it does not decide the data bit: information `log 2` at the tang, `0` at the merge

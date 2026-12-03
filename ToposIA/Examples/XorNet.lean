@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.SimpRw
 
 /-!
-# A concrete network: the theorems are not vacuous
+# `XorNet`: data and noise, a merge that destroys information
 
 Noise is modelled as **one more input layer**: a stochastic network is a deterministic network some
 of whose inputs are random. The sample space is then `data × noise`, and a proposition about the
@@ -54,7 +54,7 @@ instance of `DoubleNeg.notMem_sup_compl`: excluded middle fails in the truth val
 with two comparable points, so it shows only that `U` is neither `⊥` nor `⊤`
 (`undecided_nontrivial`).
 
-`TipNet.tang_not_limit` (below) shows that the tang is not the limit of its tips.
+The companion example `ToposIA.Examples.TipNet` shows that the tang is not the limit of its tips.
 -/
 
 open CategoryTheory
@@ -308,82 +308,5 @@ theorem loss_tang_merge :
    half_le_decidedLoss _ _ _ (by norm_num) not_decided_xor⟩
 
 end XorNet
-
-/-! ## The tang is not the limit of its tips -/
-
-namespace TipNet
-
-/-- The network `tn`: `0 → 1`, `0 → 2`, `1 → 2`, `2 → 3`, `0 → 3`. Layer `2` is convergent (from
-`0, 1`) and is itself a tip of the convergent layer `3` (from `0, 2`). -/
-abbrev tn : Γ := ofEdges 4 [(0, 1), (0, 2), (1, 2), (2, 3), (0, 3)] (by decide)
-
-lemma conv_three : Conv (G := tn) 3 := by decide
-
-/-- `1 = copy of 0`, `2 = 0 ∧ 1`, the rest constant. -/
-def f (b : Fin 4) (_ : Unit) (ins : {b' // tn.adj b' b} → Bool) : Bool :=
-  if h : b = 1 then ins ⟨0, h ▸ by decide⟩
-  else if h2 : b = 2 then ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩ else false
-
-/-- Below the tip `2` there is only `2`. -/
-lemma le_two {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2) : b = 2 :=
-  eq_of_le_lpt (by unfold Conv; decide) h
-
-/-- Below the tip `0` there are only `0` and its copy `1`. -/
-lemma le_zero {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 0) : b = 0 ∨ b = 1 := by
-  rcases le_lpt_cases h with rfl | ⟨d, e, hd, h'⟩
-  · exact .inl rfl
-  · obtain rfl : d = 1 :=
-      (by unfold Conv; decide : ∀ d : Fin 4, tn.adj 0 d → ¬ Conv (G := tn) d → d = 1) d e hd
-    exact .inr (eq_of_le_lpt (by unfold Conv; decide) h')
-
-lemma two_le_tang : lpt (G := tn) 2 ≤ tang conv_three := tip_le_tang conv_three (by decide)
-lemma zero_le_tang : lpt (G := tn) 0 ≤ tang conv_three := tip_le_tang conv_three (by decide)
-
-/-- The tip `2` with activity `true`. -/
-def tipTwoPass : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) :=
-  ⟨fun _ => true, fun b hin => by
-    obtain ⟨b, hb⟩ := b
-    obtain rfl := le_two hb
-    exact absurd (hin.2 0 (by exact (by decide : tn.adj 0 2))) fun h => by
-      have := le_two h; exact absurd this (by decide)⟩
-
-/-- The tip `0` with activity `false` (and its copy `1`). -/
-def tipZeroPass : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) :=
-  ⟨fun _ => false, fun b hin => by
-    obtain ⟨b, hb⟩ := b
-    rcases le_zero hb with rfl | rfl
-    · exact absurd (show Input (G := tn) 0 by unfold Input; decide) hin.1
-    · simp [f]⟩
-
-/-- The two tips share no layer, so `(tipTwoPass, tipZeroPass)` is a compatible family. -/
-lemma tips_disjoint {b : Fin 4} (h : lpt (G := tn) b ≤ lpt (G := tn) 2)
-    (h' : lpt (G := tn) b ≤ lpt (G := tn) 0) : False := by
-  obtain rfl := le_two h
-  rcases le_zero h' with h | h <;> exact absurd h (by decide)
-
-/-- **The tang is not the limit of its tips.** The compatible family `(tipTwoPass, tipZeroPass)` of
-the tips of `3` is not the restriction of any local forward pass at the tang: at the tang, the layer
-`2 = 0 ∧ 1` is computed from the other tip, and `true ≠ false ∧ false`. -/
-theorem tang_not_limit :
-    ¬ ∃ s : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (tang conv_three),
-        s.res two_le_tang = tipTwoPass ∧ s.res zero_le_tang = tipZeroPass := by
-  rintro ⟨s, e₂, e₀⟩
-  have v2 : s.1 ⟨2, two_le_tang⟩ = true :=
-    congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 2) =>
-      r.1 ⟨(2 : Fin 4), le_rfl⟩) e₂
-  have v0 : s.1 ⟨0, zero_le_tang⟩ = false :=
-    congrArg (fun r : Loc (G := tn) (E := fun _ => Bool) f (fun _ => ()) (lpt 0) =>
-      r.1 ⟨(0 : Fin 4), le_rfl⟩) e₀
-  have hin : Inner (G := tn) (tang conv_three) 2 := by
-    refine ⟨fun hi => hi 0 (by decide), fun b' e => ?_⟩
-    have k : ∀ b' : Fin 4, tn.adj b' 2 → b' = 0 ∨ b' = 1 := by decide
-    rcases k b' e with rfl | rfl
-    · exact zero_le_tang
-    · exact (lpt_le_pred (G := tn) (by decide) (by decide : tn.adj 0 1)).trans zero_le_tang
-  have := s.2 ⟨2, two_le_tang⟩ hin
-  rw [v2] at this
-  simp [f, v0] at this
-
-end TipNet
 
 end Γ

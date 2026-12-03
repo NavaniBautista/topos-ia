@@ -85,7 +85,7 @@ def try_one(path, lines, name, j, k):
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "*.lean")))
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True))
     total_before = total_after = 0
     for path in files:
         lines = open(path, encoding="utf-8").read().split("\n")

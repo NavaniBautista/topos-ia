@@ -73,7 +73,7 @@ minimales.
 `Γ.topos_ia` (`ToposIA/Main.lean`) reúne los puntos 1–9 para toda red, todos los pesos y todo conjunto finito de
 datos.
 
-### Ejemplos (`ToposIA/Examples.lean`): no vacuidad y huecos reales
+### Ejemplos (`ToposIA/Examples/XorNet.lean`, `ToposIA/Examples/TipNet.lean`): no vacuidad y huecos reales
 
 **Red `xn`.** Datos `d` (capa 0), **ruido** `n` (capa 1), `2 = d xor n` y `3 = d`. En el orden de `X`, la tang de
 `2` está **arriba** de sus puntas (las dos entradas) y de la capa `2`.

@@ -4,7 +4,7 @@ Released under the GNU GPL, version 3 or later, as described in the file LICENSE
 Authors: Jorge Navani Bautista Serrano
 -/
 import ToposIA.Gluing
-import ToposIA.Learning
+import ToposIA.Logic
 import ToposIA.Invariance
 import Mathlib.Tactic.Set
 

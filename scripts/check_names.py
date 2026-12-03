@@ -2,7 +2,7 @@
 """Check that every Lean identifier cited in the documentation exists.
 
 Collects the backticked identifiers (containing `_` or `.`) from the Markdown files and from the
-docstrings of `ToposIA/*.lean`, and runs `#check` on each. Mathematical notation (`S_X`, `D_P`, …)
+docstrings of `ToposIA/**/*.lean`, and runs `#check` on each. Mathematical notation (`S_X`, `D_P`, …)
 is listed in `IGNORE`. Exit code 1 if some identifier is unknown.
 """
 import glob
@@ -22,7 +22,7 @@ OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL 
          "Invariance")
 
 names = set()
-for f in glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "ToposIA", "*.lean")):
+for f in glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True):
     s = open(f, encoding="utf-8").read()
     if f.endswith(".lean"):
         s = " ".join(re.findall(r"/-[!-]?(.*?)-/", s, re.S))

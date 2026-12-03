@@ -41,7 +41,7 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 
 | Módulo | Contenido |
 |---|---|
-| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; imprecisiones de BB §1 (incluido el producto en la tang) |
+| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; imprecisiones de BB §1 sobre el bloque residual `res` (incluido el producto en la tang) |
 | `Generation`, `NetGeneration` | `J` es la topología generada por las bifurcaciones |
 | `Backprop`, `Functioning` | pregavilla de funcionamiento `X^w`; secciones globales = pasos hacia adelante |
 | `Data` | observables (cono sobre `X^w`) y estados |
@@ -52,7 +52,7 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 | `Invariance`, `Symmetry` | redes equivariantes (sólo el caso de grupos; los stacks de BB §2–3 quedan fuera) |
 | `QLL`, `Learning`, `Trainable` | lógica cuantitativa, átomos suaves; pérdida `C^m` en los pesos de la red |
 | `Star` | la gavilla de actividad en `A★`: pegado explícito de las puntas; `S(A) → S(A★)` inyectiva, no sobreyectiva |
-| `Examples` | red `dato xor ruido` (la tang decide todo; la fusión destruye la información del dato; sinergia de Williams–Beer) y red `tn` (la tang no es el límite) |
+| `Examples/XorNet`, `Examples/TipNet` | red `dato xor ruido` (la tang decide todo; la fusión destruye la información del dato; sinergia de Williams–Beer) y red `tn` (la tang no es el límite) |
 | `Main` | el teorema `topos_ia` |
 
 ## Licencia

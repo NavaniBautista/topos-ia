@@ -72,7 +72,7 @@ def check(path, lines, thm, i, j, k):
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "*.lean")))
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True))
     jobs = []
     for path in files:
         lines = open(path, encoding="utf-8").read().split("\n")

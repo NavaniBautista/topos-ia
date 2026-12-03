@@ -58,12 +58,12 @@ M=[
  ("linear layer ignores the input",'ToposIA/Invariance.lean',"def layer (W : Y → X → R) (v : X → R) : Y → R := fun y => ∑ x, W y x * v x","def layer (W : Y → X → R) (v : X → R) : Y → R := fun y => ∑ x, W y x"),
  ("C–L closed: ∃ D → ∀ D",'ToposIA/Generation.lean',"  ∀ ⦃Y : C⦄ (f : Y ⟶ X), (∃ D ∈ 𝒥 Y, D ≤ T.pullback f) → T f","  ∀ ⦃Y : C⦄ (f : Y ⟶ X), (∀ D ∈ 𝒥 Y, D ≤ T.pullback f) → T f"),
  ("J0 without the fork sieves",'ToposIA/NetGeneration.lean',"  | .star a h => {S | S = ⊤ ∨ S = forkSieve a h}","  | .star a h => {S | S = ⊤}"),
- ("XorNet: xor → and",'ToposIA/Examples.lean',"  if h : b = 2 then xor (ins ⟨0, h ▸ by decide⟩) (ins ⟨1, h ▸ by decide⟩)","  if h : b = 2 then (ins ⟨0, h ▸ by decide⟩ && ins ⟨1, h ▸ by decide⟩)"),
- ("XorNet: P about the noise",'ToposIA/Examples.lean',"def P : Set (Bool × Bool) := {ω | ω.1 = true}","def P : Set (Bool × Bool) := {ω | ω.2 = true}"),
- ("XorNet: copy edge from the noise",'ToposIA/Examples.lean',"abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)","abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (1, 3)] (by decide)"),
- ("XorNet: law 1/2 per sample",'ToposIA/Examples.lean',"noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 4","noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 2"),
- ("TipNet: ∧ → ∨",'ToposIA/Examples.lean',"ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩","ins ⟨0, h2 ▸ by decide⟩ || ins ⟨1, h2 ▸ by decide⟩"),
- ("TipNet: tip 2 carries false",'ToposIA/Examples.lean',"  ⟨fun _ => true, fun b hin => by","  ⟨fun _ => false, fun b hin => by"),
+ ("XorNet: xor → and",'ToposIA/Examples/XorNet.lean',"  if h : b = 2 then xor (ins ⟨0, h ▸ by decide⟩) (ins ⟨1, h ▸ by decide⟩)","  if h : b = 2 then (ins ⟨0, h ▸ by decide⟩ && ins ⟨1, h ▸ by decide⟩)"),
+ ("XorNet: P about the noise",'ToposIA/Examples/XorNet.lean',"def P : Set (Bool × Bool) := {ω | ω.1 = true}","def P : Set (Bool × Bool) := {ω | ω.2 = true}"),
+ ("XorNet: copy edge from the noise",'ToposIA/Examples/XorNet.lean',"abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)","abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (1, 3)] (by decide)"),
+ ("XorNet: law 1/2 per sample",'ToposIA/Examples/XorNet.lean',"noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 4","noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 2"),
+ ("TipNet: ∧ → ∨",'ToposIA/Examples/TipNet.lean',"ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩","ins ⟨0, h2 ▸ by decide⟩ || ins ⟨1, h2 ▸ by decide⟩"),
+ ("TipNet: tip 2 carries false",'ToposIA/Examples/TipNet.lean',"  ⟨fun _ => true, fun b hin => by","  ⟨fun _ => false, fun b hin => by"),
 ]
 killed = total = 0
 for name,path,old,new in M:
