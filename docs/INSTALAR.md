@@ -28,14 +28,15 @@ mucho más lento.
 
 ```sh
 lake build                          # la biblioteca ToposIA
-./build.sh                          # compilación estricta (ver abajo)
+./build.sh                          # compilación estricta de ToposIA y de BB (ver abajo)
 bash scripts/verify.sh              # la verificación completa
 MUTATION=1 bash scripts/verify.sh   # además, las pruebas de mutación
 ```
 
 * `build.sh` compila con los linters de Mathlib y trata toda advertencia como error. Además prohíbe `sorry`,
   `axiom` y `native_decide`, exige sólo los axiomas estándar y vuelve a verificar cada módulo con `leanchecker`.
-  También comprueba que exista cada nombre citado en la documentación.
+  También comprueba que exista cada nombre citado en la documentación. Compila la biblioteca `BB` un módulo a la
+  vez: cada uno importa Mathlib entero y puede usar casi 8 GB, y `lake build BB` compilaría varios en paralelo.
 * `scripts/verify.sh` hace lo anterior y además:
   * compara los enunciados con los congelados;
   * corre `#lint` y los testigos de no vacuidad;
@@ -53,11 +54,13 @@ Intel i5-13600KF (20 hilos), WSL2 con 54 GB de memoria visible, Linux 6.18. Dici
 |---|---|
 | Lean 4.33.1 (`~/.elan/toolchains`) | 2.9 GB |
 | Mathlib y sus dependencias (`.lake/packages`) | 7.6 GB, de los cuales Mathlib ocupa 7.2 GB |
-| la biblioteca compilada (`.lake/build`) | 45 MB |
-| `lake build` desde cero, con Mathlib ya descargado | 13 a 16 s |
+| las bibliotecas compiladas (`.lake/build`, `ToposIA` y `BB`) | 305 MB |
+| `lake build` (`ToposIA`) desde cero, con Mathlib ya descargado | 13 a 16 s (13.5 s en la última medida) |
 | memoria durante esa compilación | pico de 3.4 GB usados en todo el sistema (1.4 GB antes de empezar); el proceso más grande, 3.0 GB residentes |
-| `bash scripts/verify.sh`, con la biblioteca ya compilada | 1 min 30 s |
-| pruebas de mutación (53 mutantes) | 2 min 05 s |
+| la biblioteca `BB` desde cero, un módulo a la vez (como `build.sh`) | 4 min 20 s (260 s) |
+| memoria durante esa compilación | el proceso más grande, 7.6 GB residentes (`BB/LewisDNN.lean`, 20 s) |
+| `bash scripts/verify.sh`, con todo ya compilado | 9 min 29 s |
+| pruebas de mutación (63 mutantes, todos detectados) | 2 min 32 s |
 | descargas (elan, Lean, Mathlib) | sin medir: dependen de la conexión |
 
 ## Notas para Windows con WSL2
@@ -72,8 +75,8 @@ Intel i5-13600KF (20 hilos), WSL2 con 54 GB de memoria visible, Linux 6.18. Dici
   memory=16GB
   ```
 
-  Escoge un valor por debajo de la memoria física. La compilación de esta biblioteca usó a lo más 3.4 GB (tabla de
-  arriba). Aplica el cambio con `wsl --shutdown` desde Windows.
+  Escoge un valor por debajo de la memoria física y de al menos 12 GB: la compilación de `ToposIA` usó a lo más
+  3.4 GB, y la de `BB`, hasta 7.6 GB en un solo proceso (tabla de arriba). Aplica el cambio con `wsl --shutdown` desde Windows.
 * **Compila con `nice`** (`nice lake build`) si quieres que el escritorio siga respondiendo.
 * **Editor**: VS Code con la extensión *Lean 4*. Abre la carpeta desde la terminal de WSL con `code .`.
 

@@ -124,12 +124,14 @@ Esta es la parte más importante para quien viene del aprendizaje automático.
 * **Sólo datos finitos.** Las leyes continuas quedan fuera.
 * **Nada sobre el entrenamiento.** No se demuestra que entrenar baje la pérdida, ni que la pérdida del signo sea útil
   en la práctica.
-* **No todo BB.** En esta biblioteca están el capítulo 1, el caso de los grupos de §2.1 y, en el modelo de datos,
-  el Lema 2.4 (la saturación) y el paso de negación del Lema 3.2. Los resultados centrales de los capítulos 2 a 4,
-  como los Teoremas 2.1, 2.2, 2.3 y 4.1 en general, no están aquí; [MAPA_BB.md](MAPA_BB.md) dice, parte por parte,
-  qué está demostrado y dónde. La parte difícil de la cohomología de la información no está demostrada. El «Teorema
-  1.1» de BB, que dice que la retropropagación es un flujo de transformaciones naturales, no es un enunciado preciso
-  en el artículo y no está formalizado.
+* **No todo BB en la biblioteca principal.** En ella están el capítulo 1, el caso de los grupos de §2.1 y lo que se
+  lee sobre datos de §2.3 y §3.1–3.4: la saturación del Lema 2.4, el paso de negación del Lema 3.2, la teoría que
+  expresa cada punto, la información cruda y el Thm 2.1 sobre datos. El resto está en la biblioteca `BB`, que tiene
+  una versión formal de cada enunciado numerado del artículo; muchas valen en un modelo o en un caso particular, y
+  varias son erratas. [bb/README.md](bb/README.md) lo lee de principio a fin. La parte difícil de la cohomología de
+  la información no está demostrada. El «Teorema 1.1» de BB, que dice que la retropropagación es un flujo de
+  transformaciones naturales, no es un enunciado preciso en el artículo; la biblioteca `BB` demuestra una lectura
+  (`BB.thm_1_1`).
 
 ## 7. Cómo sabemos que es verdad, y qué garantiza eso
 
@@ -137,7 +139,7 @@ Lean verifica cada demostración. No hay pasos aceptados sin prueba ni axiomas f
 Además, una verificación automática, con un solo comando:
 
 * congela los enunciados, de modo que ningún cambio pasa sin registrarse;
-* rompe a propósito 53 definiciones clave y exige que cada una haga fallar la compilación;
+* rompe a propósito 63 definiciones clave y exige que cada una haga fallar la compilación;
 * contrasta los ejemplos con un programa independiente en Python sobre 400 redes al azar;
 * comprueba que cada enunciado citado en la documentación sea el de la biblioteca.
 
@@ -188,6 +190,7 @@ Al terminar, quien participe se lleva:
 * [GUIA.md](GUIA.md): la teoría completa, en el orden de las sesiones.
 * [NOTACION.md](NOTACION.md): la notación, un glosario español–inglés y lecturas en español.
 * [MAPA_BB.md](MAPA_BB.md): qué dice cada parte de BB y qué está demostrado.
+* [bb/README.md](bb/README.md): BB de principio a fin, citando el Lean de cada resultado.
 * [INSTALAR.md](INSTALAR.md): cómo instalar todo, con tiempos medidos.
 * [Seminario/](../Seminario/): las notas, los ejercicios y los laboratorios de cada sesión.
 * J.-C. Belfiore y D. Bennequin, *Topos and Stacks of Deep Neural Networks*, arXiv:2106.14587.

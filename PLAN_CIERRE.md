@@ -17,9 +17,9 @@ Las correcciones C1–C9 de esa versión están hechas.
 
 | Pieza | Estado |
 |---|---|
-| Biblioteca `ToposIA` | 26 módulos, unas 4 600 líneas, 582 declaraciones congeladas. Sin `sorry` y con sólo los tres axiomas estándar; 53 de 53 mutantes detectados; oráculo independiente en 400 redes. Tiene 8 de los 48 enunciados numerados de BB (4 enteros y 4 en casos particulares) |
-| Repositorio anterior (el **archivo**) | 67 módulos, unas 15 700 líneas, 219 entradas de BB: una versión formal de cada uno de los 48 enunciados numerados, con 14 erratas, 9 hipótesis faltantes y 2 versiones corregidas. No está publicado ni revisado con los estándares de éste, y su historia contiene PDFs de terceros |
-| Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR y, nuevo, [MAPA_BB](docs/MAPA_BB.md) |
+| Biblioteca `ToposIA` | 27 módulos, unas 5 000 líneas, 626 declaraciones congeladas. Sin `sorry` y con sólo los tres axiomas estándar; oráculo independiente en 400 redes; 63 mutantes, todos detectados. Tiene 10 de los 48 enunciados numerados de BB (4 enteros y 6 en casos particulares) y la parte de BB con datos (F3) |
+| Biblioteca `BB` | el resto de BB, traído del repositorio anterior sin su historia: 39 módulos, unas 11 000 líneas, 1859 declaraciones congeladas. Una versión formal de cada uno de los 48 enunciados numerados, con sus erratas, hipótesis faltantes y versiones corregidas. Pasa las mismas verificaciones que el núcleo, salvo la mutación |
+| Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR, [MAPA_BB](docs/MAPA_BB.md) y, nuevo, [docs/bb](docs/bb/README.md): la lectura de BB de principio a fin, citando el Lean |
 | Seminario | la sesión 1 está completa y **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
 | Publicación | no hay nada publicado: no hay remoto y todos los commits son locales |
 
@@ -27,30 +27,30 @@ Las correcciones C1–C9 de esa versión están hechas.
 
 | # | Hallazgo | Consecuencia |
 |---|---|---|
-| L1 | **La idea central de la biblioteca es de BB.** En §2.3 (p. 34) definen el *funcionamiento semántico*: un cociente de las actividades de cada capa con un mapa a teorías. Definen también una *información lógica cruda*: la proporción de las decisiones pedidas que la actividad predice. Es un esbozo, sin teoremas, y nuestros estados son ese cociente. El RELATO decía que los datos eran «el ingrediente nuevo» | **hecho**: corregido en el RELATO (§5, §6, §8), el README, la GUÍA (sesión 5) y la NOTACION. La fase F3 formaliza la definición de BB |
+| L1 | **La idea central de la biblioteca es de BB.** En §2.3 (p. 34) definen el *funcionamiento semántico*: un cociente de las actividades de cada capa con un mapa a teorías. Definen también una *información lógica cruda*: la proporción de las decisiones pedidas que la actividad predice. Es un esbozo, sin teoremas, y nuestros estados son ese cociente. El RELATO decía que los datos eran «el ingrediente nuevo» | **hecho**: corregido en el RELATO (§5, §6, §8), el README, la GUÍA (sesión 5) y la NOTACION. F3 formalizó la definición de BB (`theory`, `crudeInfo`) |
 | L2 | BB ya dicen dónde vive el caso interesante: en sus experimentos, el cociente sale de neuronas que saturan en pocos valores (p. 34). Es nuestro régimen intermedio | el MAPA lo cita; la GUÍA 1.5 y la sesión 5 citarán la página |
-| L3 | BB verificaron la coherencia entre la transmisión lógica y la neuronal «sólo aproximadamente, con alta probabilidad» (p. 58) | es la verdad graduada de la biblioteca; F3 hace explícito el vínculo |
-| L4 | En el caso booleano, la información semántica de BB es la de Carnap y Bar-Hillel (p. 67) | F3: promediada sobre los datos, la información de Carnap y Bar-Hillel de lo que expresa una capa es la entropía de Shannon de sus estados. Lo comprobé por fuerza bruta en 3 000 casos al azar, sin fallas; falta la demostración en Lean |
-| L5 | **Una imprecisión nueva.** BB notan que la doble diferencia (3.61) del contenido es 0 cuando `T′ ∧ ¬Q ≤ T`, y proponen el logaritmo para obtener una función estrictamente cóncava (pp. 67 y 130). No basta: si `¬Q ≤ T`, por ejemplo con `Q = ⊤`, condicionar no cambia ni `T` ni `T′`, y la doble diferencia es 0 para cualquier función. Así, ninguna función es estrictamente cóncava en ese sentido, y la distancia semántica de la p. 77 descansa en esa hipótesis. Sí vale la concavidad simple (3.62) | F3, con demostración |
-| L6 | BB enumeran sus resultados principales (p. 5): los Thms 1.1–1.2, 2.1 y 2.2–2.3, la información semántica de §3.4–3.5 y el Thm 4.1. La biblioteca sólo tiene los del capítulo 1 y casos particulares del 2.1 | F5 y F9 traen lo ya demostrado; el README y el RELATO dicen ahora con precisión qué hay |
+| L3 | BB verificaron la coherencia entre la transmisión lógica y la neuronal «sólo aproximadamente, con alta probabilidad» (p. 58) | es la verdad graduada de la biblioteca; **hecho** en F3: la información cruda es la media de las verdades graduadas (`crudeInfo_eq`) |
+| L4 | En el caso booleano, la información semántica de BB es la de Carnap y Bar-Hillel (p. 67) | F3: promediada sobre los datos, la información de Carnap y Bar-Hillel de lo que expresa una capa es la entropía de Shannon de sus estados. Lo comprobé por fuerza bruta en 3 000 casos al azar, sin fallas; **hecho** en F3: `mean_info_eq_entropy` |
+| L5 | **Una imprecisión nueva.** BB notan que la doble diferencia (3.61) del contenido es 0 cuando `T′ ∧ ¬Q ≤ T`, y proponen el logaritmo para obtener una función estrictamente cóncava (pp. 67 y 130). No basta: si `¬Q ≤ T`, por ejemplo con `Q = ⊤`, condicionar no cambia ni `T` ni `T′`, y la doble diferencia es 0 para cualquier función. Así, ninguna función es estrictamente cóncava en ese sentido, y la distancia semántica de la p. 77 descansa en esa hipótesis. Sí vale la concavidad simple (3.62) | **hecho** en F3: `CBH.dd_of_compl_subset`, `CBH.not_strictConcave`, `CBH.dd_content_nonneg` |
+| L6 | BB enumeran sus resultados principales (p. 5): los Thms 1.1–1.2, 2.1 y 2.2–2.3, la información semántica de §3.4–3.5 y el Thm 4.1. La biblioteca sólo tiene los del capítulo 1 y casos particulares del 2.1 | **hecho**: F5 y F9 trajeron lo ya demostrado a la biblioteca `BB`, y [docs/bb](docs/bb/README.md) dice resultado por resultado qué hay |
 
 ## 3. Definición de terminado
 
 **v1.0, la versión pública:**
 
 - [ ] Aprobaste la sesión 1: formato y contenido.
-- [ ] F3: la biblioteca tiene la parte de BB con datos, es decir §2.3, §3.1 y §3.3–3.4 en el modelo de datos y el
+- [x] F3: la biblioteca tiene la parte de BB con datos, es decir §2.3, §3.1 y §3.3–3.4 en el modelo de datos y el
       Thm 2.1 en ese modelo. Los enunciados están congelados, citados en la GUÍA y contrastados con el oráculo.
 - [ ] Las sesiones 2–10 están completas con el formato de la sesión 1. Si en P6 eliges fichas, bastan las sesiones
       2–4 completas y una ficha de una página para cada una de las sesiones 5–10.
-- [ ] F5: las erratas, las hipótesis faltantes y las versiones corregidas de los capítulos 2–5 y de los apéndices
+- [x] F5: las erratas, las hipótesis faltantes y las versiones corregidas de los capítulos 2–5 y de los apéndices
       están en una biblioteca `BB` del mismo repositorio, cada una con su página.
-- [ ] El MAPA de BB está al día.
+- [x] El MAPA de BB está al día, y [docs/bb](docs/bb/README.md) lo cuenta de principio a fin.
 - [ ] `verify.sh` está en verde en un clon limpio y con mutación, y la integración continua está en verde en GitHub.
 - [ ] Hay `CITATION.cff`, todos los enlaces relativos funcionan, y no hay rutas de esta máquina ni archivos de
       terceros.
 
-**v1.1:** el resto del archivo que elijas en P5 (F9) y las correcciones del ensayo general (F10).
+**v1.1:** las correcciones del ensayo general (F10). El resto del archivo (F9) ya está en la biblioteca `BB`.
 
 Lo que no esté en estas listas no bloquea la publicación.
 
@@ -73,7 +73,10 @@ así que el respaldo va primero.
 
 ### F3. BB con datos, en la biblioteca (yo; unas dos jornadas)
 
-Un módulo nuevo, `ToposIA/Semantic.lean`, y añadidos pequeños a los que ya hay. Cada bloque lleva su enunciado con
+**Hecho** el 3 de diciembre de 2026: `ToposIA/SemanticFunctioning.lean` y `XorNet.decided_merge`. El texto que
+lo lee junto con BB está en [docs/bb](docs/bb/README.md), capítulos 2 y 3.
+
+Un módulo nuevo, `ToposIA/SemanticFunctioning.lean`, y añadidos pequeños a los que ya hay. Cada bloque lleva su enunciado con
 la página de BB en el docstring, su registro en `docs/historia/CAMBIOS_DE_ENUNCIADOS.md`, su sección en la GUÍA, su
 fila en NOTACION, una comprobación en el oráculo o en un laboratorio cuando hay números, y mutantes para cada
 definición nueva. `Γ.topos_ia` gana las cláusulas que lo merezcan.
@@ -84,7 +87,7 @@ definición nueva. `Γ.topos_ia` gana las cláusulas que lo merezcan.
 | F3.2 Información lógica cruda | p. 34 | Su media es exactamente la media de las verdades graduadas de las decisiones pedidas. Crece hacia arriba y vale 1 si y sólo si el punto decide todas, cuando la ley carga todas las muestras |
 | F3.3 Variedades del gato | (3.1)–(3.4), pp. 45–46; pp. 58–59 | La variedad de una proposición de salida la decide todo punto de arriba de la salida: es el acuerdo que BB llaman semántica. En `xn`, a «`d xor n`» la deciden la fusión y la tang, pero no las entradas por separado |
 | F3.4 Carnap y Bar-Hillel | (3.59)–(3.64), pp. 66–68 | El condicionamiento booleano `T ∪ Qᶜ`, la concavidad del contenido y de su logaritmo (3.62) y la imprecisión de la concavidad estricta (L5). Y el puente con Shannon: promediada sobre los datos, la información de Carnap y Bar-Hillel de la teoría que expresa un punto es la entropía de sus estados, así que crece hacia arriba |
-| F3.5 El Thm 2.1 en el modelo de datos | p. 31 y (2.30); def. 3.1, Props 3.1–3.2, Thm 3.1 y (3.16), pp. 53–55 | Entre actividades realizadas, la restricción es sobreyectiva, así que `λ ∘ τ′ = Id` vale siempre; `τ′ ∘ λ` es la saturación; una proposición sobre los datos viaja sin pérdida si y sólo si se decide. El condicionamiento es una acción que preserva lo excluido, y la identidad del Thm 3.1 y (3.16) valen para lo decidido y fallan en general |
+| F3.5 El Thm 2.1 en el modelo de datos | p. 31 y (2.30); def. 3.1, Props 3.1–3.2, Thm 3.1 y (3.16), pp. 53–55 | Entre actividades realizadas, la restricción es sobreyectiva, así que `λ ∘ τ′ = Id` vale siempre; `τ′ ∘ λ` es la saturación; una proposición sobre los datos viaja sin pérdida si y sólo si se decide. El condicionamiento es una acción que preserva lo excluido. La identidad de las pruebas del Thm 3.1 y del Lema 3.4 vale siempre (`sat_cond`); la naturalidad (3.16) vale si y sólo si `Q` está decidida en `x` (`cond_natural_iff`), porque necesita `π_★π^★Q = Q` y no sólo (2.30) |
 
 Antes de escribir cada bloque, lo explico en lenguaje llano. Si la explicación expone algo impreciso, se corrige en
 Lean, en la documentación y en git, como en la revisión humana.
@@ -101,6 +104,12 @@ Cada sesión lleva notas de 5 a 8 páginas con el formato de la sesión 1, un `D
 `Soluciones.lean` emparejados. `scripts/check_seminar.py` las verifica sin cambios.
 
 ### F5. Las erratas del archivo (yo; una jornada, después de medir)
+
+**Hecho** el 3 de diciembre de 2026, junto con F9: todo el archivo está en la biblioteca `BB`. Medido: compilar un
+módulo de `BB` toma hasta 20 s y hasta 7.6 GB de memoria, así que `build.sh` los compila uno por uno. En lugar de
+`docs/FIDELIDAD.md`, la fidelidad está en [docs/bb](docs/bb/README.md): una tabla por capítulo con el enunciado de
+BB, su página, su estado y su nombre en Lean, y los nombres y los enunciados citados los comprueban
+`check_names.py` y `check_docs.py`.
 
 1. **Medir primero.** Compilar los módulos del archivo con los linters de esta biblioteca y contar los avisos, el
    tiempo y la memoria, con `nice` y sin compilaciones simultáneas. El plan de F5 y F9 se ajusta a esa medición.
@@ -141,6 +150,8 @@ Hacer público el repositorio, poner el tag v1.0 y publicar un *release* con un 
 
 ### F9. El resto del archivo: v1.1 (yo; según P5)
 
+**Hecho** el 3 de diciembre de 2026, con P5 = (c): los cinco bloques están en la biblioteca `BB`.
+
 Igual que F5: medir, traer, comparar con la página y registrar en FIDELIDAD. Los tamaños son las líneas de los
 módulos del archivo donde están las entradas de cada bloque, medidas a partir de su índice; algunos módulos se
 comparten entre bloques.
@@ -162,11 +173,11 @@ Cada fricción se anota y se corrige; el resultado entra en v1.1.
 
 | # | Decisión | Opciones | Recomendación |
 |---|---|---|---|
-| P1 | Dónde | tu cuenta de GitHub (`gh` ya tiene una sesión abierta) / una organización | tu cuenta |
+| P1 | Dónde | tu cuenta de GitHub (`gh` ya tiene una sesión abierta) / una organización | **decidido**: tu cuenta, github.com/NavaniBautista |
 | P2 | Nombre | `topos-ia`, `topos-ia-core`, otro | `topos-ia` |
 | P3 | Visibilidad | privado primero, público al terminar / público ya | privado primero |
 | P4 | Correo de los commits | dejar `nav@localhost` / reescribirlos con tu correo *noreply* de GitHub | *noreply*: los commits quedan ligados a tu perfil sin exponer tu correo. Reescribir es seguro ahora, porque nada se ha publicado |
-| P5 | Cuánto del archivo se trae | (a) sólo las erratas (F5) / (b) además F9.1–F9.4 / (c) todo, con el Thm 2.3 (F9.5) | (b): cubre los resultados principales de BB salvo el Thm 2.3, cuyo modelo con grupoides es el más grande y el que menos sirve al seminario |
+| P5 | Cuánto del archivo se trae | (a) sólo las erratas (F5) / (b) además F9.1–F9.4 / (c) todo, con el Thm 2.3 (F9.5) | **decidido**: (c), todo. Hecho |
 | P6 | Sesiones 5–10 | kits completos / fichas de una página, con los kits escritos durante el seminario | kits completos, para que nadie dependa del autor |
 | P7 | El repositorio anterior | no publicarlo / publicarlo aparte, después de limpiar su historia | no publicarlo: lo útil se trae en F5 y F9, y su historia contiene PDFs de terceros |
 
@@ -175,7 +186,7 @@ Cada fricción se anota y se corrige; el resultado entra en v1.1.
 * Matemáticas que BB no proponen, como la mitad difícil de Vigneaux o un Ω infinito: son proyectos de la sesión 10.
 * Formalizar §3.5, el capítulo 5 o los *Ansätze* del ejemplo de Carnap y Bar-Hillel: son conjeturas y programas,
   no enunciados.
-* Más herramientas de verificación, salvo FIDELIDAD y el comprobador de enlaces, o que algo falle.
+* Más herramientas de verificación, salvo el comprobador de enlaces, o que algo falle.
 * Una traducción al inglés: después de la primera ronda del seminario.
 * Diapositivas: las notas en Markdown y Lean en vivo bastan.
 
@@ -185,7 +196,7 @@ Cada fricción se anota y se corrige; el resultado entra en v1.1.
 |---|---|
 | Inestabilidad de la RAM (dos pantallazos azules) | el respaldo en GitHub desde F2; un commit por tarea; compilar con `nice` y sin compilaciones simultáneas; medir la memoria en F5 antes de crecer |
 | Que el archivo no pase los linters de esta biblioteca | F5 mide primero; si la deuda es grande, se traen primero los enunciados más cortos |
-| Traer enunciados que no dicen lo que BB dicen | cada uno se compara con la página impresa antes de entrar, y FIDELIDAD lo deja auditable |
+| Traer enunciados que no dicen lo que BB dicen | cada uno se compara con la página impresa antes de entrar, y [docs/bb](docs/bb/README.md) lo deja auditable |
 | La integración continua nunca ha corrido en GitHub | se prueba en privado en F2, antes de que nadie lo vea |
 | Que crezca el alcance | la definición de terminado (§3) es el criterio de parada; F9 no bloquea la v1.0 |
 
@@ -197,13 +208,13 @@ Los esfuerzos son estimaciones. Los de F5 y F9 se ajustan con la medición de F5
 |---|---|---|
 | F1 | tú | tres lecturas y siete decisiones |
 | F2 | yo, con tu OK | minutos, más la primera corrida de la integración continua |
-| F3 | yo | dos jornadas |
+| F3 | yo | dos jornadas; hecho |
 | F4 | yo | tres jornadas |
-| F5 | yo | una jornada |
+| F5 | yo | una jornada; hecho |
 | F6 | yo | seis jornadas, o una si eliges fichas |
 | F7 | yo | media jornada |
 | F8 | tú decides, yo ejecuto | minutos |
-| F9 | yo | con (b), unas cuatro jornadas; F9.5 añade unas dos |
+| F9 | yo | con (b), unas cuatro jornadas; F9.5 añade unas dos. Hecho, con (c) |
 | F10 | tú y un colega | una tarde |
 
-Tus puntos de control: F1, F2, F8 y la elección de P5 antes de F9.
+Tus puntos de control: F1, F2 y F8. P1 y P5 ya están decididos.
