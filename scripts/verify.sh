@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Savage verification (docs/historia/PLAN_REVISION.md, V1–V10; docs, figures and imports added in
-# PLAN_SEMINARIO.md). `MUTATION=1 scripts/verify.sh` also runs the mutants.
+# docs/historia/PLAN_SEMINARIO.md). `MUTATION=1 scripts/verify.sh` also runs the mutants.
 set -euo pipefail
 cd "$(dirname "$0")/.."; export PATH="$HOME/.elan/bin:$PATH"
 echo "== build.sh (Mathlib linters, axioms of the cited results, leanchecker, cited names)"

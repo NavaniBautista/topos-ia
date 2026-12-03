@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""The Lean declarations quoted in the documentation are the current ones (S4 of PLAN_SEMINARIO.md).
+"""The Lean declarations quoted in the documentation are the current ones
+(S4 of docs/historia/PLAN_SEMINARIO.md).
 
 Every block of Lean code in the living documents (`README.md`, `docs/*.md`, `Seminario/**/*.md`) is
 scanned for `theorem`, `lemma`, `def`, `abbrev`, `structure` and `inductive`. Each one must

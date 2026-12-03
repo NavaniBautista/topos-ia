@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""Figures of the seminar (task S4.4 of PLAN_SEMINARIO.md), generated from `scripts/fork.py`.
+"""Figures of the seminar (task S4.4 of docs/historia/PLAN_SEMINARIO.md), generated from
+`scripts/fork.py`.
 
 Nothing is drawn by hand: the graph Γ of each example network, its fork graph Γ̄ (BB §1.3) and the
 Hasse diagram of the poset `X` are computed by the same code that the oracle checks against the Lean

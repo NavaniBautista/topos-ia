@@ -1,7 +1,7 @@
 # Plan: de "verificado" a "listo para un seminario"
 
 Jorge Navani Bautista Serrano. 2 de diciembre de 2026. Parte de `2d59f0b` y de los hallazgos H-01…H-22 de
-[docs/historia/AUDITORIA_FINAL.md](docs/historia/AUDITORIA_FINAL.md).
+[docs/historia/AUDITORIA_FINAL.md](AUDITORIA_FINAL.md).
 
 **Meta.** Un seminario de unas diez sesiones con dos garantías:
 * cada afirmación que se haga frente al grupo tiene un teorema en Lean que dice **exactamente** eso;

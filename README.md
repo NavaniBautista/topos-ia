@@ -13,13 +13,15 @@ Basta con álgebra lineal y órdenes parciales: el topos se construye en el cami
 
 **Por dónde empezar.**
 
+* [docs/RELATO.md](docs/RELATO.md): lo que hacemos aquí, de principio a fin, en lenguaje llano. Empieza por aquí.
 * [docs/GUIA.md](docs/GUIA.md): la teoría en el orden del seminario. Cada resultado trae su intuición, su enunciado,
   su enunciado en Lean y lo que NO dice.
 * [docs/NOTACION.md](docs/NOTACION.md): la notación de BB, la de las notas y la de Lean, y un glosario
   español–inglés.
 * [docs/INSTALAR.md](docs/INSTALAR.md): instalación, con espacio y tiempos medidos.
-* [PLAN_SEMINARIO.md](PLAN_SEMINARIO.md) es el plan vigente. Los análisis y las auditorías anteriores están en
-  [docs/historia/](docs/historia/).
+* [Seminario/](Seminario/): las notas, los ejercicios y los laboratorios de cada sesión.
+* [PLAN_CIERRE.md](PLAN_CIERRE.md) es el plan vigente para terminar y publicar. Los planes, análisis y auditorías
+  anteriores están en [docs/historia/](docs/historia/).
 
 ## Qué se demuestra
 
@@ -72,6 +74,10 @@ clave y exige que cada mutante haga fallar la compilación (hoy fallan los 53).
 
 ## Límites
 
+* Decidir es exacto, y sin colisiones todo se decide (`decided_of_injective`). Con actividades reales, pesos
+  genéricos y activaciones estrictamente monótonas, dos entradas distintas no dan la misma actividad. La noción es
+  informativa con actividades discretas, ruido acotado o estados agrupados; la información es su versión graduada
+  ([docs/RELATO.md](docs/RELATO.md), §6).
 * Sólo BB §1 y, de §2, el caso de los grupos. Los *stacks* de BB §2–3 quedan fuera.
 * El espacio de muestras Ω es finito.
 * De la cohomología de la información sólo está la mitad fácil: `H¹` generado por `H` no está demostrado.

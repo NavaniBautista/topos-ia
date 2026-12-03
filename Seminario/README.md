@@ -1,6 +1,6 @@
 # El kit del seminario
 
-Diez sesiones de 90 minutos (plan en [PLAN_SEMINARIO.md](../PLAN_SEMINARIO.md); la teoría completa en
+Diez sesiones de 90 minutos (plan en [PLAN_CIERRE.md](../PLAN_CIERRE.md); la teoría completa en
 [docs/GUIA.md](../docs/GUIA.md)). Cada sesión tiene su carpeta:
 
 | Archivo | Qué es |

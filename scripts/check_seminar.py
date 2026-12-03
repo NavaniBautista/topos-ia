@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""The seminar kit builds and agrees with itself (S5 of PLAN_SEMINARIO.md).
+"""The seminar kit builds and agrees with itself (S5 of docs/historia/PLAN_SEMINARIO.md).
 
 For every session folder `Seminario/SesionNN/`:
 

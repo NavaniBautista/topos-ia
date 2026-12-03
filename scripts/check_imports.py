@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""Stale local imports (verification for S3.1 of PLAN_SEMINARIO.md).
+"""Stale local imports (verification for S3.1 of docs/historia/PLAN_SEMINARIO.md).
 
 For every module `M` of the library and every local import `ToposIA.X` of `M`, check that the code
 of `M` (comments and docstrings removed) mentions at least one declaration of `X`. An import that
