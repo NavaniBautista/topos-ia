@@ -38,6 +38,7 @@ class Net:
                 E.add((('s', a), ('o', x)))
             E.add((('t', a), ('s', a)))
             E.add((('t', a), ('o', a)))
+        self.nodes, self.E = nodes, E  # the vertices and edges of Γ̄
         # reach[u] = set of v with a path u ⇝ v ;  v ≤ u  iff  v ∈ reach[u]
         self.reach = {}
         for u in nodes:

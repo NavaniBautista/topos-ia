@@ -1,0 +1,15 @@
+digraph "tn: X" {
+  rankdir=TB;
+  "0" [shape=circle];
+  "1" [shape=circle];
+  "2" [shape=circle];
+  "3" [shape=circle];
+  "A₂" [shape=box];
+  "A₃" [shape=box];
+  "0" -> "1";
+  "A₂" -> "0";
+  "A₂" -> "2";
+  "A₃" -> "0";
+  "A₃" -> "2";
+  "A₃" -> "3";
+}

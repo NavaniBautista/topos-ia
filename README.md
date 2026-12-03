@@ -21,9 +21,10 @@ objeto se demuestra lo siguiente:
 Un ejemplo concreto, con ruido como entrada, muestra que estos teoremas no son vacíos. El teorema que reúne todo es
 `Γ.topos_ia` (`ToposIA/Main.lean`).
 
-Ver [ANALISIS.md](ANALISIS.md) para tres cosas: las imprecisiones corregidas, la tabla de resultados y los huecos
-(resueltos y abiertos). La auditoría más reciente está en [AUDITORIA_FINAL.md](AUDITORIA_FINAL.md) y el plan vigente
-en [PLAN_SEMINARIO.md](PLAN_SEMINARIO.md).
+Ver [docs/historia/ANALISIS.md](docs/historia/ANALISIS.md) para tres cosas: las imprecisiones corregidas, la tabla
+de resultados y los huecos (resueltos y abiertos). La auditoría más reciente está en
+[docs/historia/AUDITORIA_FINAL.md](docs/historia/AUDITORIA_FINAL.md) y el plan vigente en
+[PLAN_SEMINARIO.md](PLAN_SEMINARIO.md).
 
 ## Compilar y verificar
 

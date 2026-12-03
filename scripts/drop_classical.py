@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""B9: remove every `open scoped Classical in` that is not needed (PLAN_REVISION.md).
+"""B9: remove every `open scoped Classical in` that is not needed (docs/historia/PLAN_REVISION.md).
 
 Each occurrence is removed on its own; it is dropped for good if the file still elaborates.
 Statements may change (an instance argument instead of `Classical.propDecidable`): V1 tells.

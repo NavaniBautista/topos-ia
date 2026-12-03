@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="890" height="374" viewBox="0 0 890 374" role="img">
+<title>El poset X de xn: qué decide cada punto</title>
+<style>
+  .surface { fill: #ffffff; }
+  .text { fill: #191919; font: 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .caption { fill: #666666; font: 12px system-ui, -apple-system, 'Segoe UI', sans-serif;
+             paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+  .title { fill: #191919; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .edge { stroke: #8a8a8a; stroke-width: 1.5; fill: none; }
+  .head { fill: #8a8a8a; }
+  .node { fill: #ffffff; stroke: #666666; stroke-width: 1.5; }
+  .yes { fill: #257de0; stroke: #257de0; stroke-width: 1.5; }
+  .ontext { fill: #ffffff; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .text, .title { fill: #efefef; }
+    .caption { fill: #9c9c9c; stroke: #191919; }
+    .edge { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+    .node { fill: #191919; stroke: #9c9c9c; }
+    .yes { fill: #338ced; stroke: #338ced; }
+  }
+</style>
+<rect class="surface" width="100%" height="100%" rx="8"/>
+<text class="title" x="16" y="24">X de xn: qué decide cada punto (cuatro muestras (d, n))</text>
+<text class="title" x="16" y="48">P = «el dato d es verdadero»</text>
+<line class="edge" x1="66.5" y1="202.0" x2="146.5" y2="265.4"/><path class="head" d="M153.5,271.0 L143.7,268.9 L149.3,261.9 Z"/>
+<line class="edge" x1="153.5" y1="107.0" x2="73.5" y2="170.4"/><path class="head" d="M66.5,176.0 L70.7,166.9 L76.3,173.9 Z"/>
+<line class="edge" x1="170.0" y1="115.0" x2="170.0" y2="159.0"/><path class="head" d="M170.0,168.0 L165.5,159.0 L174.5,159.0 Z"/>
+<line class="edge" x1="186.5" y1="107.0" x2="266.5" y2="170.4"/><path class="head" d="M273.5,176.0 L263.7,173.9 L269.3,166.9 Z"/>
+<circle class="yes" cx="50.0" cy="189.0" r="19"/>
+<text class="ontext" x="50.0" y="194.0" text-anchor="middle">0 ✓</text>
+<text class="caption" x="75.0" y="193.0">dato d</text>
+<circle class="node" cx="170.0" cy="189.0" r="19"/>
+<text class="text" x="170.0" y="194.0" text-anchor="middle">1</text>
+<text class="caption" x="195.0" y="193.0">ruido n</text>
+<circle class="node" cx="290.0" cy="189.0" r="19"/>
+<text class="text" x="290.0" y="194.0" text-anchor="middle">2</text>
+<text class="caption" x="315.0" y="193.0">d xor n</text>
+<circle class="yes" cx="170.0" cy="284.0" r="19"/>
+<text class="ontext" x="170.0" y="289.0" text-anchor="middle">3 ✓</text>
+<text class="caption" x="195.0" y="288.0">copia de d</text>
+<rect class="yes" x="151.0" y="75.0" width="38" height="38" rx="7"/>
+<text class="ontext" x="170.0" y="99.0" text-anchor="middle">A₂ ✓</text>
+<text class="title" x="461" y="48">Q = «d xor n es verdadero»</text>
+<line class="edge" x1="511.5" y1="202.0" x2="591.5" y2="265.4"/><path class="head" d="M598.5,271.0 L588.7,268.9 L594.3,261.9 Z"/>
+<line class="edge" x1="598.5" y1="107.0" x2="518.5" y2="170.4"/><path class="head" d="M511.5,176.0 L515.7,166.9 L521.3,173.9 Z"/>
+<line class="edge" x1="615.0" y1="115.0" x2="615.0" y2="159.0"/><path class="head" d="M615.0,168.0 L610.5,159.0 L619.5,159.0 Z"/>
+<line class="edge" x1="631.5" y1="107.0" x2="711.5" y2="170.4"/><path class="head" d="M718.5,176.0 L708.7,173.9 L714.3,166.9 Z"/>
+<circle class="node" cx="495.0" cy="189.0" r="19"/>
+<text class="text" x="495.0" y="194.0" text-anchor="middle">0</text>
+<text class="caption" x="520.0" y="193.0">dato d</text>
+<circle class="node" cx="615.0" cy="189.0" r="19"/>
+<text class="text" x="615.0" y="194.0" text-anchor="middle">1</text>
+<text class="caption" x="640.0" y="193.0">ruido n</text>
+<circle class="yes" cx="735.0" cy="189.0" r="19"/>
+<text class="ontext" x="735.0" y="194.0" text-anchor="middle">2 ✓</text>
+<text class="caption" x="760.0" y="193.0">d xor n</text>
+<circle class="node" cx="615.0" cy="284.0" r="19"/>
+<text class="text" x="615.0" y="289.0" text-anchor="middle">3</text>
+<text class="caption" x="640.0" y="288.0">copia de d</text>
+<rect class="yes" x="596.0" y="75.0" width="38" height="38" rx="7"/>
+<text class="ontext" x="615.0" y="99.0" text-anchor="middle">A₂ ✓</text>
+<circle class="yes" cx="24.0" cy="352.0" r="8"/>
+<text class="caption" x="38.0" y="356.0">decide (✓)</text>
+<circle class="node" cx="124.0" cy="352.0" r="8"/>
+<text class="caption" x="138.0" y="356.0">no decide</text>
+<rect class="node" x="209.4" y="344.0" width="16" height="16" rx="3"/>
+<text class="caption" x="231.4" y="356.0">tang A</text>
+</svg>

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""Automatic proof golf with a safety net (PLAN_REVISION.md, B5).
+"""Automatic proof golf with a safety net (docs/historia/PLAN_REVISION.md, B5).
 
 For every theorem whose tactic proof has at least 3 lines, try to replace the whole proof by one
 tactic (`grind`, `simp_all`, `aesop`, `tauto`). A replacement is kept only if the file still

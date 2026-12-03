@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="393" height="245" viewBox="0 0 393 245" role="img">
+<title>La red Γ (xn)</title>
+<style>
+  .surface { fill: #ffffff; }
+  .text { fill: #191919; font: 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .caption { fill: #666666; font: 12px system-ui, -apple-system, 'Segoe UI', sans-serif;
+             paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+  .title { fill: #191919; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .edge { stroke: #8a8a8a; stroke-width: 1.5; fill: none; }
+  .head { fill: #8a8a8a; }
+  .node { fill: #ffffff; stroke: #666666; stroke-width: 1.5; }
+  .yes { fill: #257de0; stroke: #257de0; stroke-width: 1.5; }
+  .ontext { fill: #ffffff; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .text, .title { fill: #efefef; }
+    .caption { fill: #9c9c9c; stroke: #191919; }
+    .edge { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+    .node { fill: #191919; stroke: #9c9c9c; }
+    .yes { fill: #338ced; stroke: #338ced; }
+  }
+</style>
+<rect class="surface" width="100%" height="100%" rx="8"/>
+<text class="title" x="16" y="24">Γ — xn: dato y ruido; la capa 2 los fusiona</text>
+<line class="edge" x1="56.7" y1="102.7" x2="141.1" y2="166.8"/><path class="head" d="M148.3,172.3 L138.4,170.4 L143.8,163.3 Z"/>
+<line class="edge" x1="61.0" y1="90.0" x2="135.0" y2="90.0"/><path class="head" d="M144.0,90.0 L135.0,94.5 L135.0,85.5 Z"/>
+<line class="edge" x1="61.0" y1="185.0" x2="135.0" y2="185.0"/><path class="head" d="M144.0,185.0 L135.0,189.5 L135.0,180.5 Z"/>
+<circle class="node" cx="40.0" cy="90.0" r="19"/>
+<text class="text" x="40.0" y="95.0" text-anchor="middle">0</text>
+<text class="caption" x="40.0" y="123.0" text-anchor="middle">dato d</text>
+<circle class="node" cx="40.0" cy="185.0" r="19"/>
+<text class="text" x="40.0" y="190.0" text-anchor="middle">1</text>
+<text class="caption" x="40.0" y="218.0" text-anchor="middle">ruido n</text>
+<circle class="node" cx="165.0" cy="185.0" r="19"/>
+<text class="text" x="165.0" y="190.0" text-anchor="middle">2</text>
+<text class="caption" x="165.0" y="218.0" text-anchor="middle">d xor n</text>
+<circle class="node" cx="165.0" cy="90.0" r="19"/>
+<text class="text" x="165.0" y="95.0" text-anchor="middle">3</text>
+<text class="caption" x="165.0" y="123.0" text-anchor="middle">copia de d</text>
+</svg>

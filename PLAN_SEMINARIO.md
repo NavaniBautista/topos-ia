@@ -1,7 +1,7 @@
 # Plan: de "verificado" a "listo para un seminario"
 
 Jorge Navani Bautista Serrano. 2 de diciembre de 2026. Parte de `2d59f0b` y de los hallazgos H-01…H-22 de
-AUDITORIA_FINAL.md.
+[docs/historia/AUDITORIA_FINAL.md](docs/historia/AUDITORIA_FINAL.md).
 
 **Meta.** Un seminario de unas diez sesiones con dos garantías:
 * cada afirmación que se haga frente al grupo tiene un teorema en Lean que dice **exactamente** eso;
@@ -134,7 +134,7 @@ esqueleto y se completan durante el seminario.
 1. Clonar el repositorio en limpio y correr verify.sh completo con mutación; registrar el tiempo.
 2. Ensayo como participante: seguir docs/INSTALAR.md y la sesión 1 desde cero. Anotar cada fricción y corregirla.
    Esto requiere a una persona: tú o un colega.
-3. Auditoría de cierre: cada hallazgo de AUDITORIA_FINAL.md queda corregido o justificado por escrito.
+3. Auditoría de cierre: cada hallazgo de docs/historia/AUDITORIA_FINAL.md queda corregido o justificado por escrito.
 4. Tag `seminario-v1`. El push y la publicación, **sólo con tu OK** (D4).
 
 ## Definición de "listo para el seminario" (criterio de parada)

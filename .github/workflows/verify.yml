@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       mutation:
-        description: "Also run the mutation tests (V6; about two hours)"
+        description: "Also run the mutation tests (V6; two minutes on a 20-thread machine)"
         type: boolean
         default: false
 

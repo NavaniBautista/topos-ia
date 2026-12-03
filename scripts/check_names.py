@@ -24,7 +24,10 @@ OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL 
          "Invariance")
 
 names = set()
-for f in glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True):
+# the living documents (not docs/historia/, which keeps old names on purpose) and the docstrings
+DOCS = (glob.glob(os.path.join(ROOT, "*.md")) + glob.glob(os.path.join(ROOT, "docs", "*.md"))
+        + glob.glob(os.path.join(ROOT, "Seminario", "**", "*.md"), recursive=True))
+for f in DOCS + glob.glob(os.path.join(ROOT, "ToposIA", "**", "*.lean"), recursive=True):
     s = open(f, encoding="utf-8").read()
     if f.endswith(".lean"):
         s = " ".join(re.findall(r"/-[!-]?(.*?)-/", s, re.S))

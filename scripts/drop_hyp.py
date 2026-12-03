@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
-"""V5: minimality of hypotheses (PLAN_REVISION.md).
+"""V5: minimality of hypotheses (docs/historia/PLAN_REVISION.md).
 
 Unused hypotheses are already errors (Mathlib linters, `lake build --wfail`). This script looks for
 hypotheses that are *used* but *derivable* from the rest of the statement: for every explicit

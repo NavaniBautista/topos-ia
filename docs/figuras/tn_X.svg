@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="415" height="320" viewBox="0 0 415 320" role="img">
+<title>El poset X de tn</title>
+<style>
+  .surface { fill: #ffffff; }
+  .text { fill: #191919; font: 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .caption { fill: #666666; font: 12px system-ui, -apple-system, 'Segoe UI', sans-serif;
+             paint-order: stroke; stroke: #ffffff; stroke-width: 4px; stroke-linejoin: round; }
+  .title { fill: #191919; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .edge { stroke: #8a8a8a; stroke-width: 1.5; fill: none; }
+  .head { fill: #8a8a8a; }
+  .node { fill: #ffffff; stroke: #666666; stroke-width: 1.5; }
+  .yes { fill: #257de0; stroke: #257de0; stroke-width: 1.5; }
+  .ontext { fill: #ffffff; font: 600 14px system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .text, .title { fill: #efefef; }
+    .caption { fill: #9c9c9c; stroke: #191919; }
+    .edge { stroke: #9c9c9c; }
+    .head { fill: #9c9c9c; }
+    .node { fill: #191919; stroke: #9c9c9c; }
+    .yes { fill: #338ced; stroke: #338ced; }
+  }
+</style>
+<rect class="surface" width="100%" height="100%" rx="8"/>
+<text class="title" x="16" y="24">X de tn: arriba sabe más</text>
+<line class="edge" x1="66.5" y1="178.0" x2="146.5" y2="241.4"/><path class="head" d="M153.5,247.0 L143.7,244.9 L149.3,237.9 Z"/>
+<line class="edge" x1="98.8" y1="87.8" x2="66.0" y2="139.6"/><path class="head" d="M61.2,147.2 L62.2,137.2 L69.8,142.0 Z"/>
+<line class="edge" x1="121.2" y1="87.8" x2="154.0" y2="139.6"/><path class="head" d="M158.8,147.2 L150.2,142.0 L157.8,137.2 Z"/>
+<line class="edge" x1="211.4" y1="79.8" x2="76.5" y2="151.0"/><path class="head" d="M68.6,155.2 L74.4,147.0 L78.6,155.0 Z"/>
+<line class="edge" x1="218.8" y1="87.8" x2="186.0" y2="139.6"/><path class="head" d="M181.2,147.2 L182.2,137.2 L189.8,142.0 Z"/>
+<line class="edge" x1="241.2" y1="87.8" x2="274.0" y2="139.6"/><path class="head" d="M278.8,147.2 L270.2,142.0 L277.8,137.2 Z"/>
+<circle class="node" cx="50.0" cy="165.0" r="19"/>
+<text class="text" x="50.0" y="170.0" text-anchor="middle">0</text>
+<circle class="node" cx="170.0" cy="260.0" r="19"/>
+<text class="text" x="170.0" y="265.0" text-anchor="middle">1</text>
+<text class="caption" x="195.0" y="264.0">copia de 0</text>
+<circle class="node" cx="170.0" cy="165.0" r="19"/>
+<text class="text" x="170.0" y="170.0" text-anchor="middle">2</text>
+<text class="caption" x="195.0" y="169.0">0 ∧ 1</text>
+<circle class="node" cx="290.0" cy="165.0" r="19"/>
+<text class="text" x="290.0" y="170.0" text-anchor="middle">3</text>
+<rect class="node" x="91.0" y="51.0" width="38" height="38" rx="7"/>
+<text class="text" x="110.0" y="75.0" text-anchor="middle">A₂</text>
+<rect class="node" x="211.0" y="51.0" width="38" height="38" rx="7"/>
+<text class="text" x="230.0" y="75.0" text-anchor="middle">A₃</text>
+</svg>
