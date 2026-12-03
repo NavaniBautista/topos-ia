@@ -63,6 +63,14 @@ import ToposIA
 #print axioms Γ.decided_iff_mutualInfo
 #print axioms Γ.same_block_of_Hs_eq_zero
 #print axioms Γ.XorNet.merge_destroys_information
+#print axioms Γ.XorNet.loss_tang_merge
+#print axioms Γ.decidedAlgebra_mono
+#print axioms Γ.decided_iff_preimage
+#print axioms Γ.decidedLoss_neg_iff
+#print axioms Γ.decidedLoss_neg_iff_of_card
+#print axioms Γ.not_decided_iff_semB_neg
+#print axioms QLL.semP_andAll
+#print axioms QLL.abs_semP_andAll_sub_le
 #print axioms Γ.XorNet.mutualInfo_xor
 #print axioms Γ.sheaf_star
 #print axioms Γ.sheaf_star_ext

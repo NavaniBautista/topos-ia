@@ -3,6 +3,7 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.Convert
@@ -30,6 +31,9 @@ convention). We work with finite (real) truth values, on the fragment `¬, ∧, 
   `min`.
 * `soundness` (**Flinkow Thm 3.7**, on this fragment): `⟦φ⟧_B ↔ ⟦φ⟧_∞ ≤ 0`, where `⟦·⟧_∞` uses
   `max/min`.
+* `semP_andAll` (associativity of `∩ᵖ`): the conjunction of all `k` atoms, each once (`andAll`), is
+  the flat log-sum-exp `(1/p) log Σ_j e^{p y_j}`; it lies within `log k / p` of the max of the atoms
+  (`le_semP_andAll`, `semP_andAll_le`, `abs_semP_andAll_sub_le`).
 * `approx`: `|⟦φ⟧_p − ⟦φ⟧_∞| ≤ c(φ) · log 2 / p`, where `c(φ)` is the
   number of binary connectives. Hence `⟦φ⟧_p → ⟦φ⟧_∞` as `p → ∞` (`tendsto`), and a strictly true
   formula (`⟦φ⟧_∞ < 0`) is strictly true at every hardness `p > c(φ) log 2 / |⟦φ⟧_∞|`
@@ -40,7 +44,7 @@ rate is not new: it follows from the textbook bound `max ≤ LSE ≤ max + log n
 log-sum-exp of `n` terms, because `∩ᵖ` is within `log 2 / p` of `max` and `max` is 1-Lipschitz for
 the sup norm (`abs_max_sub_max_le_max`), so the errors add up along the formula. Nor is it sharp:
 `∩ᵖ` is associative, so a conjunction of `k` atoms is the log-sum-exp of the `k` atoms, within
-`log k / p` of their max, while `approx` gives `(k − 1) log 2 / p`.
+`log k / p` of their max (`abs_semP_andAll_sub_le`), while `approx` gives `(k − 1) log 2 / p`.
 -/
 
 open Real
@@ -182,5 +186,140 @@ theorem eventually_true (y : Fin n → ℝ) (φ : Formula n) {p : ℝ} (hp : 0 <
   have e : φ.size * (log 2 / p) < -semInf y φ := by
     rw [mul_div_assoc', div_lt_iff₀ hp]; linarith
   linarith
+
+/-! ## The conjunction of all atoms: a flat log-sum-exp -/
+
+variable {k : ℕ}
+
+/-- The conjunction of the atoms of a list (with a first atom), nested to the right. -/
+def andList : Fin k → List (Fin k) → Formula k
+  | i, [] => .atom i
+  | i, j :: l => .and (.atom i) (andList j l)
+
+theorem semB_andList (y : Fin k → ℝ) (i : Fin k) (l : List (Fin k)) :
+    semB y (andList i l) ↔ ∀ j ∈ i :: l, y j ≤ 0 := by
+  induction l generalizing i with
+  | nil => simp [andList, semB]
+  | cons j l ih => simp [andList, semB, ih]
+
+theorem size_andList (i : Fin k) (l : List (Fin k)) : (andList i l).size = l.length := by
+  induction l generalizing i with
+  | nil => rfl
+  | cons j l ih => simp [andList, Formula.size, ih]
+
+/-- Every atom of the list lies below the sharp value of the conjunction. -/
+theorem le_semInf_andList (y : Fin k → ℝ) (i : Fin k) (l : List (Fin k)) :
+    ∀ j ∈ i :: l, y j ≤ semInf y (andList i l) := by
+  induction l generalizing i with
+  | nil => simp [andList, semInf]
+  | cons j l ih =>
+    intro m hm
+    simp only [andList, semInf]
+    rcases List.mem_cons.1 hm with rfl | hm
+    · exact le_max_left _ _
+    · exact (ih j m hm).trans (le_max_right _ _)
+
+/-- The sharp value of the conjunction is one of its atoms (the max is attained). -/
+theorem exists_semInf_andList_eq (y : Fin k → ℝ) (i : Fin k) (l : List (Fin k)) :
+    ∃ j ∈ i :: l, semInf y (andList i l) = y j := by
+  induction l generalizing i with
+  | nil => exact ⟨i, List.mem_singleton_self i, rfl⟩
+  | cons j l ih =>
+    obtain ⟨m, hm, e⟩ := ih j
+    simp only [andList, semInf]
+    rcases le_total (y i) (semInf y (andList j l)) with h | h
+    · exact ⟨m, List.mem_cons_of_mem _ hm, (max_eq_right h).trans e⟩
+    · exact ⟨i, List.mem_cons_self, max_eq_left h⟩
+
+/-- **Associativity of `∩ᵖ`**: `e^{p ⟦i ∧ (j ∧ ⋯)⟧_p} = e^{p y_i} + e^{p y_j} + ⋯`, so a
+right-nested conjunction of atoms is the log-sum-exp of its atoms. -/
+theorem exp_mul_semP_andList {p : ℝ} (hp : p ≠ 0) (y : Fin k → ℝ) (i : Fin k)
+    (l : List (Fin k)) :
+    exp (p * semP p y (andList i l)) = ((i :: l).map fun j => exp (p * y j)).sum := by
+  induction l generalizing i with
+  | nil => simp [andList, semP]
+  | cons j l ih =>
+    simp only [andList, semP, capP]
+    rw [mul_div_cancel₀ _ hp, exp_log (by positivity), ih]
+    simp
+
+/-- **The conjunction of all `k ≥ 1` atoms**, each exactly once: `y₀ ∧ (y₁ ∧ (⋯ ∧ y_{k−1}))`. -/
+def andAll {k : ℕ} [h : NeZero k] : Formula k :=
+  match k, h with
+  | 0, h => absurd rfl h.ne
+  | m + 1, _ => andList 0 ((List.finRange m).map Fin.succ)
+
+theorem andAll_succ (m : ℕ) [NeZero (m + 1)] :
+    (andAll : Formula (m + 1)) = andList 0 ((List.finRange m).map Fin.succ) := rfl
+
+lemma mem_atomList {m : ℕ} (j : Fin (m + 1)) :
+    j ∈ (0 : Fin (m + 1)) :: (List.finRange m).map Fin.succ := by
+  rw [← List.finRange_succ]; exact List.mem_finRange j
+
+lemma sum_atomList {m : ℕ} (g : Fin (m + 1) → ℝ) :
+    (((0 : Fin (m + 1)) :: (List.finRange m).map Fin.succ).map g).sum = ∑ j, g j := by
+  rw [← List.finRange_succ, Fin.sum_univ_def]
+
+lemma exists_eq_succ [NeZero k] : ∃ m, k = m + 1 := ⟨k - 1, by have := NeZero.ne k; omega⟩
+
+theorem semB_andAll [NeZero k] (y : Fin k → ℝ) : semB y andAll ↔ ∀ j, y j ≤ 0 := by
+  obtain ⟨m, rfl⟩ := exists_eq_succ (k := k)
+  rw [andAll_succ, semB_andList]
+  exact ⟨fun h j => h j (mem_atomList j), fun h j _ => h j⟩
+
+/-- `k − 1` binary connectives: `approx` bounds the error by `(k − 1) log 2 / p`. -/
+theorem size_andAll [NeZero k] : (andAll : Formula k).size = k - 1 := by
+  obtain ⟨m, rfl⟩ := exists_eq_succ (k := k)
+  rw [andAll_succ, size_andList, List.length_map, List.length_finRange]; rfl
+
+theorem le_semInf_andAll [NeZero k] (y : Fin k → ℝ) (j : Fin k) : y j ≤ semInf y andAll := by
+  obtain ⟨m, rfl⟩ := exists_eq_succ (k := k)
+  rw [andAll_succ]; exact le_semInf_andList y _ _ j (mem_atomList j)
+
+/-- The sharp value of the conjunction of all atoms is their max, attained at some atom. -/
+theorem exists_semInf_andAll_eq [NeZero k] (y : Fin k → ℝ) : ∃ j, semInf y andAll = y j := by
+  obtain ⟨m, rfl⟩ := exists_eq_succ (k := k)
+  obtain ⟨j, -, e⟩ := exists_semInf_andList_eq y 0 ((List.finRange m).map Fin.succ)
+  exact ⟨j, by rw [andAll_succ, e]⟩
+
+/-- **The conjunction of all atoms is a flat log-sum-exp**:
+`⟦⋀_j y_j⟧_p = (1/p) log Σ_j e^{p y_j}`. -/
+theorem semP_andAll {p : ℝ} (hp : p ≠ 0) [NeZero k] (y : Fin k → ℝ) :
+    semP p y andAll = log (∑ j, exp (p * y j)) / p := by
+  obtain ⟨m, rfl⟩ := exists_eq_succ (k := k)
+  have h := exp_mul_semP_andList hp y 0 ((List.finRange m).map Fin.succ)
+  rw [sum_atomList] at h
+  rw [andAll_succ, eq_div_iff hp, ← h, log_exp, mul_comm]
+
+/-- Every atom lies below the smooth value of the conjunction of all atoms. -/
+theorem le_semP_andAll {p : ℝ} (hp : 0 < p) [NeZero k] (y : Fin k → ℝ) (j : Fin k) :
+    y j ≤ semP p y andAll := by
+  rw [semP_andAll hp.ne', le_div_iff₀ hp, mul_comm]
+  calc p * y j = log (exp (p * y j)) := (log_exp _).symm
+    _ ≤ log (∑ i, exp (p * y i)) :=
+      log_le_log (exp_pos _)
+        (Finset.single_le_sum (fun i _ => (exp_pos (p * y i)).le) (Finset.mem_univ j))
+
+/-- … and exceeds any common upper bound `M` of the atoms by at most `log k / p`. -/
+theorem semP_andAll_le {p : ℝ} (hp : 0 < p) [NeZero k] (y : Fin k → ℝ) {M : ℝ}
+    (hM : ∀ j, y j ≤ M) : semP p y andAll ≤ M + log k / p := by
+  have hk : (0 : ℝ) < k := Nat.cast_pos.2 (Nat.pos_of_ne_zero (NeZero.ne k))
+  rw [semP_andAll hp.ne', div_le_iff₀ hp, add_mul, div_mul_cancel₀ _ hp.ne']
+  calc log (∑ j, exp (p * y j)) ≤ log (k * exp (p * M)) := by
+        refine log_le_log (Finset.sum_pos (fun _ _ => exp_pos _) ⟨0, Finset.mem_univ _⟩) ?_
+        calc ∑ j, exp (p * y j) ≤ ∑ _j : Fin k, exp (p * M) :=
+              Finset.sum_le_sum fun j _ => exp_le_exp.2 (mul_le_mul_of_nonneg_left (hM j) hp.le)
+          _ = k * exp (p * M) := by simp
+    _ = M * p + log k := by rw [log_mul hk.ne' (exp_pos _).ne', log_exp]; ring
+
+/-- **The flat rate**: `|⟦⋀_j y_j⟧_p − ⟦⋀_j y_j⟧_∞| ≤ log k / p`, sharper than the
+`(k − 1) log 2 / p` of `approx` for the same formula. -/
+theorem abs_semP_andAll_sub_le {p : ℝ} (hp : 0 < p) [NeZero k] (y : Fin k → ℝ) :
+    |semP p y andAll - semInf y andAll| ≤ log k / p := by
+  obtain ⟨j, hj⟩ := exists_semInf_andAll_eq y
+  have h1 := le_semP_andAll hp y j
+  have h2 := semP_andAll_le hp y (le_semInf_andAll y)
+  have h0 : 0 ≤ log k / p := div_nonneg (log_natCast_nonneg k) hp.le
+  rw [abs_le]; constructor <;> linarith
 
 end QLL

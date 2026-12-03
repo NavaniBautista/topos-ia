@@ -12,9 +12,11 @@ objeto se demuestra lo siguiente:
   (Lema 1.1 de BB, en modo directo);
 * **lógica interna:** "existe un estado mezclado" es un subobjeto, y su valor de verdad es el conjunto de capas que
   no deciden;
-* **lógica e información** a lo largo de la red;
+* **lógica e información** a lo largo de la red: lo que decide un punto es una subálgebra booleana de `𝒫(Ω)` (los
+  conjuntos medibles para sus estados), que crece hacia arriba;
 * **simetría** en redes equivariantes;
-* **una pérdida suave** cuyo límite, al endurecerla, vale `0` exactamente cuando la capa decide `P`.
+* **una pérdida suave** (lógica cuantitativa de Flinkow et al.) que, a partir de la dureza `2 log |Ω|`, es negativa
+  exactamente cuando la capa decide `P` (teorema del signo).
 
 Un ejemplo concreto, con ruido como entrada, muestra que estos teoremas no son vacíos. El teorema que reúne todo es
 `Γ.topos_ia` (`ToposIA/Main.lean`).

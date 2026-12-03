@@ -327,6 +327,11 @@ BB". Las correcciones son reales, pero en un seminario con la comunidad de BB el
 Cuando se corrijan los hallazgos, las sondas 1 y 3 pasan a ser teoremas de la biblioteca. La sonda 2 debe dejar de
 compilar, y entonces se borra el archivo.
 
+> **Hecho (S1–S2 de PLAN_SEMINARIO).** La sonda 1 es `XorNet.decided_tang` y la 3 es
+> `DoubleNeg.notMem_sup_compl_Iic`. La sonda 2 dejó de valer con el arreglo de QLL (átomos desplazados): ahora
+> `¬φ_y` es verdadera exactamente cuando `y` no decide `P` (`not_decided_iff_semB_neg`). El archivo de sondas se
+> borró; queda en el commit `3b6498a`.
+
 ## Lo que esta auditoría no hizo
 
 * **No volvió a correr V1–V10.** El código no cambió desde `2d59f0b`, que quedó en verde. Sí compiló las sondas y

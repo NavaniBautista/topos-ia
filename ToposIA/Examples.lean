@@ -289,6 +289,24 @@ theorem synergy :
     obtain rfl := le_one hb
     rw [run_1, run_1]
 
+/-! ## The loss sees it -/
+
+/-- At hardness `10 > 2 log 4` the sign theorem applies to `xn` (four samples). -/
+lemma hardness_ten : 2 * Real.log (Fintype.card (Bool × Bool)) < 10 := by
+  have h : (Fintype.card (Bool × Bool) : ℝ) = 4 := by
+    norm_num [Fintype.card_prod, Fintype.card_bool]
+  rw [h]
+  linarith [Real.log_le_sub_one_of_pos (show (0 : ℝ) < 4 by norm_num)]
+
+/-- **The loss sees the one-time pad.** At hardness `10`, the loss of `P` is negative at the tang
+and at least `1/2` at the merge `d xor n` (exactly `log 4 / 10 − 1/2` and `1/2 + log 2 / 10`,
+checked by the oracle). -/
+theorem loss_tang_merge :
+    decidedLoss (G := xn) f (fun _ => ()) ε 10 (tang conv_two) P < 0 ∧
+    1 / 2 ≤ decidedLoss (G := xn) f (fun _ => ()) ε 10 (lpt (G := xn) 2) P :=
+  ⟨(decidedLoss_neg_iff_of_card _ _ _ hardness_ten _ P).2 (decided_tang P),
+   half_le_decidedLoss _ _ _ (by norm_num) not_decided_xor⟩
+
 end XorNet
 
 /-! ## The tang is not the limit of its tips -/

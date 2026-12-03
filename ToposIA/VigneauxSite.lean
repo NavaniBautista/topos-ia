@@ -51,6 +51,12 @@ structure IsLaw (p : Ω → ℝ) : Prop where
   nonneg : ∀ ω, 0 ≤ p ω
   sum_one : ∑ ω, p ω = 1
 
+/-- A law charges some sample, so there is one. -/
+lemma IsLaw.nonempty {p : Ω → ℝ} (hp : IsLaw p) : Nonempty Ω := by
+  by_contra h
+  rw [not_nonempty_iff] at h
+  simpa using hp.sum_one
+
 open scoped Classical in
 /-- Entropy of a partition. -/
 noncomputable def Hs (p : Ω → ℝ) (r : Setoid Ω) : ℝ := Entropy.H p (Quotient.mk r)

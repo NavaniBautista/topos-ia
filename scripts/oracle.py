@@ -101,6 +101,26 @@ def condH(p, L, blocks):
     return tot
 
 
+def qll_atoms(keys, P):
+    """Learning.atoms: mixing count of each state minus 1/2."""
+    return [sum(P[i] for i in B) * sum(not P[i] for i in B) - 0.5 for B in partition(keys)]
+
+
+def lse(beta, xs):
+    """Flat log-sum-exp (QLL.semP_andAll)."""
+    m = max(xs)
+    return m + math.log(sum(math.exp(beta * (a - m)) for a in xs)) / beta
+
+
+def nested(beta, xs):
+    """Right-nested binary conjunction capP (QLL.semP of andList), independent of `lse`."""
+    v = xs[-1]
+    for a in reversed(xs[:-1]):
+        m = max(a, v)
+        v = m + math.log(math.exp(beta * (a - m)) + math.exp(beta * (v - m))) / beta
+    return v
+
+
 def decided(keys, P):
     return all(not (P[i] != P[j] and keys[i] == keys[j]) for i in range(len(keys)) for j in range(len(keys)))
 
@@ -130,6 +150,9 @@ check(not decided(ob[o0], Q) and not decided(ob[o1], Q) and decided(ob[t2], Q), 
 I = {y: H(p, partition(P)) - condH(p, P, partition(ob[y])) for y in (o0, o2, t2)}
 check(abs(I[o0] - math.log(2)) < 1e-12 and abs(I[o2]) < 1e-12 and abs(I[t2] - math.log(2)) < 1e-12,
       f"XorNet.merge_destroys_information {I}")
+lt, lm = lse(10.0, qll_atoms(ob[t2], P)), lse(10.0, qll_atoms(ob[o2], P))
+check(lt < 0 and abs(lt - (math.log(4) / 10 - 0.5)) < 1e-12 and lm >= 0.5
+      and abs(lm - (0.5 + math.log(2) / 10)) < 1e-12, f"XorNet.loss_tang_merge {lt} {lm}")
 U = {y for y in xn.X if not decided(ob[y], P)}
 check(t2 not in U and any(xn.le(x, t2) and x in U for x in xn.X), "XorNet.excluded_middle_fails")
 
@@ -196,6 +219,21 @@ for trial in range(N):
         # deciding ⟺ full information (full-support law)
         IP = H(p, partition(P)) - condH(p, P, partition(ob[y]))
         check(decided(ob[y], P) == (abs(IP - H(p, partition(P))) < 1e-9), f"{tag}: decided_iff_mutualInfo {y}")
+        # QLL (Learning): shifted atoms, flat log-sum-exp, sign theorem
+        at = qll_atoms(ob[y], P)
+        k, dec = len(at), decided(ob[y], P)
+        check(all(a == -0.5 or a >= 0.5 for a in at), f"{tag}: atoms_eq_or_le {y}")
+        check(dec == all(a <= 0 for a in at), f"{tag}: decided_iff_semB {y}")
+        for beta in (2 * math.log(len(data)) + 1e-3, 2 * math.log(len(data)) + 1, 25.0):
+            loss = lse(beta, at)
+            shuffled = random.Random(trial).sample(at, k)
+            check(abs(loss - nested(beta, shuffled)) < 1e-9, f"{tag}: semP_andAll {y}")
+            check((loss < 0) == dec, f"{tag}: decidedLoss_neg_iff_of_card {y} beta={beta}")
+            if dec:
+                check(abs(loss - (math.log(k) / beta - 0.5)) < 1e-9, f"{tag}: decidedLoss_of_decided {y}")
+            else:
+                check(loss >= 0.5 - 1e-12, f"{tag}: half_le_decidedLoss {y}")
+            check(abs(loss - max(at)) <= math.log(k) / beta + 1e-12, f"{tag}: decided_loss_approx {y}")
     # structure of the site (Site: lpt_le_tang, tip_le_tang, isMax_cases, isMin_cases)
     for a in net.conv:
         check(net.le(('o', a), ('t', a)), f"{tag}: lpt_le_tang {a}")

@@ -6,6 +6,7 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Data
 import ToposIA.Graded
 import ToposIA.DoubleNeg
+import Mathlib.Order.BooleanSubalgebra
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -27,8 +28,11 @@ Main results.
 * `undecided`: the points that do not decide `P` form an open of `X` (a global truth value of
   `Sh(X)`, informally);
 * `decided_of_coarsening`: states obtained by clustering what a point sees can only decide less;
-* `decided_compl`, `decided_union`, `decided_inter`, `decided_univ`: at each point the decided
-  propositions form a Boolean algebra (the truth of a layer is classical on what it decides);
+* `decidedAlgebra`, `decidedAlgebra_mono`: at each point the decided propositions form a Boolean
+  subalgebra of `𝒫(Ω)` (the truth of a layer is classical on what it decides), and it grows up the
+  site. This monotone family of Boolean algebras, equivalently of partitions, is the object the rest
+  of the library reads;
+* `decided_iff_preimage`: deciding is measurability, `P` is a function of what `y` sees;
 * `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of the negation step can only grow
   up the site;
 * `classicalShadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their
@@ -95,6 +99,38 @@ theorem decided_inter {y : X G} {P Q : Set Ω} (hP : Decided f w ε y P) (hQ : D
 
 theorem decided_univ (y : X G) : Decided f w ε y (Set.univ : Set Ω) := by
   unfold Decided Graded.mixed; simp
+
+theorem decided_empty (y : X G) : Decided f w ε y (∅ : Set Ω) := by
+  unfold Decided Graded.mixed; simp
+
+/-- **Measurability**: `y` decides `P` iff `P` is the preimage of a set of states of `y`, i.e. a
+function of what `y` sees. -/
+theorem decided_iff_preimage (y : X G) (P : Set Ω) :
+    Decided f w ε y P ↔ ∃ S, P = obs f w ε y ⁻¹' S := by
+  rw [decided_iff_saturated]
+  refine ⟨fun h => ⟨_, h.symm⟩, ?_⟩
+  rintro ⟨S, rfl⟩
+  exact Set.preimage_image_preimage
+
+/-- **What a point decides is a Boolean algebra**: the propositions decided at `y` form a Boolean
+subalgebra of `𝒫(Ω)`, the sets measurable for the partition of `Ω` into states of `y`
+(`decided_iff_preimage`). -/
+def decidedAlgebra (y : X G) : BooleanSubalgebra (Set Ω) where
+  carrier := {P | Decided f w ε y P}
+  supClosed' _ hP _ hQ := decided_union f w ε hP hQ
+  infClosed' _ hP _ hQ := decided_inter f w ε hP hQ
+  compl_mem' hP := decided_compl f w ε hP
+  bot_mem' := decided_empty f w ε y
+
+theorem mem_decidedAlgebra {y : X G} {P : Set Ω} :
+    P ∈ decidedAlgebra f w ε y ↔ Decided f w ε y P :=
+  Iff.rfl
+
+/-- **Going up the site, a point decides more**: `y ↦ decidedAlgebra y` is monotone, a functor from
+`X` to Boolean algebras and inclusions. Dually, the partitions into states get finer going up
+(`states_mono`). -/
+theorem decidedAlgebra_mono : Monotone (decidedAlgebra f w ε) :=
+  fun _ _ h _ hP => decided_mono f w ε h hP
 
 /-- **Clustering is safe for decisions.** If the states used in practice (for example k-means
 clusters of the activities) are a function `g` of what `y` sees, every proposition they decide is
