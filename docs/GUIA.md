@@ -38,9 +38,9 @@ sesiones 2 y 3. Notación y glosario: [NOTACION.md](NOTACION.md). Instalación: 
 | [2](#sesión-2-del-grafo-al-sitio) | Del grafo al sitio: forks, el poset X, el Thm 1.2 y sus imprecisiones | `Site`, `Errata` |
 | [3](#sesión-3-el-topos-de-la-red) | El topos de la red | `Site`, `NetGeneration`, `Generation` |
 | [4](#sesión-4-el-funcionamiento) | El funcionamiento: pasos locales, secciones, la tang | `Functioning`, `Gluing`, `Star` |
-| [5](#sesión-5-lo-que-una-capa-sabe) | Lo que una capa sabe | `Data`, `Logic`, `Gluing` |
+| [5](#sesión-5-lo-que-una-capa-sabe) | Lo que una capa sabe; el funcionamiento semántico de BB | `Data`, `Logic`, `Gluing`, `SemanticFunctioning` |
 | [6](#sesión-6-lógica-interna) | Lógica interna | `Internal`, `DoubleNeg` |
-| [7](#sesión-7-información) | Información | `Entropy` … `Bridge` |
+| [7](#sesión-7-información) | Información; Carnap y Bar-Hillel | `Entropy` … `Bridge`, `SemanticFunctioning` |
 | [8](#sesión-8-simetría) | Simetría | `Invariance`, `Symmetry` |
 | [9](#sesión-9-aprender-a-decidir) | Aprender a decidir | `Backprop`, `Trainable`, `Learning`, `QLL` |
 | [10](#sesión-10-lo-que-no-sabemos) | Lo que no sabemos | — |
@@ -477,7 +477,8 @@ theorem tang_to_star_not_surjective :
 **De dónde viene.** BB llaman **funcionamiento semántico** a un cociente de las actividades de cada capa, con un mapa
 que manda cada clase a una teoría, y en sus experimentos ese cociente sale de neuronas que saturan en pocos valores
 (§2.3, p. 34). Los estados de esta sesión son ese cociente en su forma más fina, y «la actividad predice `P`» quiere
-decir que `P` es decidida en el estado de la muestra.
+decir que `P` es decidida en el estado de la muestra. BB dejaron el funcionamiento semántico como definición, sin
+teoremas; las secciones 5.6 a 5.9 lo demuestran sobre datos (`ToposIA/SemanticFunctioning.lean`).
 
 ### 5.1 Los observables forman un cono; los estados se hacen más gruesos hacia abajo
 
@@ -550,6 +551,140 @@ theorem decided_of_coarsening {y : X G} {S : Type*} (g : Loc N.f N.w y → S) {P
 > deciden los grupos de `x` puede no decidirlo los grupos de `y ≥ x`. Lo único seguro es la dirección del
 > enunciado: lo que deciden los grupos de una capa lo decide la capa. Los estimadores de información por cubetas
 > trabajan con agrupamientos así, y por eso miden agrupamiento más que información (Goldfeld et al. 2019).
+
+### 5.6 La teoría que expresa un punto
+
+**Intuición.** Una radióloga frente a una placa de tórax no ve al paciente, ve la placa. Puede afirmar con
+certeza lo que la placa determina («hay una sombra en el lóbulo superior derecho»), pero no «el paciente fuma»,
+aunque sea verdad. Un punto `y` de la red está en la misma situación frente a una muestra `ω`: ve su estado. La
+**teoría que expresa** `y` en `ω` son las proposiciones que `y` decide y que son verdaderas en `ω`.
+
+**Enunciado.** `P` está en la teoría de `y` en `ω` si y sólo si `y` decide `P` y `P` contiene el estado de `ω`.
+Así, todo lo que la teoría afirma es verdadero en `ω`, y el estado es su afirmación más fuerte. La teoría depende
+sólo del estado (`theory_congr`): es el mapa `S_U` de BB, de las clases de actividad a las teorías. Y es completa
+en su lenguaje: de una proposición decidida y su negación, exactamente una está en la teoría
+(`compl_mem_theory_iff`).
+
+```lean
+def theory (y : X G) (ω : Ω) : Set (Set Ω) := {P | Decided N y P ∧ ω ∈ P}
+```
+
+```lean
+theorem mem_theory_iff {y : X G} {ω : Ω} {P : Set Ω} :
+    P ∈ theory N y ω ↔ Decided N y P ∧ state N y ω ⊆ P
+```
+
+**La coherencia (3.24), exacta.** Lo que expresa un punto de abajo es lo que expresa uno de arriba, restringido al
+lenguaje del de abajo. BB la comprobaron en redes pequeñas «sólo aproximadamente, es decir, con alta probabilidad»
+(p. 58). Con los estados exactos es una identidad.
+
+```lean
+theorem theory_coherent {x y : X G} (h : x ≤ y) (ω : Ω) :
+    theory N x ω = theory N y ω ∩ {P | Decided N x P}
+```
+
+**El acuerdo.** BB distinguen dos variedades del gato, una dinámica y una lógica, y escriben que «sólo el acuerdo
+merece de verdad llamarse semántica» (p. 59). Sobre datos, la variedad lógica de `P` en `y`, es decir, las
+muestras cuya teoría afirma `P`, coincide con `P` si y sólo si `y` decide `P`.
+
+```lean
+theorem agreement_iff (y : X G) (P : Set Ω) : {ω | P ∈ theory N y ω} = P ↔ Decided N y P
+```
+
+> **Lo que NO dice.** La coherencia es exacta porque los estados son el cociente exacto de las actividades. Con
+> neuronas reales, BB agrupan actividades que saturan en pocos valores, y entonces la coherencia es aproximada: su
+> versión cuantitativa es la verdad graduada (`truth_monotone`). Tampoco dice que una sonda de capacidad acotada
+> encuentre la teoría: decidir es medibilidad (sesión 7.3).
+
+### 5.7 La información lógica cruda
+
+**Intuición.** Un examen con varias preguntas: «¿es un gato?», «¿es de día?». Son las decisiones que se le piden a
+la red. Para cada muestra se cuenta qué fracción de las preguntas sabe contestar el punto con certeza, y se
+promedia sobre las muestras. Es la **información lógica cruda** que BB esbozan en la p. 34, sin teoremas.
+
+**Enunciado.** Si la ley `μ` suma 1, la información cruda es el promedio de las verdades graduadas de las
+decisiones pedidas. Crece hacia arriba (`crudeInfo_monotone`). Si la ley carga todas las muestras, vale 1 si y
+sólo si el punto decide todas las preguntas.
+
+```lean
+theorem crudeInfo_eq (h1 : ∑ ω, μ ω = 1) (y : X G) (D : Finset (Set Ω)) :
+    crudeInfo N μ y D = (∑ P ∈ D, Graded.truth (obs N y) (w := μ) P) / D.card
+```
+
+```lean
+theorem crudeInfo_eq_one_iff (hμ : ∀ ω, 0 < μ ω) (h1 : ∑ ω, μ ω = 1) (y : X G)
+    {D : Finset (Set Ω)} (hD : D.Nonempty) :
+    crudeInfo N μ y D = 1 ↔ ∀ P ∈ D, Decided N y P
+```
+
+> **Lo que NO dice.** «Saber contestar» no es «contestar bien»: el estado de `ω` predice `P` (`predicts`) cuando
+> está dentro de `P` o dentro de `¬P`, y entonces *alguna* función de la actividad contesta sin error. No dice que
+> la red use esa función.
+
+### 5.8 La variedad del gato de una salida
+
+**Intuición.** BB llaman **variedad del gato** (*cat's manifold*, (3.1)–(3.4), pp. 45–46) al conjunto de entradas
+en las que la salida dice «gato». Es una proposición sobre lo que ve la salida, leída en las entradas.
+
+**Enunciado.** Una proposición sobre lo que ve el punto `o` la decide todo punto `y ≥ o`: la salida misma, y todos
+los puntos de arriba, hasta las entradas.
+
+```lean
+theorem decided_of_output {o y : X G} (h : o ≤ y) (S : Set (Loc N.f N.w o)) :
+    Decided N y (obs N o ⁻¹' S)
+```
+
+En la red `xn` de la sesión 1, la fusión (la capa 2) calcula «`d xor n`», así que lo decide; por `decided_mono`
+también lo decide la tang. Ninguna entrada lo decide por separado (`synergy`).
+
+```lean
+theorem decided_merge : Decided net (lpt (G := xn) 2) Q
+```
+
+> **Lo que NO dice.** Aquí la variedad del gato es un conjunto de muestras, no una variedad en el sentido
+> geométrico. La versión de BB con capas terminales añadidas está en `BB/CatManifold.lean`.
+
+### 5.9 Lo que viaja entre dos puntos
+
+**Intuición.** Traducir un texto a un idioma con menos palabras y luego de regreso: sobrevive al viaje justo lo que
+el idioma pobre puede decir. Si `x ≤ y`, el lenguaje de `x` es el pobre.
+
+**Enunciado.** Sean `x ≤ y`. Empujar una proposición `P` de `y` a `x` (la imagen a lo largo de la restricción, el
+`λ` de BB) y volver a las muestras da la **saturación** de `P` en `x` (`sat`): las muestras cuyo estado en `x`
+toca `P`. El viaje regresa `P` si y sólo si `x` decide `P`. En la otra dirección no se pierde nada: entre
+actividades realizadas, la restricción es sobreyectiva y `λ ∘ τ′ = Id`, que es la hipótesis fuerte (2.30) del
+Thm 2.1 de BB (`image_preimage_realized`).
+
+```lean
+theorem travels_iff {x y : X G} (h : x ≤ y) (P : Set Ω) :
+    obs N x ⁻¹' (Loc.res h '' (obs N y '' P)) = P ↔ Decided N x P
+```
+
+**El condicionamiento.** BB condicionan una teoría `T` por una proposición `Q` con la implicación: `T|Q = (Q ⇒ T)`,
+que en el caso booleano es `¬Q ∪ T` (def. 3.1, p. 53). Condicionar es una acción (Prop 3.1, `CBH.cond_inter`) que
+preserva las teorías que excluyen `P` (Prop 3.2, `CBH.cond_subset_compl`). En la lectura de BB sobre datos,
+`π^★ = λ` es la saturación y `π_★ = τ′` es la inclusión del lenguaje de `x` en el de `y` (BB, p. 51: `π^★` es la
+imagen directa y `π_★` la inversa). La identidad que usan las pruebas del Thm 3.1 y del Lema 3.4,
+`π^★(π_★Q ⇒ T) = Q ⇒ π^★T`, vale: saturar en `x` conmuta con condicionar por una proposición que `x` decide.
+
+```lean
+theorem sat_cond {x : X G} {Q : Set Ω} (hQ : Decided N x Q) (T : Set Ω) :
+    sat N x (CBH.cond T Q) = CBH.cond (sat N x T) Q
+```
+
+**Una imprecisión de BB: la naturalidad (3.16).** BB enuncian (3.16), `(π^★Q).T = π^★[Q.π_★T]`, bajo su hipótesis
+fuerte `π^★π_★ = Id` (p. 55). Sobre datos la hipótesis fuerte vale siempre. Pero (3.16) vale para todas las
+teorías decididas en `x` si y sólo si `x` decide `Q`: lo que hace falta es `π_★π^★Q = Q`.
+
+```lean
+theorem cond_natural_iff (x : X G) (Q : Set Ω) :
+    (∀ T, Decided N x T → CBH.cond T (sat N x Q) = sat N x (CBH.cond T Q)) ↔ Decided N x Q
+```
+
+> **Lo que NO dice.** El hueco no es un efecto de los datos. En el modelo del Lema 2.4 de BB (`λ` es la imagen
+> directa y `τ′` la inversa), que cumple la hipótesis fuerte, (3.16) falla en general
+> (`Propagation.eq_3_16_model_false`, en `BB/Propagation.lean`). Hace falta que `λ` sea un morfismo de álgebras de
+> Heyting, y BB lo suponen sólo para las fibraciones de grupoides.
 
 **Ejercicio estrella.** `decided_of_coarsening` con k-medias.
 
@@ -693,6 +828,50 @@ red, la entropía no es un coborde en cuanto algún punto tiene entropía positi
 
 > **Lo que NO dice.** Como la estructura contiene la partición trivial, todo coborde se anula, y el enunciado sólo
 > dice `H ≠ 0`. El contenido real de la teoría, que `H¹` está generado por `H`, **no** está demostrado.
+
+### 7.7 Carnap y Bar-Hillel
+
+**De dónde viene.** Carnap y Bar-Hillel (1952) miden la información semántica de una teoría por lo que excluye. Su
+**contenido** es la medida de los casos que descarta, y su cantidad de información es `−log` de la medida de los
+casos que admite. BB los citan para el caso booleano (pp. 54 y 66–68) y piden que una función de las teorías sea
+cóncava respecto al condicionamiento, a través de la doble diferencia (3.61).
+
+**Enunciado.** Si `T ⊆ T′`, la doble diferencia del contenido es la medida de `¬Q ∩ (T′ \ T)`. Por lo tanto el
+contenido es cóncavo (3.62), y su doble diferencia se anula cuando `T′ ∧ ¬Q ≤ T`, como notan BB
+(`CBH.dd_content_eq_zero`). El logaritmo de la medida también es cóncavo.
+
+```lean
+theorem CBH.dd_content (p : Ω → ℝ) {Q T T' : Set Ω} (h : T ⊆ T') :
+    dd (fun S => -content p S) Q T T' = m p (Qᶜ ∩ (T' \ T))
+```
+
+```lean
+theorem CBH.dd_log_nonneg {p : Ω → ℝ} (hp : ∀ ω, 0 ≤ p ω) {Q T T' : Set Ω} (h : T ⊆ T')
+    (hT : 0 < m p T) : 0 ≤ dd (fun S => log (m p S)) Q T T'
+```
+
+**Una imprecisión de BB: la concavidad estricta.** BB toman el logaritmo «para obtener una función estrictamente
+cóncava» (pp. 67 y 130), y la distancia semántica de la p. 77 lo supone. Ninguna función de las teorías es
+estrictamente cóncava en cuanto `¬P` tiene dos puntos. Si `¬Q ≤ T ≤ T′`, condicionar por `Q` no cambia ni `T` ni
+`T′`, y la doble diferencia de cualquier función es 0 (`CBH.dd_of_compl_subset`).
+
+```lean
+theorem CBH.not_strictConcave {P : Set Ω} {a b : Ω} (ha : a ∉ P) (hb : b ∉ P) (hab : a ≠ b)
+    (ψ : Set Ω → ℝ) : ¬ StrictConcave P ψ
+```
+
+**Carnap y Bar-Hillel se encuentran con Shannon.** Promediada sobre las muestras, la información de Carnap y
+Bar-Hillel de la teoría que expresa un punto, `−log` de la medida de su estado, es la entropía de Shannon de sus
+estados. Por lo tanto crece hacia arriba (`mean_info_monotone`).
+
+```lean
+theorem mean_info_eq_entropy (p : Ω → ℝ) (y : X G) :
+    ∑ ω, p ω * -log (CBH.m p (state N y ω)) = Hs p (states N y)
+```
+
+> **Lo que NO dice.** `StrictConcave` es la lectura más generosa de la definición de BB: pide `Q ≠ ⊤` y `T ⊂ T′`
+> estricto. Leída al pie de la letra, falla ya en `T = T′` o en `Q = ⊤`. El teorema no dice que la distancia
+> semántica de la p. 77 no sirva; dice que necesita otra hipótesis.
 
 **Ejercicio estrella.** El contraejemplo del recíproco sin soporte completo.
 
@@ -849,7 +1028,7 @@ Problemas abiertos, que pueden ser proyectos para los participantes:
 
 ## El mapa: `Γ.topos_ia`
 
-`Γ.topos_ia` (`ToposIA/Main.lean`) reúne 17 enunciados sobre **una misma** red `N : Net G Ω`, para cualquier
+`Γ.topos_ia` (`ToposIA/Main.lean`) reúne 20 enunciados sobre **una misma** red `N : Net G Ω`, para cualquier
 grafo, pesos y conjunto finito de datos. Es un mapa de los resultados anteriores, no un resultado aparte:
 
 | Grupo | Cláusulas | Sesión |
@@ -861,12 +1040,15 @@ grafo, pesos y conjunto finito de datos. Es un mapa de los resultados anteriores
 | Lógica interna | `exists_mixed_eq_undecided`, `forces_not_mixed_iff` | 6 |
 | Lógica e información | `decided_mono`, `entropy_monotone`, `mutualInfo_monotone`, `mutualInfo_of_decided`, `decided_iff_mutualInfo` | 5, 7 |
 | Aprendizaje | `decided_iff_semB`, `decidedLoss_neg_iff_of_card`, `softAtoms_hard` | 9 |
+| Funcionamiento semántico (BB §2.3 y §3) | `theory_coherent`, `mean_info_eq_entropy`, `travels_iff` | 5, 7 |
 
 Los ejemplos `xn` y `tn` muestran que los enunciados no son vacíos y que los huecos son reales.
 
 ## Referencias
 
 * J.-C. Belfiore y D. Bennequin, *Topos and Stacks of Deep Neural Networks*, arXiv:2106.14587v3 (2022).
+* R. Carnap y Y. Bar-Hillel, *An Outline of a Theory of Semantic Information*, Technical Report 247, Research
+  Laboratory of Electronics, MIT (1952).
 * O. Caramello y L. Lafforgue, *Engendrement de topologies de Grothendieck, démontrabilité et opérations sur les
   sous-topos*, arXiv:2508.21134.
 * P. Baudot y D. Bennequin, *The Homological Nature of Entropy*, Entropy 17 (2015) 3253–3318,

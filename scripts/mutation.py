@@ -64,6 +64,17 @@ M=[
  ("XorNet: law 1/2 per sample",'ToposIA/Examples/XorNet.lean',"noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 4","noncomputable def unif : Bool × Bool → ℝ := fun _ => 1 / 2"),
  ("TipNet: ∧ → ∨",'ToposIA/Examples/TipNet.lean',"ins ⟨0, h2 ▸ by decide⟩ && ins ⟨1, h2 ▸ by decide⟩","ins ⟨0, h2 ▸ by decide⟩ || ins ⟨1, h2 ▸ by decide⟩"),
  ("TipNet: tip 2 carries false",'ToposIA/Examples/TipNet.lean',"  ⟨fun _ => true, fun b hin => by","  ⟨fun _ => false, fun b hin => by"),
+ # --- F3 (BB with data): one mutant per new definition of ToposIA/SemanticFunctioning.lean ---
+ ("CBH.cond: ¬Q ∪ T → Q ∪ T",'ToposIA/SemanticFunctioning.lean',"def cond (T Q : Set Ω) : Set Ω := Qᶜ ∪ T","def cond (T Q : Set Ω) : Set Ω := Q ∪ T"),
+ ("CBH.dd: + ψ T' → − ψ T'",'ToposIA/SemanticFunctioning.lean',"ψ (cond T Q) - ψ T - ψ (cond T' Q) + ψ T'","ψ (cond T Q) - ψ T - ψ (cond T' Q) - ψ T'"),
+ ("StrictConcave: 0 < dd → 0 ≤ dd",'ToposIA/SemanticFunctioning.lean',"T' ⊆ Pᶜ → 0 < dd ψ Q T T'","T' ⊆ Pᶜ → 0 ≤ dd ψ Q T T'"),
+ ("CBH.m: indicator dropped",'ToposIA/SemanticFunctioning.lean',"noncomputable def m (p : Ω → ℝ) (T : Set Ω) : ℝ := ∑ ω, T.indicator p ω","noncomputable def m (p : Ω → ℝ) (T : Set Ω) : ℝ := ∑ ω, p ω"),
+ ("content: measure of T, not of ¬T",'ToposIA/SemanticFunctioning.lean',"noncomputable def content (p : Ω → ℝ) (T : Set Ω) : ℝ := m p Tᶜ","noncomputable def content (p : Ω → ℝ) (T : Set Ω) : ℝ := m p T"),
+ ("state := univ",'ToposIA/SemanticFunctioning.lean',"def state (y : X G) (ω : Ω) : Set Ω := obs N y ⁻¹' {obs N y ω}","def state (y : X G) (ω : Ω) : Set Ω := Set.univ"),
+ ("theory: without ω ∈ P",'ToposIA/SemanticFunctioning.lean',"def theory (y : X G) (ω : Ω) : Set (Set Ω) := {P | Decided N y P ∧ ω ∈ P}","def theory (y : X G) (ω : Ω) : Set (Set Ω) := {P | Decided N y P}"),
+ ("predicts: state ⊆ P only",'ToposIA/SemanticFunctioning.lean',"def predicts (y : X G) (ω : Ω) (P : Set Ω) : Prop := state N y ω ⊆ P ∨ state N y ω ⊆ Pᶜ","def predicts (y : X G) (ω : Ω) (P : Set Ω) : Prop := state N y ω ⊆ P"),
+ ("crudeInfo without the weights",'ToposIA/SemanticFunctioning.lean',"  ∑ ω, μ ω * ((D.filter (predicts N y ω)).card / D.card)","  ∑ ω, ((D.filter (predicts N y ω)).card / D.card)"),
+ ("sat := P",'ToposIA/SemanticFunctioning.lean',"def sat (x : X G) (P : Set Ω) : Set Ω := obs N x ⁻¹' (obs N x '' P)","def sat (x : X G) (P : Set Ω) : Set Ω := P"),
 ]
 killed = total = 0
 for name,path,old,new in M:

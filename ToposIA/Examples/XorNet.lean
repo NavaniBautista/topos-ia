@@ -292,6 +292,16 @@ theorem synergy :
     obtain rfl := le_one hb
     rw [run_1, run_1]
 
+/-- **The merge decides `d xor n`**, its own activity: a proposition about what a point sees is
+decided there and above (`decided_of_output`). With `synergy`: the merge and the tang decide
+`d xor n`, the two inputs do not. -/
+theorem decided_merge : Decided net (lpt (G := xn) 2) Q := by
+  rw [decided_iff_separates]
+  intro ω ω' hω hω' e
+  have := (obs_eq_iff net ω ω').1 e 2 le_rfl
+  rw [run_2 ω, run_2 ω'] at this
+  exact hω' (show xor ω'.1 ω'.2 = true by rw [← this]; exact hω)
+
 /-! ## The loss sees it -/
 
 /-- At hardness `10 > 2 log 4` the sign theorem applies to `xn` (four samples). -/

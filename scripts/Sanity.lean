@@ -36,6 +36,27 @@ weight, scores = the activity itself): its hypotheses hold. -/
 example := network_loss_contDiff (G := xn) (E := fun _ => ℝ) (W := fun _ => ℝ) (m := ⊤) (Ω := Bool) (K := 2)
   (fun _ _ v _ => v) (fun _ _ => contDiff_fst) 2 (fun _ x => x) (fun _ => contDiff_id) {true} 1 (.atom 0)
 
+/-! ### BB with data (`ToposIA/SemanticFunctioning.lean`) -/
+
+/-- The hypotheses of `crudeInfo_eq_one_iff` (a law charging every sample, a nonempty list of wanted
+decisions) hold on `xn` with the uniform law. -/
+example := crudeInfo_eq_one_iff net unif (fun _ => by norm_num [unif]) isLaw_unif.sum_one
+  (lpt (G := xn) 2) (Finset.singleton_nonempty Q)
+
+/-- The hypotheses of `CBH.not_strictConcave` (two distinct points outside `P`) hold. -/
+example := CBH.not_strictConcave (P := (∅ : Set Bool)) (a := true) (b := false) (by simp) (by simp)
+  (by decide) fun _ => 0
+
+/-- The hypothesis `0 < m p T` of `CBH.dd_log_nonneg` holds. -/
+example : 0 < CBH.m (fun _ : Bool => (1 : ℝ) / 2) Set.univ := by norm_num [CBH.m]
+
+/-- The hypothesis of `sat_cond` (a decided conditioning proposition): the merge of `xn` decides `Q`. -/
+example := sat_cond net decided_merge (∅ : Set (Bool × Bool))
+
+/-- The hypothesis of `image_preimage_realized` (a set of realized activities). -/
+example := image_preimage_realized net (le_refl (lpt (G := xn) 2))
+  (subset_refl (Set.range (obs net (lpt (G := xn) 2))))
+
 /-- Flipping both bits (any permutation of `Bool`, acting on both coordinates) preserves `d xor n`. -/
 lemma xor_perm (h : Equiv.Perm Bool) (a b : Bool) : xor (h a) (h b) = xor a b := by
   have hi := h.injective

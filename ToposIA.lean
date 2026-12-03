@@ -24,6 +24,7 @@ import ToposIA.Logic
 import ToposIA.Main
 import ToposIA.NetGeneration
 import ToposIA.QLL
+import ToposIA.SemanticFunctioning
 import ToposIA.Site
 import ToposIA.Star
 import ToposIA.Symmetry

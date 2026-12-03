@@ -62,6 +62,16 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | el espacio de muestras | — | Ω, finito | `Ω` con `[Fintype Ω]` |
 | una proposición sobre los datos | — | `P ⊆ Ω` | `P : Set Ω` |
 | `y` decide `P` | «la actividad predice `P`» (§2.3, p. 34); la saturación del Lema 2.4; el paso de negación `π★¬P = ¬π★P` de la prueba del Lema 3.2 | ningún estado de `y` mezcla `P` y `¬P` | `Decided N y P` |
+| el estado de `ω` en `y` | un elemento del cociente `D_U` | las muestras que `y` no distingue de `ω` | `state N y ω` |
+| la teoría que expresa `y` en `ω` | `S_U` aplicado a la clase de `ω`, una teoría de `Θ_U` (§2.3, p. 34) | lo que `y` decide y vale en `ω` | `theory N y ω` |
+| el estado de `ω` predice `P` | «predicts» (p. 34) | el estado está dentro de `P` o de `¬P` | `predicts N y ω P` |
+| la información lógica cruda | p. 34 | la fracción de las decisiones pedidas `D` que predice el estado, promediada con la ley `μ` | `crudeInfo N μ y D` |
+| condicionar la teoría `T` por `Q` | `Q.T = T∣Q = (Q ⇒ T)` (def. 3.1) | `¬Q ∪ T` | `CBH.cond T Q` |
+| la medida de un conjunto de muestras | — | `m(T)` | `CBH.m p T` |
+| el contenido de una teoría | `c(T)` (Carnap y Bar-Hillel, p. 67) | la medida de lo que `T` excluye | `CBH.content p T` |
+| la doble diferencia de `ψ` | (3.61) | `ψ(T∣Q) − ψ(T) − ψ(T′∣Q) + ψ(T′)` | `CBH.dd ψ Q T T'` |
+| la saturación en `x` | `π^★ = λ`, la imagen directa (p. 51), sobre datos | las muestras cuyo estado en `x` toca `P` | `sat N x P` |
+| el lenguaje de `x` dentro del de `y` (`x ≤ y`) | `π_★ = τ′`, la imagen inversa (p. 51), sobre datos | lo decidido en `x` es decidido en `y` | `decided_mono` |
 
 ## 3. Lógica interna, información, simetría y aprendizaje
 
@@ -99,6 +109,8 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | estado | un valor de actividad («spaces of states of activity», p. 19) | una clase de muestras que el punto no distingue; en una capa equivale a su actividad (`states_layer`). En aprendizaje por refuerzo, «estado» es otra cosa: el resumen que guarda el agente |
 | `r ≤ s` entre particiones | — | `r` es **más fina** que `s` (convención de Mathlib para `Setoid`) |
 | H | la entropía; también la cohomología `H¹` | la entropía; `H¹` sólo en la sesión 7 |
+| `π^★`, `π_★` | `π^★ ⊣ π_★`; en su lectura topológica (p. 51), `π^★` es la imagen directa y `π_★` la imagen inversa | lo mismo. Ojo: para conjuntos y topos, la notación habitual llama `f^★` a la imagen inversa |
+| `c(T)` | el contenido de Carnap y Bar-Hillel | `CBH.content`; no confundir con la `c = (σ₁σ₂)³` del grupo de trenzas (§4.4) |
 
 ## 5. Glosario español–inglés
 

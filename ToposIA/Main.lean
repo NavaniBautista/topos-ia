@@ -8,12 +8,13 @@ import ToposIA.Internal
 import ToposIA.Learning
 import ToposIA.Bridge
 import ToposIA.NetGeneration
+import ToposIA.SemanticFunctioning
 import ToposIA.Star
 
 /-!
 # Topos-IA: the main theorem
 
-`topos_ia` is a conjunction of 17 statements. For **any** network `N : Net G Ω` (on a finite
+`topos_ia` is a conjunction of 20 statements. For **any** network `N : Net G Ω` (on a finite
 acyclic graph `G` of layers, with arbitrary activity spaces, layer maps and weights, fed with the
 samples of a finite type `Ω`) and any probability law `p` on `Ω` (a law forces `Ω` to be nonempty,
 `VigneauxSite.IsLaw.nonempty`):
@@ -43,6 +44,13 @@ samples of a finite type `Ω`) and any probability law `p` on `Ω` (a law forces
    hardness `2 log |Ω|`, its smooth value, the loss, is negative exactly when `y` decides `P`, at
    every point (`decidedLoss_neg_iff_of_card`, the sign theorem). On hard states the soft atoms are
    the atoms (`softAtoms_hard`).
+8. **Semantic functioning** (3), Belfiore–Bennequin §2.3 and §3 on data
+   (`ToposIA.SemanticFunctioning`). What a lower point expresses about a sample is what a higher
+   point expresses, restricted to the language of the lower one: BB's coherence (3.24), exactly
+   (`theory_coherent`). Averaged over the samples, the Carnap–Bar-Hillel information of the theory
+   that a point expresses is the Shannon entropy of its states (`mean_info_eq_entropy`). A
+   proposition about the samples goes from `y` down to `x` and back without loss iff `x` decides it
+   (`travels_iff`, Thm 2.1 on data).
 
 **Separate theorems, not part of `topos_ia`:** the section at `A★` is the gluing of the tips
 (`sheaf_star`); for smooth layer maps the soft loss is smooth in the weights
@@ -76,7 +84,7 @@ namespace Γ
 
 variable {G : Γ} {Ω : Type*} [Fintype Ω] (N : Net G Ω)
 
-/-- **The Topos-IA theorem**: the 17 clauses listed in the module docstring. The instance
+/-- **The Topos-IA theorem**: the 20 clauses listed in the module docstring. The instance
 `[Nonempty Ω]` is needed to state the learning clauses; it follows from `hp`
 (`VigneauxSite.IsLaw.nonempty`). -/
 theorem topos_ia [Nonempty Ω] {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
@@ -111,7 +119,12 @@ theorem topos_ia [Nonempty Ω] {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
     (∀ y P, Decided N y P ↔ QLL.semB (atoms N y P) (decidedFormula N y)) ∧
     (∀ β : ℝ, 2 * Real.log (Fintype.card Ω) < β →
       ∀ y P, (decidedLoss N β y P < 0 ↔ Decided N y P)) ∧
-    (∀ y P, softAtoms (hard N y) P = atoms N y P) :=
+    (∀ y P, softAtoms (hard N y) P = atoms N y P) ∧
+    -- 8. semantic functioning
+    (∀ {x y : X G}, x ≤ y → ∀ ω, theory N x ω = theory N y ω ∩ {P | Decided N x P}) ∧
+    (∀ y, ∑ ω, p ω * -Real.log (CBH.m p (state N y ω)) = VigneauxSite.Hs p (states N y)) ∧
+    (∀ {x y : X G} (h : x ≤ y) (P : Set Ω),
+      obs N x ⁻¹' (Loc.res h '' (obs N y '' P)) = P ↔ Decided N x P) :=
   ⟨⟨cor_2⟩, NetGeneration.J_eq_gen,
    fun ω => section_input_unique (N.ε ω),
    fun h => obs_comp N h,
@@ -127,6 +140,9 @@ theorem topos_ia [Nonempty Ω] {p : Ω → ℝ} (hp : VigneauxSite.IsLaw p) :
    fun hpos y P => decided_iff_mutualInfo N hp hpos y P,
    fun y P => decided_iff_semB N y P,
    fun _ hβ y P => decidedLoss_neg_iff_of_card N hβ y P,
-   fun y P => softAtoms_hard N y P⟩
+   fun y P => softAtoms_hard N y P,
+   fun h ω => theory_coherent N h ω,
+   fun y => mean_info_eq_entropy N p y,
+   fun h P => travels_iff N h P⟩
 
 end Γ

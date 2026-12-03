@@ -7,7 +7,9 @@ the order of `X`, local forward passes `Loc`, observables, states, deciding, ent
 
 1. the numbers of the concrete examples (`XorNet`, `TipNet`);
 2. the general theorems, on hundreds of random networks with Boolean activities and random datasets
-   (property-based testing).
+   (property-based testing);
+3. the part of Belfiore–Bennequin with data (`ToposIA/SemanticFunctioning.lean`) on the same networks:
+   theories, crude information, Carnap–Bar-Hillel and Shannon, the travel of propositions.
 
 It shares no code with the Lean development, so an agreement is evidence that the Lean definitions model what
 the documentation says.
@@ -76,6 +78,84 @@ def random_net(rng):
         if not any(e[1] == b for e in edges) and rng.random() < 0.6:
             edges.append((rng.randrange(b), b))
     return Net(n, edges)
+
+
+def semantic(net, ob, p, rng, tag):
+    """`ToposIA/SemanticFunctioning.lean` on one network. Propositions are sets of sample indices."""
+    n = len(p)
+    every = [frozenset(i for i in range(n) if m >> i & 1) for m in range(2 ** n)]
+    full = frozenset(range(n))
+
+    def state(y, i):
+        return frozenset(j for j in range(n) if ob[y][j] == ob[y][i])
+
+    def dec(y, P):
+        return all(state(y, i) <= P or not (state(y, i) & P) for i in range(n))
+
+    def theory(y, i):
+        return {P for P in every if dec(y, P) and i in P}
+
+    def predicts(y, i, P):
+        return state(y, i) <= P or not (state(y, i) & P)
+
+    def mass(S):
+        return sum(p[i] for i in S)
+
+    def truth(y, P):  # graded truth, the law has mass 1
+        return 1 - sum(p[i] for i in range(n) if not predicts(y, i, P))
+
+    def crude(y, D):
+        return sum(p[i] * sum(predicts(y, i, P) for P in D) / len(D) for i in range(n))
+
+    def sat(y, P):
+        return frozenset(i for i in range(n) if any(ob[y][i] == ob[y][j] for j in P))
+
+    def cond(T, Q):  # Q ⇒ T in the Boolean case: ¬Q ∪ T
+        return (full - Q) | T
+
+    D = rng.sample(every, min(len(every), rng.randint(1, 5)))
+    pairs = [(x, y) for x in net.X for y in net.X if net.le(x, y)]
+    for x, y in rng.sample(pairs, min(len(pairs), 4)):
+        for i in range(n):
+            check(theory(x, i) == {P for P in theory(y, i) if dec(x, P)}, f"{tag}: theory_coherent {x}≤{y}")
+            check(state(y, i) <= state(x, i), f"{tag}: state_anti")
+        check(crude(x, D) <= crude(y, D) + 1e-12, f"{tag}: crudeInfo_monotone {x}≤{y}")
+        # a proposition travels from y down to x without loss iff x decides it
+        Lx, Ly = net.lay(x), net.lay(y)
+        res = [Ly.index(b) for b in Lx]
+        for P in rng.sample(every, min(len(every), 8)):
+            image = {tuple(ob[y][j][k] for k in res) for j in P}
+            back = frozenset(i for i in range(n) if ob[x][i] in image)
+            check((back == P) == dec(x, P), f"{tag}: travels_iff {x}≤{y}")
+    for y in net.X:
+        check(abs(crude(y, D) - sum(truth(y, P) for P in D) / len(D)) < 1e-12, f"{tag}: crudeInfo_eq {y}")
+        check((abs(crude(y, D) - 1) < 1e-12) == all(dec(y, P) for P in D), f"{tag}: crudeInfo_eq_one_iff {y}")
+        # Carnap–Bar-Hillel information of what y expresses, averaged over the data = Shannon entropy
+        mean = sum(p[i] * -math.log(mass(state(y, i))) for i in range(n))
+        check(abs(mean - H(p, partition(ob[y]))) < 1e-12, f"{tag}: mean_info_eq_entropy {y}")
+        for P in rng.sample(every, min(len(every), 4)):
+            check(({i for i in range(n) if P in theory(y, i)} == P) == dec(y, P), f"{tag}: agreement_iff {y}")
+        # conditioning commutes with the saturation for every decided T iff Q is decided
+        decided_sets = [T for T in every if dec(y, T)]
+        for Q in rng.sample(every, min(len(every), 3)):
+            natural = all(cond(T, sat(y, Q)) == sat(y, cond(T, Q)) for T in decided_sets)
+            check(natural == dec(y, Q), f"{tag}: cond_natural_iff {y}")
+            if dec(y, Q):
+                check(all(sat(y, cond(T, Q)) == cond(sat(y, T), Q) for T in every), f"{tag}: sat_cond {y}")
+    # (3.62): the double difference of the content, and of the logarithm of the measure
+    for _ in range(6):
+        Q, T, extra = rng.choice(every), rng.choice(every), rng.choice(every)
+        T2 = T | extra
+
+        def dd(psi):
+            return psi(cond(T, Q)) - psi(T) - psi(cond(T2, Q)) + psi(T2)
+
+        check(abs(dd(lambda S: -mass(full - S)) - mass((full - Q) & (T2 - T))) < 1e-12, f"{tag}: dd_content")
+        if mass(T) > 0:
+            check(dd(lambda S: math.log(mass(S))) >= -1e-12, f"{tag}: dd_log_nonneg")
+        if (full - Q) <= T:
+            check(abs(dd(lambda S: math.log(mass(S)) if mass(S) > 0 else 0.0)) < 1e-12,
+                  f"{tag}: dd_of_compl_subset")
 
 
 rng = random.Random(20261202)
@@ -154,6 +234,9 @@ for trial in range(N):
         locT = net.loc(t, f)
         imgs = {tuple(tuple(sorted((c, v[c]) for c in net.lay(('o', x)))) for x in tips) for v in locT}
         check(len(imgs) == len(locT), f"{tag}: Loc.ext_tang {a}")
+
+    # ------------------------------------------------------------ 3. BB with data
+    semantic(net, ob, p, rng=random.Random(7919 * trial + 3), tag=tag)
 
 print(f"oracle: examples + {N} random networks; {len(fails)} failures")
 for m in fails[:20]:
