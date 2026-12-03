@@ -34,7 +34,7 @@ Read on the data:
 
 The convergent layer `a`, below its tang, does not have this property: the merge function can
 destroy what the tips knew together (`XorNet.nonvacuous`: `P` is decided at the tang, not at `a = d
-xor n`, a one-time pad).
+xor n`; with the uniform law, `a` carries no information at all about the data, a one-time pad).
 -/
 
 open CategoryTheory Opposite

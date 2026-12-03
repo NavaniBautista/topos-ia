@@ -423,6 +423,7 @@ theorem Γ.XorNet.run_2 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.net 
 theorem Γ.XorNet.run_3 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.net ω) 3 = ω.1
 theorem Γ.XorNet.run_input : ∀ (ω : Bool × Bool) {b : Fin 4} (hb : Γ.Input b), Γ.val (Γ.run Γ.XorNet.net ω) b = Γ.XorNet.ε ω b hb
 theorem Γ.XorNet.synergy : ¬Γ.Decided Γ.XorNet.net (Γ.lpt 0) Γ.XorNet.Q ∧   ¬Γ.Decided Γ.XorNet.net (Γ.lpt 1) Γ.XorNet.Q ∧ Γ.Decided Γ.XorNet.net (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.Q
+theorem Γ.XorNet.tang_injective : Function.Injective (Γ.obs Γ.XorNet.net (Γ.tang Γ.XorNet.conv_two))
 theorem Γ.XorNet.undecided_nontrivial : Γ.lpt 2 ∈ Γ.undecided Γ.XorNet.net Γ.XorNet.P ∧ Γ.tang Γ.XorNet.conv_two ∉ Γ.undecided Γ.XorNet.net Γ.XorNet.P
 theorem Γ.XorNet.ε.congr_simp : ∀ (ω ω_1 : Bool × Bool),   ω = ω_1 → ∀ (b b_1 : Fin 4) (e_b : b = b_1) (x : Γ.Input b), Γ.XorNet.ε ω b x = Γ.XorNet.ε ω_1 b_1 ⋯
 theorem Γ.Xw_map_obs : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {x y : G.X} (h : x ≤ y) (ω : Ω),   (CategoryTheory.ConcreteCategory.hom ((Γ.Xw N.f N.w).map (CategoryTheory.homOfLE h).op)) (Γ.obs N y ω) = Γ.obs N x ω
@@ -461,6 +462,7 @@ theorem Γ.decided_invariant : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {K : 
 theorem Γ.decided_loss_approx : ∀ {G : Γ} {Ω : Type u_1} [inst : Fintype Ω] (N : G.Net Ω) [inst_1 : Nonempty Ω] {p : ℝ},   0 < p →     ∀ (y : G.X) (P : Set Ω),       |Γ.decidedLoss N p y P - QLL.semInf (Γ.atoms N y P) (Γ.decidedFormula N y)| ≤ Real.log ↑(Γ.numStates N y) / p
 theorem Γ.decided_mono : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {x y : G.X}, x ≤ y → ∀ {P : Set Ω}, Γ.Decided N x P → Γ.Decided N y P
 theorem Γ.decided_of_coarsening : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {y : G.X} {S : Type u_2} (g : Γ.Loc N.f N.w y → S) {P : Set Ω},   Graded.mixed (g ∘ Γ.obs N y) P = ∅ → Γ.Decided N y P
+theorem Γ.decided_of_injective : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {y : G.X}, Function.Injective (Γ.obs N y) → ∀ (P : Set Ω), Γ.Decided N y P
 theorem Γ.decided_smul : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {K : Type u_2} [inst : Group K] [inst_1 : MulAction K Ω]   [inst_2 : (b : G.V) → MulAction K (N.E b)],   (∀ (b : G.V),       ¬Γ.Input b →         ∀ (k : K) (ins : (b' : { b' // G.adj b' b }) → N.E ↑b'),           (N.f b (N.w b) fun b' => k • ins b') = k • N.f b (N.w b) ins) →     (∀ (k : K) (ω : Ω) (b : G.V) (hb : Γ.Input b), N.ε (k • ω) b hb = k • N.ε ω b hb) →       ∀ (k : K) {y : G.X} {P : Set Ω}, Γ.Decided N y P → Γ.Decided N y (k • P)
 theorem Γ.decided_union : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) {y : G.X} {P Q : Set Ω},   Γ.Decided N y P → Γ.Decided N y Q → Γ.Decided N y (P ∪ Q)
 theorem Γ.decided_univ : ∀ {G : Γ} {Ω : Type u_1} (N : G.Net Ω) (y : G.X), Γ.Decided N y Set.univ

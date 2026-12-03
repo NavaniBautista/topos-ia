@@ -2,14 +2,14 @@
 # Copyright (c) 2026 Jorge Navani Bautista Serrano. Released under the GNU GPL, version 3 or later.
 """Laboratorio de la sesión 1: ¿qué sabe cada capa de `xn`?
 
-    python3 Seminario/Sesion01/laboratorio.py           # las tablas de la sesión y tres experimentos
-    python3 Seminario/Sesion01/laboratorio.py --check   # compara con los teoremas de Lean
+    python3 Seminario/Sesion01/laboratorio.py          # la tabla de la sesión y tres experimentos
+    python3 Seminario/Sesion01/laboratorio.py --check  # compara con los teoremas de Lean
 
-Usa `scripts/fork.py`, que construye Γ̄ y el poset X desde cero, sin compartir código con Lean. No hay
-datos inventados: el espacio de muestras es completo (las cuatro muestras `(d, n)`) y cada número se
-calcula a partir de una ley que se escribe explícitamente.
+Usa `scripts/fork.py`, que construye Γ̄ y el poset X desde cero, sin compartir código con Lean.
+No hay datos inventados: el espacio de muestras es completo (las cuatro muestras `(d, n)`) y cada
+número se calcula a partir de una ley que se escribe explícitamente.
 
-Para experimentar, cambia `FUSION`, la ley `ley(q)` o la lista de muestras, y vuelve a correr.
+Para experimentar, cambia la fusión (`XOR`, `AND`), la ley `ley(q)` o la lista de muestras.
 """
 import itertools
 import math
@@ -97,7 +97,8 @@ def check():
         if not cond:
             fallas.append(texto)
 
-    # nonvacuous, decided_tang, synergy
+    # tang_injective (cuatro estados de una muestra), nonvacuous, decided_tang, synergy
+    espera(sorted(map(len, t["A₂"][0])) == [1, 1, 1, 1], "tang_injective")
     espera(t["0"][1] and not t["2"][1] and t["A₂"][1], "nonvacuous")
     espera(all(t["A₂"][1:3]), "decided_tang (P y Q)")
     espera(not t["0"][2] and not t["1"][2] and t["A₂"][2], "synergy")
@@ -109,7 +110,7 @@ def check():
     espera(sorted(map(sorted, t["3"][0])) == sorted(map(sorted, t["0"][0])), "ejercicio 7")
     for f in fallas:
         print("LAB DISAGREES WITH LEAN:", f)
-    print(f"lab 1: {6 - len(fallas)}/6 checks agree with the Lean theorems")
+    print(f"lab 1: {7 - len(fallas)}/7 checks agree with the Lean theorems")
     return not fallas
 
 
@@ -123,9 +124,10 @@ def main():
     muestra_tabla("2. Ruido sesgado: P(n = 1) = 1/4", XOR, ley(0.25))
     muestra_tabla("3. La fusión es «and» en lugar de «xor», ley uniforme", AND, ley(0.5))
     sin_ruido = [m for m in MUESTRAS if not m[1]]
-    muestra_tabla("4. Sin ruido: sólo las muestras con n = 0", XOR, ley(0.5), sin_ruido)
-    print("\nPreguntas: ¿qué punto cambia de ✗ a ✓ en cada experimento? ¿Cuándo hay información sin"
-          " decidir?")
+    muestra_tabla("4. Sin ruido: sólo las muestras con n = 0 (toda capa no constante decide todo)",
+                  XOR, ley(0.5), sin_ruido)
+    print("\nPreguntas: ¿qué punto cambia de ✗ a ✓ en cada experimento? ¿Cuándo hay información"
+          " sin decidir?")
 
 
 if __name__ == "__main__":

@@ -84,6 +84,9 @@ example : ¬ Decided net (lpt 2) P := by
 
 /-! ## 3. Los teoremas de la sesión -/
 
+-- La tang distingue las cuatro muestras; por eso decide todo.
+#check @XorNet.tang_injective
+#check @decided_of_injective
 #check @XorNet.decided_tang
 #check @XorNet.nonvacuous
 #check @XorNet.merge_destroys_information

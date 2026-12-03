@@ -37,9 +37,12 @@ from it; the merge function then turns the pair into `d xor n`. Deciding only go
 * `decided_tang`: the tang decides **every** proposition: its tips are both inputs. This does not
   depend on the merge function.
 * For `P = "d = true"`: the data layer decides `P` (`decided_data`); the merge `2 = d xor n`, below
-  the tang, does **not** (`not_decided_xor`, one-time pad).
+  the tang, does **not** (`not_decided_xor`): the samples `(0, 0)` and `(1, 1)` give it the same
+  activity and differ in the data bit. No law on the samples is involved.
 * In numbers (`merge_destroys_information`, uniform law): `I(tang ; d) = I(data ; d) = log 2`,
-  `I(d xor n ; d) = 0`.
+  `I(d xor n ; d) = 0`. This is where the uniform noise matters: `d xor n` is then a one-time pad
+  (Shannon 1949). With biased noise the merge still does not decide `d`, but it carries some
+  information about it.
 
 So **the merge function destroys what the tang knew**. Nothing is lost and then recovered: the data
 layer and the merge are incomparable, and the tang lies above both.
@@ -117,17 +120,21 @@ theorem not_decided_xor : ¬ Decided net (lpt (G := xn) 2) P := by
   obtain rfl := le_two hb
   rw [run_2, run_2]; rfl
 
-/-- **The tang of `2` decides every proposition.** Its tips are the two inputs, so two samples with
-the same state at the tang are equal. The merge function `f 2` plays no role. -/
-theorem decided_tang (Q : Set (Bool × Bool)) :
-    Decided net (tang conv_two) Q := by
-  rw [decided_iff_separates]
-  intro ω ω' hω hω' e
+/-- **The tang of `2` tells the four samples apart.** Its tips are the two inputs, so two samples
+with the same state at the tang have the same data bit and the same noise bit. -/
+theorem tang_injective : Function.Injective (obs net (tang conv_two)) := by
+  intro ω ω' e
   have h0 := (obs_eq_iff net ω ω').1 e 0 (tip_le_tang conv_two (by decide))
   have h1 := (obs_eq_iff net ω ω').1 e 1 (tip_le_tang conv_two (by decide))
   rw [run_0, run_0] at h0
   rw [run_1, run_1] at h1
-  exact hω' (Prod.ext h0 h1 ▸ hω)
+  exact Prod.ext h0 h1
+
+/-- **The tang of `2` decides every proposition**, because it tells all the samples apart
+(`decided_of_injective`). The merge function `f 2` plays no role. -/
+theorem decided_tang (Q : Set (Bool × Bool)) :
+    Decided net (tang conv_two) Q :=
+  decided_of_injective net tang_injective Q
 
 /-- **Not vacuous.** `P` is decided at the data layer and at the tang, not at the merge `d xor n`
 below the tang. Nothing is lost and then recovered: deciding only goes up (`decided_mono`), the data

@@ -25,7 +25,7 @@ IGNORE = {"C_X", "D_P", "M_P", "S_X", "S_Y", "W_b", "X_b", "f_b", "w_a", "native
           "fun_prop", "simp_all", "native_decide",
           # fields of a local network `N : Net G Ω`, not global names
           "N.E", "N.W", "N.f", "N.w", "N.ε"}
-FILE_SUFFIXES = (".md", ".py", ".sh", ".lean", ".txt")
+FILE_SUFFIXES = (".md", ".py", ".sh", ".lean", ".txt", ".cff", ".toml", ".yml", ".json")
 OPENS = ("CategoryTheory Γ Γ.XorNet Γ.TipNet Entropy VigneauxSite Graded QLL DoubleNeg Generation NetGeneration "
          "Invariance")
 CITE = re.compile(r"`([A-Za-z_][\w.₀-₉']*)`")

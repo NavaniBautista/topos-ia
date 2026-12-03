@@ -95,7 +95,8 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | X | `X_b` son actividades y `X^w` la pregavilla | el poset X. Las actividades son `E_b`; `X^w` se conserva |
 | G | el grupo `Gₐ` | la red `G : Γ`. El grupo es `K` |
 | tang | en rigor, la flecha `A★ → A` (p. 11) | el punto `A`, como en BB p. 16 |
-| decidir | — | medibilidad: `P` es función de lo que ve `y`. No tiene que ver con computabilidad |
+| decidir | — | medibilidad: `P` es función de lo que ve `y`. No tiene que ver con computabilidad. En aprendizaje automático, una sonda sin restricciones y sin error |
+| estado | un valor de actividad («spaces of states of activity», p. 19) | una clase de muestras que el punto no distingue; en una capa equivale a su actividad (`states_layer`). En aprendizaje por refuerzo, «estado» es otra cosa: el resumen que guarda el agente |
 | `r ≤ s` entre particiones | — | `r` es **más fina** que `s` (convención de Mathlib para `Setoid`) |
 | H | la entropía; también la cohomología `H¹` | la entropía; `H¹` sólo en la sesión 7 |
 
@@ -160,13 +161,27 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | dureza | hardness |
 | asignación suave / dura | soft / hard assignment |
 | teorema del signo | sign theorem |
+| sonda | probe |
+| información utilizable | usable information |
+| plano de información | information plane |
+| separar con margen | separate with a margin |
+| estimador por cubetas | binning estimator |
 
 ## Lecturas en español
 
 * X. Caicedo, *Lógica de los haces de estructuras* (1995): la lectura geométrica de la doble negación que usa
   `ToposIA/DoubleNeg.lean`.
-* J. R. Pérez Buendía (CIMAT Mérida), serie de cursos sobre matemáticas condensadas, entre ellos *Sitios, gavillas y
-  condensación* (Posgrado en Matemáticas UNAM / CIMAT, 2025–2026): sitios y gavillas, en español.
+* J. R. Pérez Buendía (CIMAT Mérida), serie de tres cursos del Posgrado en Matemáticas de la UNAM sobre matemáticas
+  condensadas; el segundo, *Sitios, gavillas y condensación*, trata los sitios de Grothendieck y las categorías de
+  gavillas ([temario del primer curso](https://matematicas.posgrado.unam.mx/wp-content/uploads/2025/07/Perez-Buendia-Rogelio_temario.pdf),
+  2025).
+* J. R. Pérez-Buendía, *El mar que envuelve a las piedras: espacios de Stone, profinitos y su papel en la aritmética
+  contemporánea*, arXiv:2511.21128 (2025). La dualidad de Stone está detrás de la sesión 5: en un conjunto finito,
+  las subálgebras booleanas de `𝒫(Ω)` y las particiones de Ω son lo mismo, y lo que decide un punto (un álgebra)
+  y sus estados (una partición) son dos caras de la misma información.
+* J. A. Alonso Jiménez (Universidad de Sevilla), [Calculemus](https://www.glc.us.es/~jalonso/calculemus/):
+  ejercicios de demostración con Lean 4 y Mathlib, en español, con varias soluciones cada uno. Sirve para practicar
+  Lean antes y durante el seminario.
 * O. Antolín Camarena (Instituto de Matemáticas, UNAM), *A whirlwind tour of the world of (∞,1)-categories*,
   Contemp. Math. 657, AMS, pp. 15–61; arXiv:1303.4669. En inglés; es el contexto de categorías superiores para los
   *stacks* de BB §2–3, que aquí quedan fuera.

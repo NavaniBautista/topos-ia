@@ -140,6 +140,14 @@ theorem decided_of_coarsening {y : X G} {S : Type*} (g : Loc N.f N.w y → S) {P
   rw [h] at hsub
   exact Set.image_eq_empty.1 (Set.subset_empty_iff.1 hsub)
 
+/-- **Without collisions, everything is decided.** If `y` tells all the samples apart, it decides
+every proposition. This is the usual situation of a deterministic network with real activities on
+a finite set of distinct inputs: exact deciding is then trivial, and only coarser states
+(`decided_of_coarsening`) or a law on the samples (`ToposIA.Bridge`) say something. -/
+theorem decided_of_injective {y : X G} (h : Function.Injective (obs N y)) (P : Set Ω) :
+    Decided N y P :=
+  (decided_iff_separates N y P).2 fun _ _ hω hω' e => hω' (h e ▸ hω)
+
 /-- **Undecidedness is an open of the network.** The points of the site that do not decide `P` form
 a lower set of `X`, i.e. an open of the Alexandrov space of the network. By standard topos theory
 the opens are the global truth values of `Sh(X)` (subobjects of the terminal gavilla); that

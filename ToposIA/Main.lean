@@ -62,8 +62,8 @@ samples of a finite type `Ω`) and any probability law `p` on `Ω` (a law forces
 that the gaps are real:
 * `XorNet.nonvacuous`, `XorNet.merge_destroys_information`: on a network with a noise input, the
   tang of the merge decides every proposition (`XorNet.decided_tang`), while the merge `data xor
-  noise` below it does not decide the data bit: information `log 2` at the tang, `0` at the merge
-  (one-time pad). The merge function destroys what the tang knew;
+  noise` below it does not decide the data bit; for the uniform law, information `log 2` at the
+  tang and `0` at the merge (one-time pad). The merge function destroys what the tang knew;
 * `XorNet.synergy`: a label decided by the tang and by neither tip (the canonical example of
   Williams–Beer 2010);
 * `TipNet.tang_not_limit`, `TipNet.tang_to_star_not_surjective`: the tang is not the limit of its

@@ -28,7 +28,8 @@ sesiones 2 y 3. Notación y glosario: [NOTACION.md](NOTACION.md). Instalación: 
 
 * Una **proposición** sobre los datos es un conjunto de muestras `P ⊆ Ω`. El espacio de muestras Ω es finito.
 * **Decidir** es medibilidad: `y` decide `P` cuando `P` es función de lo que ve `y`. No tiene que ver con
-  computabilidad.
+  computabilidad. En el lenguaje del aprendizaje automático es una sonda sin restricciones y sin error: alguna
+  función de la actividad, la que sea, da `P` sin equivocarse.
 * En el poset X, **arriba sabe más**: si `x ≤ y`, lo que ve `x` se calcula a partir de lo que ve `y`.
 
 | Sesión | Tema | Módulos |
@@ -60,8 +61,8 @@ Una muestra es el par `ω = (d, n)`, así que `Ω = Bool × Bool` tiene cuatro m
 abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)
 ```
 
-El ruido es **una entrada más**: una red estocástica es una red determinista con algunas entradas aleatorias. Sin
-ruido y con capas inyectivas, cada capa distingue todas las muestras, y todo lo que sigue sería trivial.
+El ruido es **una entrada más**: una red estocástica es una red determinista con algunas entradas aleatorias. El
+ruido es lo que vuelve interesante a `xn`: sin él, cada capa que depende del dato lo distingue por completo (1.5).
 
 **La red con sus datos** es una estructura con cinco campos (`ToposIA/Data.lean`). Para cada capa se dan un espacio
 de actividades, un espacio de pesos y la función de la capa; luego, los pesos entrenados y las entradas de cada
@@ -130,7 +131,8 @@ theorem decided_tang (Q : Set (Bool × Bool)) :
 
 ### 1.2 La fusión no decide el dato
 
-**Intuición.** Con el ruido uniforme, `d xor n` es un cifrado de un solo uso: ver `d xor n` no dice nada de `d`.
+**Intuición.** La capa 2 ve `d xor n`, y las muestras `(0,0)` y `(1,1)` le dan la misma actividad, 0, con datos
+distintos. Esa colisión basta para no decidir; no interviene ninguna probabilidad.
 
 **Enunciado.** La capa 0 y la tang deciden `P`; la capa 2 no.
 
@@ -146,8 +148,9 @@ theorem nonvacuous :
 
 ### 1.3 En números
 
-**Intuición.** Con la ley uniforme, la información sobre el dato es `log 2` nats, es decir, un bit, donde se ve el
-dato, y `0` en la fusión.
+**Intuición.** Con el ruido uniforme, `d xor n` es un cifrado de un solo uso (Shannon, 1949): ver `d xor n` no dice
+nada de `d`. La información sobre el dato es `log 2` nats, es decir, un bit, donde se ve el dato, y `0` en la
+fusión.
 
 **Enunciado.** Sea `I(y ; P)` la información mutua entre los estados de `y` y la etiqueta de `P`, con la ley uniforme
 en las cuatro muestras. Entonces la capa 2 está debajo de la tang, `I(0 ; P) = I(tang ; P) = log 2` e
@@ -162,8 +165,9 @@ theorem merge_destroys_information : lpt (G := xn) 2 ≤ tang conv_two ∧ info 
     info (tang conv_two) = log 2 ∧ info (lpt 2) = 0 ∧ 0 < log (2 : ℝ)
 ```
 
-> **Lo que NO dice.** Habla de la ley uniforme y nada más. Con un ruido sesgado, `d xor n` sí deja pasar algo de
-> información sobre `d`; es fácil de comprobar a mano, pero no está en Lean.
+> **Lo que NO dice.** Habla de la ley uniforme y nada más. Con un ruido sesgado, `d xor n` sigue sin decidir `d`,
+> pero deja pasar algo de información sobre él: `log 2 − h(1/4) ≈ 0.131` nats si la probabilidad de `n = 1` es
+> `1/4`, donde `h` es la entropía binaria. Lo calcula el laboratorio de la sesión 1; no está en Lean.
 
 ### 1.4 Sinergia
 
@@ -183,7 +187,40 @@ theorem synergy :
 > **Lo que NO dice.** No es un fenómeno nuevo: es el ejemplo canónico de **sinergia** en la descomposición de la
 > información de Williams y Beer (2010).
 
+### 1.5 ¿Y en una red real?
+
+**Intuición.** Decidir es exacto: basta una colisión para no decidir. Eso tiene dos extremos triviales.
+
+* **Sin colisiones, todo se decide.** Una capa que distingue todas las muestras decide toda proposición. Es la
+  situación habitual de una red determinista con actividades reales en un conjunto finito de entradas distintas:
+  con pesos genéricos y activaciones estrictamente monótonas, como tanh, dos entradas distintas no dan la misma
+  actividad.
+* **Con ruido de soporte completo, nada se decide.** Si a la actividad se le suma un ruido gaussiano, cualquier
+  actividad es posible desde cualquier dato, y ninguna proposición no trivial sobre el dato queda decidida. Esto
+  queda fuera de la biblioteca, donde Ω es finito.
+
+Lo interesante está en medio: actividades discretas o cuantizadas, ruido finito o acotado, y estados agrupados
+(k-medias; `decided_of_coarsening`, sesión 5). Con un ruido acotado, por ejemplo una perturbación de tamaño `ε` de
+la entrada, decidir `P` es separar con margen: ninguna entrada perturbada de `P` se ve igual que una de `¬P`.
+
+**Enunciado.** Si `y` distingue todas las muestras, `y` decide toda proposición. En `xn`, la tang distingue las
+cuatro muestras (`XorNet.tang_injective`), y por eso decide todo (1.1).
+
+```lean
+theorem decided_of_injective {y : X G} (h : Function.Injective (obs N y)) (P : Set Ω) :
+    Decided N y P
+```
+
+> **Lo que NO dice.** No dice que las redes reales sean inyectivas: con ReLU puede haber colisiones, en las zonas en
+> que todas las neuronas de una capa se apagan. Dice que, sin colisiones en los datos que uno tiene, decidir ya no
+> distingue nada. La información (sesión 7) tiene el mismo problema: en una red determinista, la información mutua
+> entre la entrada y una capa es constante si los datos son discretos e infinita si son continuos, y los
+> estimadores por cubetas miden en realidad el agrupamiento (Saxe et al. 2018; Goldfeld et al. 2019).
+
 **Ejercicio estrella.** Los estados de cada capa de `xn`, a mano y en Lean.
+
+**Lecturas.** Sondas: Alain y Bengio (2016); Belinkov (2022). Sinergia: Williams y Beer (2010). El debate sobre el
+plano de información: Tishby y Zaslavsky (2015); Saxe et al. (2018); Goldfeld et al. (2019).
 
 ---
 
@@ -504,8 +541,10 @@ theorem decided_of_coarsening {y : X G} {S : Type*} (g : Loc N.f N.w y → S) {P
     (h : Graded.mixed (g ∘ obs N y) P = ∅) : Decided N y P
 ```
 
-> **Lo que NO dice.** La monotonía no vale para agrupamientos arbitrarios hechos en cada capa por separado. Sólo
-> vale para agrupamientos que son función de lo que ve la capa.
+> **Lo que NO dice.** No dice que los agrupamientos sean monótonos: si cada capa se agrupa por separado, lo que
+> deciden los grupos de `x` puede no decidirlo los grupos de `y ≥ x`. Lo único seguro es la dirección del
+> enunciado: lo que deciden los grupos de una capa lo decide la capa. Los estimadores de información por cubetas
+> trabajan con agrupamientos así, y por eso miden agrupamiento más que información (Goldfeld et al. 2019).
 
 **Ejercicio estrella.** `decided_of_coarsening` con k-medias.
 
@@ -609,6 +648,12 @@ theorem mutualInfo_monotone {p : Ω → ℝ} (hp : IsLaw p) (L : Setoid Ω) {x y
     mutualInfo p (states N x) L ≤ mutualInfo p (states N y) L
 ```
 
+> **Lo que NO dice.** La información de Shannon mide lo que está disponible, no lo que es fácil de extraer. Con un
+> observador acotado, por ejemplo un clasificador lineal, una capa de abajo puede volver *utilizable* lo que la de
+> arriba sólo tenía enredado: el cómputo crea información utilizable, y entonces la monotonía deja de valer (Xu et
+> al. 2020). Por la misma razón, una sonda sin restricciones sólo encuentra en una capa lo que ya estaba en la
+> entrada (Pimentel et al. 2020).
+
 ### 7.4 Decidir es tener información completa
 
 **Enunciado.** Si `y` decide `P`, entonces `I(y ; P) = H(P)`. Si además la ley carga todas las muestras, vale el
@@ -676,6 +721,11 @@ theorem finrank_invWeights {F : Type*} [Field F] [Finite α] [Finite β] :
 theorem translation_invariant_iff_conv {A S : Type*} [AddGroup A] (W : A → A → S) :
     (∀ t y x, W (t + y) (t + x) = W y x) ↔ ∃ k : A → S, ∀ y x, W y x = k (-x + y)
 ```
+
+> **Lo que NO dice.** Nada nuevo para el aprendizaje automático: son las versiones finitas de dos resultados
+> conocidos, los pesos compartidos por órbitas (Ravanbakhsh, Schneider y Póczos, 2017) y «equivariante es
+> convolución» (Kondor y Trivedi, 2018, para grupos compactos). Aquí están demostrados en Lean, en el mismo marco que
+> la lógica y la información.
 
 ### 8.3 Redes equivariantes
 
@@ -821,5 +871,22 @@ Los ejemplos `xn` y `tn` muestran que los enunciados no son vacíos y que los hu
   and Verification*, arXiv:2605.13845v2.
 * P. L. Williams y R. D. Beer, *Nonnegative decomposition of multivariate information*, arXiv:1004.2515 (2010).
 * X. Caicedo, *Lógica de los haces de estructuras* (1995).
+* C. E. Shannon, *Communication theory of secrecy systems*, Bell System Technical Journal 28 (1949) 656–715.
+* G. Alain y Y. Bengio, *Understanding intermediate layers using linear classifier probes*, arXiv:1610.01644 (2016).
+* Y. Belinkov, *Probing classifiers: promises, shortcomings, and advances*, Computational Linguistics 48 (2022).
+* T. Pimentel, J. Valvoda, R. H. Maudslay, R. Zmigrod, A. Williams y R. Cotterell, *Information-theoretic probing for
+  linguistic structure*, ACL 2020, pp. 4609–4622.
+* Y. Xu, S. Zhao, J. Song, R. Stewart y S. Ermon, *A theory of usable information under computational constraints*,
+  ICLR 2020, arXiv:2002.10689.
+* N. Tishby y N. Zaslavsky, *Deep learning and the information bottleneck principle*, arXiv:1503.02406 (2015).
+* R. Shwartz-Ziv y N. Tishby, *Opening the black box of deep neural networks via information*, arXiv:1703.00810
+  (2017).
+* A. M. Saxe et al., *On the information bottleneck theory of deep learning*, ICLR 2018; J. Stat. Mech. (2019)
+  124020.
+* Z. Goldfeld et al., *Estimating information flow in deep neural networks*, ICML 2019, PMLR 97, pp. 2299–2308.
+* S. Ravanbakhsh, J. Schneider y B. Póczos, *Equivariance through parameter-sharing*, ICML 2017, PMLR 70,
+  pp. 2892–2901.
+* R. Kondor y S. Trivedi, *On the generalization of equivariance and convolution in neural networks to the action of
+  compact groups*, ICML 2018, arXiv:1802.03690.
 
 Lecturas en español: ver [NOTACION.md](NOTACION.md#lecturas-en-español).
