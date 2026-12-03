@@ -18,8 +18,8 @@ fibre `F_U`.
   presheaves on `C` has, at `1`, the three sieves `∅`, `⟨0 → 1⟩` and `⊤` (`three_sieves`). Since
   classifiers are unique up to isomorphism, (2.12) is not the classifier. Sieves on `(U, ξ)` contain
   morphisms from other fibres, which the `Ω_U` do not see.
-* **Correction** (`prop_2_1_corrected`). The classifier of `E` is the presheaf of sieves of the total
-  category `∇F` (Mathlib's `Presheaf.classifier`).
+* **Correction** (`prop_2_1_corrected`). The classifier of `E` is the presheaf of sieves of the
+  total category `∇F` (Mathlib's `Presheaf.classifier`).
 * The reading of (2.12) was checked on the rendered p. 24: `A(U, ξ) = A_U(ξ)` (2.5).
 -/
 
@@ -54,8 +54,9 @@ theorem point_sieves (S : Sieve (⟨()⟩ : Discrete Unit)) : S = ⊥ ∨ S = �
     have : f = 𝟙 _ := Subsingleton.elim _ _
     exact this ▸ hf
 
-/-- **Erratum, Prop 2.1**: for the trivial stack over `0 → 1`, the presheaf (2.12), constant `{⊤, ⊥}`,
-is not isomorphic to the subobject classifier of the presheaf topos (the presheaf of sieves). -/
+/-- **Erratum, Prop 2.1**: for the trivial stack over `0 → 1`, the presheaf (2.12), constant
+`{⊤, ⊥}`, is not isomorphic to the subobject classifier of the presheaf topos (the presheaf of
+sieves). -/
 theorem prop_2_1_false :
     IsEmpty ((Functor.const (Fin 2)ᵒᵖ).obj Bool ≅ Functor.sieves (Fin 2)) := ⟨fun i => by
   let f : Sieve (1 : Fin 2) ≃ Bool := (i.app (op 1)).toEquiv.symm

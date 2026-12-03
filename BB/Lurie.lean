@@ -8,26 +8,27 @@ import Mathlib
 /-!
 # Belfiore–Bennequin §2.4, Lemmas 2.5–2.7: fibrant objects of the injective (left Lurie) structure
 
-For `M = Set` and three small categories `C`, the paper characterizes the fibrant objects of the left
-Lurie model structure on `Set^{Cᵒᵖ}`. Its proofs show that `F` is fibrant iff every morphism `H → F`
-extends along every morphism `H → H'` that is injective in each component (the trivial cofibrations
-used in the proofs). That extension property is what is formalized here (`Fibrant`).
+For `M = Set` and three small categories `C`, the paper characterizes the fibrant objects of the
+left Lurie model structure on `Set^{Cᵒᵖ}`. Its proofs show that `F` is fibrant iff every morphism
+`H → F` extends along every morphism `H → H'` that is injective in each component (the trivial
+cofibrations used in the proofs). That extension property is what is formalized here (`Fibrant`).
 
 * **Lemma 2.5** (`lemma_2_5`), `C = (1 → 0)`, `F : F₀ → F₁` (the topos of Shadoks): fibrant iff
   `F₀ ≠ ∅` and `f` is surjective.
-* **Lemma 2.6** (`lemma_2_6`), confluence `1 → 0 ← 2`, `F = (f₁ : F₀ → F₁, f₂ : F₀ → F₂)`: fibrant iff
-  `F₀ ≠ ∅` and `(f₁, f₂) : F₀ → F₁ × F₂` is surjective.
-* **Lemma 2.7** (`lemma_2_7`), divergence `1 ← 0 → 2`, `F = (f₁ : F₁ → F₀, f₂ : F₂ → F₀)`: fibrant iff
-  `F₀ ≠ ∅` and `f₁`, `f₂` are surjective.
+* **Lemma 2.6** (`lemma_2_6`), confluence `1 → 0 ← 2`, `F = (f₁ : F₀ → F₁, f₂ : F₀ → F₂)`: fibrant
+  iff `F₀ ≠ ∅` and `(f₁, f₂) : F₀ → F₁ × F₂` is surjective.
+* **Lemma 2.7** (`lemma_2_7`), divergence `1 ← 0 → 2`, `F = (f₁ : F₁ → F₀, f₂ : F₂ → F₀)`: fibrant
+  iff `F₀ ≠ ∅` and `f₁`, `f₂` are surjective.
 
 Lemma 2.5 states the condition `F₀ ≠ ∅`. Lemmas 2.6 and 2.7 omit it, but it is necessary: take
 `H = ∅`, `H' = point`. Without it the empty diagram would be fibrant.
 -/
 
-open Function Classical
+open Function
 
 namespace Lurie
 
+open scoped Classical in
 /-- Extend `u : α → γ` along an injection `η : α → β`, with default values `d` off the image. -/
 noncomputable def extend {α β γ : Type*} (η : α → β) (u : α → γ) (d : β → γ) (b : β) : γ :=
   if h : ∃ a, η a = b then u h.choose else d b
@@ -102,7 +103,8 @@ theorem lemma_2_6 (F : Conf) :
       (fun x => x.elim) (fun x => x.elim) (fun x => x.elim)
       ⟨Empty.elim, Empty.elim, Empty.elim, fun x => x.elim, fun x => x.elim⟩
     refine ⟨⟨u'.f₀ ()⟩, fun ⟨z₁, z₂⟩ => ?_⟩
-    obtain ⟨u', -, h₁, h₂⟩ := h ⟨Empty, Unit, Unit, Empty.elim, Empty.elim⟩ ⟨Unit, Unit, Unit, id, id⟩
+    obtain ⟨u', -, h₁, h₂⟩ :=
+        h ⟨Empty, Unit, Unit, Empty.elim, Empty.elim⟩ ⟨Unit, Unit, Unit, id, id⟩
       ⟨Empty.elim, id, id, fun x => x.elim, fun x => x.elim⟩ (fun x => x.elim) injective_id
       injective_id ⟨Empty.elim, fun _ => z₁, fun _ => z₂, fun x => x.elim, fun x => x.elim⟩
     exact ⟨u'.f₀ (), Prod.ext ((u'.c₁ ()).trans (h₁ ())) ((u'.c₂ ()).trans (h₂ ()))⟩

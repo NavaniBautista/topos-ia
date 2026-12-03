@@ -62,7 +62,8 @@ lemma neg_sq {u : ℝ} (hu : u < 0) : ∃ s > 0, u = -3 * s ^ 2 :=
 /-- Far away, `P` has the sign of `z³`. -/
 lemma P_pos {u v R : ℝ} (hR : 1 + |u| + |v| ≤ R) : 0 < P u v R ∧ P u v (-R) < 0 := by
   have := abs_nonneg u; have := abs_nonneg v
-  have : |u| * R + |v| < R ^ 3 := by nlinarith [mul_le_mul_of_nonneg_left hR (by linarith : (0:ℝ) ≤ R)]
+  have : |u| * R + |v| < R ^ 3 := by
+    nlinarith [mul_le_mul_of_nonneg_left hR (by linarith : (0:ℝ) ≤ R)]
   unfold P; constructor <;> nlinarith [le_abs_self u, neg_abs_le u, le_abs_self v, neg_abs_le v]
 
 lemma root_between {u v a b : ℝ} (hab : a ≤ b) (h : P u v a < 0) (h' : 0 < P u v b) :
@@ -81,7 +82,8 @@ lemma three_roots {u v : ℝ} (h : Δ u v < 0) : (roots u v).ncard = 3 := by
   have hm : 0 < P (-3 * s ^ 2) v (-s) := by unfold P; nlinarith [neg_abs_le v]
   have hp : P (-3 * s ^ 2) v s < 0 := by unfold P; nlinarith [le_abs_self v]
   have := abs_nonneg (-3 * s ^ 2); have := abs_nonneg v
-  obtain ⟨hR, hR'⟩ := P_pos (u := -3 * s ^ 2) (v := v) (R := 1 + |-3 * s ^ 2| + |v| + s) (by linarith)
+  obtain ⟨hR, hR'⟩ :=
+      P_pos (u := -3 * s ^ 2) (v := v) (R := 1 + |-3 * s ^ 2| + |v| + s) (by linarith)
   obtain ⟨a, ⟨-, ha⟩, ha0⟩ := root_between (by linarith) hR' hm
   obtain ⟨b, ⟨hb, hb'⟩, hb0⟩ := root_between' (by linarith) hm hp
   obtain ⟨c, ⟨hc, -⟩, hc0⟩ := root_between (by linarith) hp hR
@@ -108,7 +110,8 @@ lemma on_Δ {u v : ℝ} (h : Δ u v = 0) : (roots u v).ncard = if u = 0 then 1 e
     exact ncard_eq_one.2 ⟨0, by ext; simp [roots, P]⟩
   have hv : v ≠ 0 := by rintro rfl; exact hu (by simpa using h)
   have h1 : P u v (3 * v / u) = 0 := by
-    rw [show P u v (3 * v / u) = v * (4 * u ^ 3 + 27 * v ^ 2) / u ^ 3 by unfold P; field_simp; ring, h]
+    rw [show P u v (3 * v / u) = v * (4 * u ^ 3 + 27 * v ^ 2) / u ^ 3
+        by unfold P; field_simp; ring, h]
     simp
   have h2 : P u v (-(3 * v) / (2 * u)) = 0 := by
     rw [show P u v (-(3 * v) / (2 * u)) = -v * (4 * u ^ 3 + 27 * v ^ 2) / (8 * u ^ 3) by

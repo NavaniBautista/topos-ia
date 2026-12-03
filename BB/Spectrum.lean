@@ -16,18 +16,18 @@ formalized. **Example I** of the paper is:
   `{β < α}`. It has exactly two points, the generic point `⊥` and the closed point `𝔪`, and
   `⊥ ⤳ 𝔪` in the Zariski topology.
 * `shadoks_powerSeries`: in particular `Spec k[[x]]`, the paper's example.
-* `specProd`, `Realizable.sum`: `Spec(R × S) ≃o Spec R ⊕ Spec S`. Realizable posets contain the point
-  (`realizable_unit`) and the Shadoks (`realizable_shadoks`), and are closed under disjoint unions.
-  Hence every finite disjoint union of single layers and Shadoks pairs is a prime spectrum. Longer
-  chains need valuation rings of higher rank (Lewis 1973), which are not formalized.
+* `specProd`, `Realizable.sum`: `Spec(R × S) ≃o Spec R ⊕ Spec S`. Realizable posets contain the
+  point (`realizable_unit`) and the Shadoks (`realizable_shadoks`), and are closed under disjoint
+  unions. Hence every finite disjoint union of single layers and Shadoks pairs is a prime spectrum.
+  Longer chains need valuation rings of higher rank (Lewis 1973), which are not formalized.
 -/
 
 open IsLocalRing
 
 namespace Spectrum
 
-/-- **Prop B.1, Example I**: the spectrum of a DVR is the two-point poset of Shadoks: a generic point
-specializing to a closed point, and nothing else. -/
+/-- **Prop B.1, Example I**: the spectrum of a DVR is the two-point poset of Shadoks: a generic
+point specializing to a closed point, and nothing else. -/
 theorem shadoks (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] :
     ∃ p q : PrimeSpectrum R, p < q ∧ p ⤳ q ∧ ∀ x : PrimeSpectrum R, x = p ∨ x = q := by
   let p : PrimeSpectrum R := ⟨⊥, Ideal.isPrime_bot⟩
@@ -49,8 +49,8 @@ theorem shadoks_powerSeries (k : Type*) [Field k] :
   shadoks _
 
 /-- **Prop B.1, closure under disjoint unions**: `Spec(R × S)` is the disjoint union (as a poset) of
-`Spec R` and `Spec S`. So the posets realized as prime spectra (Example I and points) are closed under
-finite disjoint unions, e.g. forests of Shadoks and isolated layers. -/
+`Spec R` and `Spec S`. So the posets realized as prime spectra (Example I and points) are closed
+under finite disjoint unions, e.g. forests of Shadoks and isolated layers. -/
 noncomputable def specProd (R S : Type*) [CommRing R] [CommRing S] :
     PrimeSpectrum (R × S) ≃o PrimeSpectrum R ⊕ PrimeSpectrum S :=
   OrderIso.symm
@@ -66,10 +66,12 @@ noncomputable def specProd (R S : Type*) [CommRing R] [CommRing S] :
           exact ((Ideal.mem_prod _ _).1 (h (x := (x, 0))
             ((Ideal.mem_prod _ _).2 ⟨hx, Submodule.mem_top⟩))).1
         · intro h
-          exact b.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 ((Ideal.mem_prod _ _).1 (h (x := (0, 1))
+          exact b.isPrime.ne_top
+              ((Ideal.eq_top_iff_one _).2 ((Ideal.mem_prod _ _).1 (h (x := (0, 1))
             ((Ideal.mem_prod _ _).2 ⟨a.asIdeal.zero_mem, Submodule.mem_top⟩))).2)
         · intro h
-          exact b.isPrime.ne_top ((Ideal.eq_top_iff_one _).2 ((Ideal.mem_prod _ _).1 (h (x := (1, 0))
+          exact b.isPrime.ne_top
+              ((Ideal.eq_top_iff_one _).2 ((Ideal.mem_prod _ _).1 (h (x := (1, 0))
             ((Ideal.mem_prod _ _).2 ⟨Submodule.mem_top, a.asIdeal.zero_mem⟩))).1)
         · refine ⟨fun h x hx => ?_, fun h p hp => (Ideal.mem_prod _ _).2
             ⟨Submodule.mem_top, h ((Ideal.mem_prod _ _).1 hp).2⟩⟩

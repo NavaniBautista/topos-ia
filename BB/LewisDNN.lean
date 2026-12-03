@@ -23,7 +23,7 @@ of fields). Ingredients:
   - `ℚ[X]` localized at `r` points, a semilocal domain realizing the *fan*: one generic point below
     `r` closed points.
 * `resblock` and `inception`: the posets of a residual block and of an inception module, computed by
-  `order` on the fork graph (`tests/fork.py`), are prime spectra.
+  `scripts/fork.py` (`Net(n, edges).le`), are prime spectra.
 -/
 
 open IsLocalRing PowerSeries
@@ -70,7 +70,8 @@ instance : PartialOrder (GlueP X m Y z) where
     · exact (h₁ : False).elim
     · exact congrArg GlueP.inr (le_antisymm (α := Y) h₁ h₂)
 
-instance [DecidableEq X] [DecidableRel (· ≤ · : X → X → Prop)] [DecidableRel (· ≤ · : Y → Y → Prop)] :
+instance [DecidableEq X] [DecidableRel (· ≤ · : X → X → Prop)]
+    [DecidableRel (· ≤ · : Y → Y → Prop)] :
     DecidableRel (· ≤ · : GlueP X m Y z → GlueP X m Y z → Prop)
   | .inl a, .inl b => inferInstanceAs (Decidable (a.1 ≤ b.1))
   | .inr a, .inr b => inferInstanceAs (Decidable (a ≤ b))
@@ -111,7 +112,7 @@ def congr {X' Y' : Type} [PartialOrder X'] [PartialOrder Y'] {m' : Fin r → X'}
   map_rel_iff' {a b} := by
     rcases a with a | a <;> rcases b with b | b
     · exact φ.le_iff_le
-    · show (∃ j, φ a.1 ≤ m' j ∧ z' j ≤ ψ b) ↔ ∃ j, a.1 ≤ m j ∧ z j ≤ b
+    · change (∃ j, φ a.1 ≤ m' j ∧ z' j ≤ ψ b) ↔ ∃ j, a.1 ≤ m j ∧ z j ≤ b
       simp only [← hm, ← hz, φ.le_iff_le, ψ.le_iff_le]
     · exact Iff.rfl
     · exact ψ.le_iff_le
@@ -149,7 +150,8 @@ section GlueRz
 variable {X Y : Type} [PartialOrder X] [PartialOrder Y]
 
 /-- `Glue f g ≃o GlueP (Spec A) (pt f) (Spec B) (pt g)` (same carrier, same order). -/
-def glueEquivP {A B : Type} [CommRing A] [CommRing B] (f : A →+* (Fin r → k)) (g : B →+* (Fin r → k)) :
+def glueEquivP {A B : Type} [CommRing A] [CommRing B] (f : A →+* (Fin r → k))
+    (g : B →+* (Fin r → k)) :
     Glue f g ≃o GlueP (PrimeSpectrum A) (pt f) (PrimeSpectrum B) (pt g) where
   toFun
     | .inl Q => .inl ⟨Q.1, fun j h => Q.2 j (congrArg PrimeSpectrum.asIdeal h)⟩
@@ -182,9 +184,10 @@ lemma Rz.glue_marks (RA : Rz X) (RB : Rz Y) {m : Fin r → X} {z : Fin r → Y}
     (RA.glue RB hf hg).Marks (h.comp (p₂ f g)) (fun j => .inr (z' j)) := by
   intro j
   have e : pt (h.comp (p₂ f g)) j = PrimeSpectrum.comap (p₂ f g) (pt h j) := PrimeSpectrum.ext rfl
-  show GlueP.congr RA.φ RB.φ hf.2 hg (glueEquivP f g (Lewis.glue hf.1 (pt (h.comp (p₂ f g)) j))) = _
+  change GlueP.congr RA.φ RB.φ hf.2 hg
+      (glueEquivP f g (Lewis.glue hf.1 (pt (h.comp (p₂ f g)) j))) = _
   rw [e, glue_comap₂]
-  show GlueP.inr (RB.φ (pt h j)) = _
+  change GlueP.inr (RB.φ (pt h j)) = _
   rw [hh j]
 
 /-- Closings of the `B`-side survive the gluing. -/
@@ -199,15 +202,17 @@ lemma Rz.glue_closes (RA : Rz X) (RB : Rz Y) {m : Fin r → X} {z : Fin r → Y}
 def sel {B : Type} [CommRing B] (g : B →+* (Fin r → k)) (j : Fin r) : B →+* (Fin 1 → k) :=
   (RingHom.pi fun _ => Pi.evalRingHom (fun _ => k) j).comp g
 
-lemma Rz.Marks.sel {R : Rz Y} {g : R.B →+* (Fin r → k)} {z : Fin r → Y} (h : R.Marks g z) (j : Fin r) :
-    R.Marks (Lewis.sel g j) (fun _ => z j) := fun _ => (congrArg R.φ (PrimeSpectrum.ext rfl)).trans (h j)
+lemma Rz.Marks.sel {R : Rz Y} {g : R.B →+* (Fin r → k)} {z : Fin r → Y}
+    (h : R.Marks g z) (j : Fin r) :
+    R.Marks (Lewis.sel g j) (fun _ => z j) := fun _ =>
+        (congrArg R.φ (PrimeSpectrum.ext rfl)).trans (h j)
 
 lemma Rz.Closes.sel {R : Rz Y} {g : R.B →+* (Fin r → k)} {z : Fin r → Y} (h : R.Closes g z)
     (j : Fin r) : R.Closes (Lewis.sel g j) (fun _ => z j) :=
   ⟨fun v => by
     obtain ⟨b, hb⟩ := h.1 (fun _ => v 0)
     refine ⟨b, funext fun i => ?_⟩
-    show (g b) j = v i
+    change (g b) j = v i
     fin_cases i
     exact congrFun hb j, h.2.sel j⟩
 
@@ -224,7 +229,10 @@ noncomputable def dvrRz (K : Type) [Field K] : Rz (Fin 2) where
     (by
       intro a b
       have hm := ps_ker_ne_bot K
-      fin_cases a <;> fin_cases b <;> simp [← PrimeSpectrum.asIdeal_le_asIdeal, closedPt]
+      fin_cases a <;> fin_cases
+          b <;> simp only [Fin.mk_one, Fin.isValue, one_ne_zero, ↓reduceIte, closedPt, Fin.zero_eta,
+          ← PrimeSpectrum.asIdeal_le_asIdeal, le_bot_iff, nonpos_iff_eq_zero, iff_false, ne_eq,
+          Std.le_refl, bot_le, zero_le]
       exact fun h => hm h)
     (by
       intro P
@@ -238,12 +246,12 @@ noncomputable def dvrRes (K : Type) [Field K] : (dvrRz K).B →+* (Fin 1 → K) 
 
 lemma dvr_closes (K : Type) [Field K] : (dvrRz K).Closes (dvrRes K) (fun _ => 1) := by
   refine ⟨fun v => ⟨C (v 0), funext fun i => ?_⟩, fun j => ?_⟩
-  · show constantCoeff (C (v 0)) = v i
+  · change constantCoeff (C (v 0)) = v i
     fin_cases i; simp
   have e : pt (dvrRes K) j = closedPt (constantCoeff : K⟦X⟧ →+* K) := PrimeSpectrum.ext rfl
   rw [e]
   refine (OrderIso.symm_apply_eq _).2 ?_
-  show closedPt _ = (if (1 : Fin 2) = 0 then (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum K⟦X⟧)
+  change closedPt _ = (if (1 : Fin 2) = 0 then (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum K⟦X⟧)
     else closedPt (constantCoeff : K⟦X⟧ →+* K))
   exact (if_neg (by decide)).symm
 
@@ -332,7 +340,8 @@ noncomputable def ρ : Sr K r →+* (Fin r → K) :=
     Pi.isUnit_iff.2 fun j => isUnit_iff_ne_zero.2 ((mem_Mr K r).1 y.2 j)
 
 omit [NeZero r] in
-lemma ρ_alg (p : K[X]) : ρ K r (algebraMap K[X] (Sr K r) p) = evAll K r p := IsLocalization.lift_eq _ _
+lemma ρ_alg (p : K[X]) :
+    ρ K r (algebraMap K[X] (Sr K r) p) = evAll K r p := IsLocalization.lift_eq _ _
 
 omit [NeZero r] in
 lemma ρ_surj : Function.Surjective (ρ K r) := by
@@ -353,13 +362,14 @@ omit [NeZero r] in
 lemma under_pt (j : Fin r) :
     (pt (ρ K r) j).asIdeal.under K[X] = RingHom.ker (evalRingHom ((j : ℕ) : K)) := by
   ext p
-  show ρ K r (algebraMap _ _ p) j = 0 ↔ _
+  change ρ K r (algebraMap _ _ p) j = 0 ↔ _
   rw [ρ_alg]; rfl
 
 omit [NeZero r] in
 lemma Xsub_mem (j : Fin r) :
-    algebraMap K[X] (Sr K r) (Polynomial.X - Polynomial.C ((j : ℕ) : K)) ∈ (pt (ρ K r) j).asIdeal := by
-  show ρ K r _ j = 0
+    algebraMap K[X] (Sr K r) (Polynomial.X - Polynomial.C ((j : ℕ) : K)) ∈
+    (pt (ρ K r) j).asIdeal := by
+  change ρ K r _ j = 0
   rw [ρ_alg]; simp [evAll]
 
 lemma pt_ne_bot (j : Fin r) : (pt (ρ K r) j).asIdeal ≠ ⊥ := fun h => by
@@ -377,10 +387,11 @@ lemma ψfan_le (a b : Fan r) : ψfan K r a ≤ ψfan K r b ↔ a ≤ b := by
   · exact iff_of_true le_rfl trivial
   · exact iff_of_true (show (⊥ : Ideal (Sr K r)) ≤ _ from bot_le) trivial
   · exact iff_of_false (fun h => pt_ne_bot K r i (le_bot_iff.1 h)) id
-  · show _ ↔ i = j
+  · change _ ↔ i = j
     constructor
     · intro h
-      have hx : ρ K r (algebraMap K[X] (Sr K r) (Polynomial.X - Polynomial.C ((i : ℕ) : K))) j = 0 :=
+      have hx :
+          ρ K r (algebraMap K[X] (Sr K r) (Polynomial.X - Polynomial.C ((i : ℕ) : K))) j = 0 :=
         h (Xsub_mem K r i)
       rw [ρ_alg] at hx
       simp only [evAll, RingHom.pi_apply, coe_evalRingHom, eval_sub, eval_X, eval_C,
@@ -401,7 +412,7 @@ lemma ψfan_surj : Function.Surjective (ψfan K r) := by
     intro h
     apply hP
     rw [← IsLocalization.map_under (Mr K r) (Sr K r) P.asIdeal]
-    show Ideal.map _ p = ⊥
+    change Ideal.map _ p = ⊥
     rw [h, Ideal.map_bot]
   -- prime avoidance: `p ⊆ ⋃ⱼ ker evⱼ`
   have hcov : (p : Set K[X]) ⊆ ⋃ j ∈ (↑(Finset.univ : Finset (Fin r)) : Set (Fin r)),
@@ -417,7 +428,7 @@ lemma ψfan_surj : Function.Surjective (ψfan K r) := by
   have hpj : p = RingHom.ker (evalRingHom ((j : ℕ) : K)) :=
     (IsPrime.to_maximal_ideal hp_ne).eq_of_le (RingHom.ker_isPrime _).ne_top hj
   refine ⟨.pt j, PrimeSpectrum.ext ?_⟩
-  show (pt (ρ K r) j).asIdeal = P.asIdeal
+  change (pt (ρ K r) j).asIdeal = P.asIdeal
   rw [← IsLocalization.map_under (Mr K r) (Sr K r) P.asIdeal,
     ← IsLocalization.map_under (Mr K r) (Sr K r) (pt (ρ K r) j).asIdeal, under_pt]
   exact congrArg _ hpj.symm
@@ -438,7 +449,7 @@ noncomputable def genMark : (fanRz K r).B →+* (Fin 1 → FractionRing (Sr K r)
 lemma fan_gen : (fanRz K r).Marks (genMark K r) (fun _ => .bot) := fun _ => by
   have e : pt (genMark K r) 0 = ψfan K r .bot := PrimeSpectrum.ext <| by
     ext x
-    show algebraMap (Sr K r) (FractionRing (Sr K r)) x = 0 ↔ x = 0
+    change algebraMap (Sr K r) (FractionRing (Sr K r)) x = 0 ↔ x = 0
     exact (IsFractionRing.injective (Sr K r) (FractionRing (Sr K r))).eq_iff' (map_zero _)
   have h0 : (fun _ : Fin 1 => (0 : Fin 1)) = id := funext fun i => Subsingleton.elim _ _
   rw [show pt (genMark K r) _ = pt (genMark K r) 0 from congrArg _ (Subsingleton.elim _ _), e]
@@ -452,7 +463,7 @@ end Semilocal
 structure FinPoset (n : ℕ) where
   le : Fin n → Fin n → Bool
 
-/-- The poset of a residual block (`tests/fork.py`, `fork(4, [(0,1),(1,2),(2,3),(1,3)])`):
+/-- The poset of a residual block (`Net(4, [(0,1),(1,2),(2,3),(1,3)])` in `scripts/fork.py`):
 `0 = orig 0`, `1 = orig 1`, `2 = orig 2`, `3 = orig 3`, `4 = tang 3`. Its covers are
 `1 < 0`, `2 < 1`, `1 < 4`, `3 < 4`: layer `1` lies below the two maximal layers `0` and `4`. -/
 def Res := Fin 5
@@ -463,17 +474,19 @@ def resLe : Fin 5 → Fin 5 → Bool := fun a b =>
 
 instance : PartialOrder Res where
   le a b := resLe a b = true
-  le_refl := by show ∀ a : Fin 5, resLe a a = true; decide
-  le_trans := by show ∀ a b c : Fin 5, resLe a b = true → resLe b c = true → resLe a c = true; decide
-  le_antisymm := by show ∀ a b : Fin 5, resLe a b = true → resLe b a = true → a = b; decide
+  le_refl := by change ∀ a : Fin 5, resLe a a = true; decide
+  le_trans := by
+    change ∀ a b c : Fin 5, resLe a b = true → resLe b c = true → resLe a c = true; decide
+  le_antisymm := by change ∀ a b : Fin 5, resLe a b = true → resLe b a = true → a = b; decide
 
 instance : DecidableRel (· ≤ · : Res → Res → Prop) := fun a b =>
   inferInstanceAs (Decidable (resLe a b = true))
 instance : Fintype Res := inferInstanceAs (Fintype (Fin 5))
 instance : DecidableEq Res := inferInstanceAs (DecidableEq (Fin 5))
 
-/-- The poset of an inception module (`fork(5, [(0,1),(0,2),(0,3),(1,4),(2,4),(3,4)])`):
-`0..4 = orig 0..4`, `5 = tang 4`. Branches `1, 2, 3` each lie below both maximal layers `0` and `5`. -/
+/-- The poset of an inception module (`Net(5, [(0,1),(0,2),(0,3),(1,4),(2,4),(3,4)])`):
+`0..4 = orig 0..4`, `5 = tang 4`. Branches `1, 2, 3` each lie below both maximal layers `0` and `5`.
+-/
 def Inc := Fin 6
 
 def incLe : Fin 6 → Fin 6 → Bool := fun a b =>
@@ -481,9 +494,10 @@ def incLe : Fin 6 → Fin 6 → Bool := fun a b =>
 
 instance : PartialOrder Inc where
   le a b := incLe a b = true
-  le_refl := by show ∀ a : Fin 6, incLe a a = true; decide
-  le_trans := by show ∀ a b c : Fin 6, incLe a b = true → incLe b c = true → incLe a c = true; decide
-  le_antisymm := by show ∀ a b : Fin 6, incLe a b = true → incLe b a = true → a = b; decide
+  le_refl := by change ∀ a : Fin 6, incLe a a = true; decide
+  le_trans := by
+    change ∀ a b c : Fin 6, incLe a b = true → incLe b c = true → incLe a c = true; decide
+  le_antisymm := by change ∀ a b : Fin 6, incLe a b = true → incLe b a = true → a = b; decide
 
 instance : DecidableRel (· ≤ · : Inc → Inc → Prop) := fun a b =>
   inferInstanceAs (Decidable (incLe a b = true))
@@ -493,7 +507,8 @@ instance : DecidableEq Inc := inferInstanceAs (DecidableEq (Fin 6))
 /-! ### The residual block -/
 
 /-- Step 1: a new generic point below the whole fan (D+M along the generic point of the fan). -/
-noncomputable def res₁ := (dvrRz (FractionRing (Sr ℚ 2))).glue (fanRz ℚ 2) (dvr_closes _) (fan_gen ℚ 2)
+noncomputable def res₁ :=
+    (dvrRz (FractionRing (Sr ℚ 2))).glue (fanRz ℚ 2) (dvr_closes _) (fan_gen ℚ 2)
 
 /-- Step 2: a new generic point below the closed point `some 1` only. -/
 noncomputable def res₂ := (dvrRz ℚ).glue res₁ (dvr_closes ℚ)
@@ -502,7 +517,8 @@ noncomputable def res₂ := (dvrRz ℚ).glue res₁ (dvr_closes ℚ)
 
 /-- The poset computed by the two gluings. -/
 abbrev ResGlued := GlueP (Fin 2) (fun _ : Fin 1 => (1 : Fin 2))
-  (GlueP (Fin 2) (fun _ : Fin 1 => (1 : Fin 2)) (Fan 2) (fun _ => Fan.bot)) (fun _ => .inr (Fan.pt 1))
+  (GlueP (Fin 2) (fun _ : Fin 1 => (1 : Fin 2)) (Fan 2) (fun _ => Fan.bot))
+      (fun _ => .inr (Fan.pt 1))
 
 /-- Reading the glued poset as the residual block. -/
 def resMap : ResGlued → Res
@@ -532,7 +548,8 @@ noncomputable def inc₂ := (fanRz ℚ 2).glue inc₁ (fan_closes ℚ 2)
 noncomputable def inc₃ := (dvrRz ℚ).glue inc₂ (dvr_closes ℚ)
   ((fanRz ℚ 2).glue_marks inc₁ (fan_closes ℚ 2)
     ((fanRz ℚ 2).glue_marks (fanRz ℚ 2) (fan_closes ℚ 2) (fan_closes ℚ 2).2 (fan_closes ℚ 2).2)
-    (((fanRz ℚ 2).glue_marks (fanRz ℚ 2) (fan_closes ℚ 2) (fan_closes ℚ 2).2 (fan_closes ℚ 2).2).sel 1))
+    (((fanRz ℚ 2).glue_marks (fanRz ℚ 2) (fan_closes ℚ 2) (fan_closes ℚ 2).2
+        (fan_closes ℚ 2).2).sel 1))
 
 abbrev IncGlued := GlueP (Fin 2) (fun _ : Fin 1 => (1 : Fin 2))
   (GlueP (Fan 2) (fun j => Fan.pt j)

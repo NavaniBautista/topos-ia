@@ -6,24 +6,25 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidDiag
 
 /-!
-# Theorem 2.3 over the poset of a network: `Π` (plan, phase 3, milestone M6, part 2)
+# Theorem 2.3 over the poset of a network: `Π`
 
 In a presheaf category, the dependent product cannot be computed level by level: at a point `x` it
-involves the whole down-set `↓x` (Yoneda). For presheaves of groupoids over a preorder `P`, an element of
-`(Π_p q)(x)` is a **compatible family of sections**: for every `y ≤ x`, a section `σ_y` of `q_y` over the
-fibre of `p_y` (an object of `PiObj p_y q_y`), such that restriction along `z ≤ y` carries `σ_y` to
-`σ_z` (on objects and on vertical arrows). A morphism is a compatible family of morphisms of the
-`PiObj`. Restriction along `x' ≤ x` only forgets indices, so the diagram is strictly functorial *by
-definition*; all the coherence lives in the compatibility conditions, stated with `HEq`.
+involves the whole down-set `↓x` (Yoneda). For presheaves of groupoids over a preorder `P`, an
+element of `(Π_p q)(x)` is a **compatible family of sections**: for every `y ≤ x`, a section `σ_y`
+of `q_y` over the fibre of `p_y` (an object of `PiObj p_y q_y`), such that restriction along `z ≤ y`
+carries `σ_y` to `σ_z` (on objects and on vertical arrows). A morphism is a compatible family of
+morphisms of the `PiObj`. Restriction along `x' ≤ x` only forgets indices, so the diagram is
+strictly functorial *by definition*; all the coherence lives in the compatibility conditions, stated
+with `HEq`.
 
 Results: `(Π_p q)(x)` is a groupoid (composition preserves compatibility because a restricted
-factorization is a factorization); `dpiDiag p q` is a diagram, strictly functorial by definition; the
-projection to `B` and the evaluation `(Π_p q) ×_B E ⟶ X` are natural; abstraction `dpiLam` is natural;
-and the β-rule (`dpiEv_lam`), the η-rule (`dpiLam_ev`) and uniqueness (`dpiLam_unique`) hold: in
-diagrams over the poset, evaluation is a universal arrow from the pullback `p^★` to `q`, so `Π_p q` is the
-right adjoint of `p^★` (second condition of Arndt–Kapulkin over the network). Not covered: that
-`Π_p q ⟶ B` is again a type, and `J` over the poset; both need lifts chosen compatibly with the
-restrictions (the Reedy condition).
+factorization is a factorization); `dpiDiag p q` is a diagram, strictly functorial by definition;
+the projection to `B` and the evaluation `(Π_p q) ×_B E ⟶ X` are natural; abstraction `dpiLam` is
+natural; and the β-rule (`dpiEv_lam`), the η-rule (`dpiLam_ev`) and uniqueness (`dpiLam_unique`)
+hold: in diagrams over the poset, evaluation is a universal arrow from the pullback `p^★` to `q`, so
+`Π_p q` is the right adjoint of `p^★` (second condition of Arndt–Kapulkin over the network). That
+`Π_p q ⟶ B` is again a type, and `J` over the poset, need lifts chosen compatibly with the
+restrictions: `GroupoidSplit.lean` and `GroupoidSplitPi.lean`.
 -/
 
 open CategoryTheory Functor Opposite
@@ -80,7 +81,8 @@ lemma isHomLift_of_heq {𝒳 𝒮 : Type w} [Groupoid.{w} 𝒳] [Groupoid.{w} �
   infer_instance
 
 /-- A vertical arrow, restricted, is vertical over the restricted base. -/
-lemma vert_res {x y : P} (h : y ≤ x) {b : B.obj (op x)} {b' : B.obj (op y)} (hb : (B.res h).obj b = b')
+lemma vert_res {x y : P} (h : y ≤ x) {b : B.obj (op x)} {b' : B.obj (op y)}
+    (hb : (B.res h).obj b = b')
     {e e' : E.obj (op x)} (u : e ⟶ e') (hu : (p.app (op x)).IsHomLift (𝟙 b) u) :
     (p.app (op y)).IsHomLift (𝟙 b') ((E.res h).map u) := by
   have := hu
@@ -150,7 +152,8 @@ structure DPiHom {x : P} (σ τ : DPiObj p q x) where
       ((θ z (hz.trans hy)).th ((E.res hz).map φ)
         (lift_res p hz _ _ (σ.bc y z hy hz) (τ.bc y z hy hz) (βc y z hy hz) φ hφ))
 
-@[ext] lemma DPiHom.ext' {x : P} {σ τ : DPiObj p q x} {f g : DPiHom σ τ} (h : f.θ = g.θ) : f = g := by
+@[ext] lemma DPiHom.ext' {x : P} {σ τ : DPiObj p q x} {f g : DPiHom σ τ}
+    (h : f.θ = g.θ) : f = g := by
   cases f; cases g; subst h; rfl
 
 omit [∀ y : Pᵒᵖ, (p.app y).IsPreFibered] in
@@ -171,7 +174,7 @@ lemma DPiHom.θ_heq {x : P} {σ τ σ' τ' : DPiObj p q x} (hσ : σ = σ') (hτ
 noncomputable def DPiHom.id {x : P} (σ : DPiObj p q x) : DPiHom σ σ where
   θ y hy := 𝟙 (σ.σ y hy)
   βc y z hy hz := by
-    show HEq ((B.res hz).map (𝟙 (σ.σ y hy).b)) (𝟙 (σ.σ z (hz.trans hy)).b)
+    change HEq ((B.res hz).map (𝟙 (σ.σ y hy).b)) (𝟙 (σ.σ z (hz.trans hy)).b)
     rw [CategoryTheory.Functor.map_id]
     exact heq_id_of_eq (σ.bc y z hy hz)
   θc y z hy hz {e e'} φ hφ := σ.vc y z hy hz φ hφ
@@ -182,7 +185,7 @@ noncomputable def DPiHom.comp {x : P} {σ τ υ : DPiObj p q x} (f : DPiHom σ �
     DPiHom σ υ where
   θ y hy := f.θ y hy ≫ g.θ y hy
   βc y z hy hz := by
-    show HEq ((B.res hz).map ((f.θ y hy).β ≫ (g.θ y hy).β))
+    change HEq ((B.res hz).map ((f.θ y hy).β ≫ (g.θ y hy).β))
       ((f.θ z (hz.trans hy)).β ≫ (g.θ z (hz.trans hy)).β)
     rw [CategoryTheory.Functor.map_comp]
     exact heq_comp (σ.bc y z hy hz) (τ.bc y z hy hz) (υ.bc y z hy hz) (f.βc y z hy hz)
@@ -212,7 +215,7 @@ noncomputable def DPiHom.comp {x : P} {σ τ υ : DPiObj p q x} (f : DPiHom σ �
 noncomputable def DPiHom.inv {x : P} {σ τ : DPiObj p q x} (f : DPiHom σ τ) : DPiHom τ σ where
   θ y hy := Groupoid.inv (f.θ y hy)
   βc y z hy hz := by
-    show HEq ((B.res hz).map (CategoryTheory.inv (f.θ y hy).β))
+    change HEq ((B.res hz).map (CategoryTheory.inv (f.θ y hy).β))
       (CategoryTheory.inv (f.θ z (hz.trans hy)).β)
     rw [CategoryTheory.Functor.map_inv]
     exact heq_inv (σ.bc y z hy hz) (τ.bc y z hy hz) (f.βc y z hy hz)
@@ -233,7 +236,7 @@ noncomputable def DPiHom.inv {x : P} {σ τ : DPiObj p q x} (f : DPiHom σ τ) :
         (lift_res p hz _ _ (σ.bc y z hy hz) (τ.bc y z hy hz) (f.βc y z hy hz) _ i₁) =
         (f.θ z (hz.trans hy)).th (CategoryTheory.inv ((E.res hz).map ψ)) i₂ :=
       PiHom.θ_congr _ (CategoryTheory.Functor.map_inv _ _)
-    show HEq ((X.res hz).map (CategoryTheory.inv ((f.θ y hy).th (CategoryTheory.inv ψ) i₁)))
+    change HEq ((X.res hz).map (CategoryTheory.inv ((f.θ y hy).th (CategoryTheory.inv ψ) i₁)))
       (CategoryTheory.inv ((f.θ z (hz.trans hy)).th (CategoryTheory.inv ((E.res hz).map ψ)) i₂))
     rw [CategoryTheory.Functor.map_inv]
     exact heq_inv (σ.sc y z hy hz e' _) (τ.sc y z hy hz e _) (key.trans (heq_of_eq e₂))
@@ -312,7 +315,7 @@ variable (p q) in
 /-- Evaluation lies over `E`. -/
 theorem dpiEv_over : dpiEv p q ≫ q = pbDiagSnd p (dpiProj p q) :=
   NatTrans.ext (funext fun x => by
-    show (piMap (dpiTop (p := p) (q := q) (unop x)) rfl ⋙ piEv) ⋙ q.app x = pbSnd
+    change (piMap (dpiTop (p := p) (q := q) (unop x)) rfl ⋙ piEv) ⋙ q.app x = pbSnd
     rw [Functor.assoc, piEv_over]
     rfl)
 
@@ -379,7 +382,7 @@ noncomputable def dpiLamObj (x : P) (c : Z.obj (op x)) : DPiObj p q x where
     refine pbHom_heq ?_ ?_ ?_ HEq.rfl
     · exact Pb.ext' hc rfl
     · exact Pb.ext' hc rfl
-    show HEq ((Z.res hz).map (𝟙 ((Z.res hy).obj c))) (𝟙 ((Z.res (hz.trans hy)).obj c))
+    change HEq ((Z.res hz).map (𝟙 ((Z.res hy).obj c))) (𝟙 ((Z.res (hz.trans hy)).obj c))
     rw [CategoryTheory.Functor.map_id]
     exact heq_id_of_eq hc
 
@@ -431,7 +434,8 @@ noncomputable def dpiLamAt (x : P) : Z.obj (op x) ⥤ DPiObj p q x where
 omit [∀ y : Pᵒᵖ, (p.app y).IsPreFibered] in
 lemma piLamMap_heq {y : P} {c₁ c₁' c₂ c₂' : Z.obj (op y)} (h : c₁ = c₂) (h' : c₁' = c₂')
     {ζ₁ : c₁ ⟶ c₁'} {ζ₂ : c₂ ⟶ c₂'} (hζ : HEq ζ₁ ζ₂) :
-    HEq (piLamMap (G.app (op y)) (hG_at G hG y) ζ₁) (piLamMap (G.app (op y)) (hG_at G hG y) ζ₂) := by
+    HEq (piLamMap (G.app (op y)) (hG_at G hG y) ζ₁)
+        (piLamMap (G.app (op y)) (hG_at G hG y) ζ₂) := by
   subst h h'; cases hζ; rfl
 
 lemma dpiLam_obj_res {x x' : P} (hle : x' ≤ x) (c : Z.obj (op x)) :
@@ -504,11 +508,12 @@ lemma dpiEta_obj (x : P) (c : Z.obj (op x)) :
     dpiLamObj (dpiEvOf H) (dpiEvOf_over H) x c = (H.app (op x)).obj c :=
   DPiObj.ext' (funext fun y => funext fun hy =>
     (piLam_ev_obj (H.app (op y) ⋙ dpiTop y) ((Z.res hy).obj c)).trans
-      (congrArg (fun σ => DPiObj.σ σ y le_rfl) (Functor.congr_obj (H.naturality (homOfLE hy).op) c)))
+      (congrArg (fun σ => DPiObj.σ σ y le_rfl)
+          (Functor.congr_obj (H.naturality (homOfLE hy).op) c)))
 
-/-- **η-rule over the network**: every `H : Z ⟶ Π_p q` is the abstraction of its evaluation. With the
-β-rule, evaluation is a universal arrow from the pullback `p^★` to `q` in diagrams over the poset:
-`Π_p q` is the right adjoint of `p^★` there too. -/
+/-- **η-rule over the network**: every `H : Z ⟶ Π_p q` is the abstraction of its evaluation. With
+the β-rule, evaluation is a universal arrow from the pullback `p^★` to `q` in diagrams over the
+poset: `Π_p q` is the right adjoint of `p^★` there too. -/
 theorem dpiLam_ev : dpiLam p q (dpiEvOf H) (dpiEvOf_over H) = H :=
   NatTrans.ext (funext fun x => Functor.hext (fun c => dpiEta_obj H (unop x) c)
     (fun c c' ζ => DPiHom.heq_of (dpiEta_obj H (unop x) c) (dpiEta_obj H (unop x) c')

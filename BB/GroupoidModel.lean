@@ -6,34 +6,38 @@ Authors: Jorge Navani Bautista Serrano
 import BB.StackLogic
 
 /-!
-# Belfiore–Bennequin, Theorem 2.3: the groupoid model (plan, phase 3; milestone M1)
+# Belfiore–Bennequin, Theorem 2.3: the groupoid model
 
-Thm 2.3 (p. 42) asks for a Martin-Löf structure on the geometric fibrations of the stacks of a DNN. Its
-proof follows Arndt–Kapulkin: pullback along a fibration must have a left adjoint `Σ_f` and a right
-adjoint `Π_f`, both preserving fibrations, and identity types come from path objects. For stacks in
-groupoids the fibrations are the **isofibrations**; this is the groupoid model of Hofmann–Streicher.
-The full plan is in `topos-ia-bitacora/PLAN_THM23.md`.
+Thm 2.3 (p. 42) asks for a Martin-Löf structure on the geometric fibrations of the stacks of a DNN.
+Its proof follows Arndt–Kapulkin: pullback along a fibration must have a left adjoint `Σ_f` and a
+right adjoint `Π_f`, both preserving fibrations, and identity types come from path objects. For
+stacks in groupoids the fibrations are the **isofibrations**; this is the groupoid model of
+Hofmann–Streicher.
 
-Milestones M1, M2, M4, part of M3 and part of M5 (this file):
+This file:
 * `IsIsofibration`: every arrow out of `p e` lifts, strictly, to an arrow out of `e`.
-* `isIsofibration_iff_isPreFibered`: between groupoids this is exactly Mathlib's (pre)fibration, so the
-  results of `Fibrations.lean` and `StackLogic.lean` apply to isofibrations.
+* `isIsofibration_iff_isPreFibered`: between groupoids this is exactly Mathlib's (pre)fibration, so
+  the results of `Fibrations.lean` and `StackLogic.lean` apply to isofibrations.
 * `IsIsofibration.comp`: isofibrations compose (the `Σ` part of Thm 2.3, for groupoids).
-* `isIsofibration_id`, `IsIsofibration.of_iso`: identities and isomorphisms of groupoids are isofibrations.
-* M2, substitution: the strict pullback `A ×_B E` (`Pb`), a groupoid; the square commutes (`pb_comm`);
-  its universal property (`pbLift`, `pbLift_fst`, `pbLift_snd`, `pbLift_unique`); and the pullback of an
-  isofibration is an isofibration (`IsIsofibration.pullback`): substitution preserves types.
-* M4, identity types: the path groupoid `A^{0↔1}` (`Path`), reflexivity `r` and endpoints `Id_A`, with
-  `Id_A ∘ r = Δ` (`endpoints_refl`, p. 42); `Id_A` is an isofibration (`endpoints_isIsofibration`); `r` is
-  injective on objects and an equivalence (`refl_injective`, `reflEquiv`), a trivial cofibration.
-* M5, first condition of Arndt–Kapulkin: trivial cofibrations (injective on objects and equivalences)
-  are stable under pullback along isofibrations (`trivialCofibration_pullback`).
-* M3, first part, `Π` over the empty context: the groupoid of sections of `q : X ⥤ E₀` (`Sect`), with
-  evaluation `ev`, abstraction `lam`, the β-rule (`ev_lam`) and the η-rule (`lam_ev`): `λ` and evaluation
-  are inverse, so the sections form the exponential of groupoids over `E₀`.
-* M3, second part, `Π` over a context: `GroupoidPi.lean`.
-* Still to do (plan): that `Π_p q ⥤ B` is an isofibration, the Martin-Löf structure, and the lift to the
-  poset of a network (M6).
+* `isIsofibration_id`, `IsIsofibration.of_iso`: identities and isomorphisms of groupoids are
+  isofibrations.
+* Substitution: the strict pullback `A ×_B E` (`Pb`), a groupoid; the square commutes
+  (`pb_comm`); its universal property (`pbLift`, `pbLift_fst`, `pbLift_snd`, `pbLift_unique`); and
+  the pullback of an isofibration is an isofibration (`IsIsofibration.pullback`): substitution
+  preserves types.
+* Identity types: the path groupoid `A^{0↔1}` (`Path`), reflexivity `r` and endpoints `Id_A`,
+  with `Id_A ∘ r = Δ` (`endpoints_refl`, p. 42); `Id_A` is an isofibration
+  (`endpoints_isIsofibration`); `r` is injective on objects and an equivalence (`refl_injective`,
+  `reflEquiv`), a trivial cofibration.
+* The first condition of Arndt–Kapulkin: trivial cofibrations (injective on objects and
+  equivalences) are stable under pullback along isofibrations (`trivialCofibration_pullback`).
+* `Π` over the empty context: the groupoid of sections of `q : X ⥤ E₀` (`Sect`),
+  with evaluation `ev`, abstraction `lam`, the β-rule (`ev_lam`) and the η-rule (`lam_ev`): `λ` and
+  evaluation are inverse, so the sections form the exponential of groupoids over `E₀`.
+
+The rest of Thm 2.3: `Π` over a context in `GroupoidPi.lean`, identity types in context and `J` in
+`GroupoidId.lean`, the structure assembled in `GroupoidML.lean`, and its lift to the poset of a
+network in `GroupoidDiag.lean` and the modules that follow it, assembled in `GroupoidNetML.lean`.
 -/
 
 open CategoryTheory
@@ -42,12 +46,14 @@ namespace GroupoidModel
 
 variable {E B C : Type*} [Groupoid E] [Groupoid B] [Groupoid C]
 
-/-- An isofibration of groupoids: every arrow out of `p e` lifts, strictly, to an arrow out of `e`. -/
+/-- An isofibration of groupoids: every arrow out of `p e` lifts, strictly, to an arrow out of `e`.
+-/
 def IsIsofibration (p : E ⥤ B) : Prop :=
   ∀ (e : E) {b : B} (β : p.obj e ⟶ b), ∃ (e' : E) (φ : e ⟶ e') (h : p.obj e' = b),
     p.map φ ≫ eqToHom h = β
 
-/-- Between groupoids, isofibrations are exactly Mathlib's prefibrations (every arrow is cartesian). -/
+/-- Between groupoids, isofibrations are exactly Mathlib's prefibrations (every arrow is cartesian).
+-/
 theorem isIsofibration_iff_isPreFibered (p : E ⥤ B) : IsIsofibration p ↔ p.IsPreFibered := by
   constructor
   · intro hp
@@ -125,8 +131,10 @@ instance : Category (Pb p f) where
 
 @[simp] lemma Pb.id_fst (x : Pb p f) : (𝟙 x : x ⟶ x).fst = 𝟙 _ := rfl
 @[simp] lemma Pb.id_snd (x : Pb p f) : (𝟙 x : x ⟶ x).snd = 𝟙 _ := rfl
-@[simp] lemma Pb.comp_fst {x y z : Pb p f} (u : x ⟶ y) (v : y ⟶ z) : (u ≫ v).fst = u.fst ≫ v.fst := rfl
-@[simp] lemma Pb.comp_snd {x y z : Pb p f} (u : x ⟶ y) (v : y ⟶ z) : (u ≫ v).snd = u.snd ≫ v.snd := rfl
+@[simp] lemma Pb.comp_fst {x y z : Pb p f} (u : x ⟶ y) (v : y ⟶ z) :
+    (u ≫ v).fst = u.fst ≫ v.fst := rfl
+@[simp] lemma Pb.comp_snd {x y z : Pb p f} (u : x ⟶ y) (v : y ⟶ z) :
+    (u ≫ v).snd = u.snd ≫ v.snd := rfl
 
 noncomputable instance : Groupoid (Pb p f) where
   inv u := ⟨inv u.fst, inv u.snd, by
@@ -178,10 +186,11 @@ theorem pbLift_unique {T : Type*} [Groupoid T] (g : T ⥤ A) (k : T ⥤ E) (w : 
   rfl
 
 /-- **Substitution preserves types**: the pullback of an isofibration is an isofibration. -/
-theorem IsIsofibration.pullback (hp : IsIsofibration p) : IsIsofibration (pbFst (p := p) (f := f)) := by
+theorem IsIsofibration.pullback (hp : IsIsofibration p) :
+    IsIsofibration (pbFst (p := p) (f := f)) := by
   intro x a' α
   obtain ⟨e', φ, h₁, hφ⟩ := hp x.e (eqToHom x.h.symm ≫ f.map α)
-  refine ⟨⟨a', e', h₁.symm⟩, ⟨α, φ, ?_⟩, rfl, by show α ≫ eqToHom rfl = α; simp⟩
+  refine ⟨⟨a', e', h₁.symm⟩, ⟨α, φ, ?_⟩, rfl, by change α ≫ eqToHom rfl = α; simp⟩
   have : p.map φ = eqToHom x.h.symm ≫ f.map α ≫ eqToHom h₁.symm := by
     rw [← Category.assoc, ← hφ]; simp
   rw [this]
@@ -257,7 +266,7 @@ theorem endpoints_isIsofibration : IsIsofibration (endpoints (A := A)) := by
   intro x b u
   refine ⟨⟨b.1, b.2, inv u.1 ≫ x.path ≫ u.2⟩, ⟨u.1, u.2, by erw [IsIso.hom_inv_id_assoc]; rfl⟩,
     rfl, ?_⟩
-  show (u.1, u.2) ≫ 𝟙 _ = u
+  change (u.1, u.2) ≫ 𝟙 _ = u
   rw [Category.comp_id]
   rfl
 
@@ -265,8 +274,8 @@ theorem endpoints_isIsofibration : IsIsofibration (endpoints (A := A)) := by
 theorem refl_injective : Function.Injective (refl (A := A)).obj := fun _ _ h =>
   congrArg Path.src h
 
-/-- `r` is an equivalence of groupoids, with inverse the source map: so `r` is a trivial cofibration,
-and the identity types are path objects. -/
+/-- `r` is an equivalence of groupoids, with inverse the source map: so `r` is a trivial
+cofibration, and the identity types are path objects. -/
 noncomputable def reflEquiv : A ≌ Path A :=
   CategoryTheory.Equivalence.mk refl pathSrc (Iso.refl _)
     (NatIso.ofComponents (fun x => asIso (⟨𝟙 _, x.path, by simp [refl, pathSrc]⟩ :
@@ -281,8 +290,9 @@ end Paths
 /-! ## Milestone M5 (first condition of Arndt–Kapulkin)
 
 The canonical model structure on groupoids: fibrations = isofibrations, weak equivalences =
-equivalences, cofibrations = functors injective on objects. The first condition for a *logical* model
-category (Arndt–Kapulkin) is that trivial cofibrations are stable under pullback along fibrations. -/
+equivalences, cofibrations = functors injective on objects. The first condition for a *logical*
+model category (Arndt–Kapulkin) is that trivial cofibrations are stable under pullback along
+fibrations. -/
 
 section ModelStructure
 
@@ -337,7 +347,8 @@ end ModelStructure
 
 Over a point, the dependent product of `q : X ⥤ E` is the groupoid of its sections: functors
 `s : E ⥤ X` with `s ⋙ q = 𝟭`, and vertical natural transformations. Evaluation and abstraction `λ`
-satisfy the β-rule. The general `Π_f` (over a context, with transport along the fibres) builds on this. -/
+satisfy the β-rule. The general `Π_f` (over a context, with transport along the fibres) builds on
+this. -/
 
 section Sections
 
@@ -403,7 +414,8 @@ def lam {Z : Type w} [Groupoid.{w} Z] (G : Z × E₀ ⥤ X) (hG : G ⋙ q = Cate
       exact Functor.congr_hom hG (Prod.mkHom (𝟙 z) φ))⟩
   map {z z'} ζ := ⟨(Functor.curryObj G).map ζ, fun e => by
     have := Functor.congr_hom hG (Prod.mkHom ζ (𝟙 e))
-    simp at this
+    simp only [Functor.comp_obj, Functor.comp_map, Prod.snd_obj, Prod.snd_map, Category.id_comp,
+        eqToHom_trans] at this
     exact this⟩
   map_id z := by ext : 1; exact (Functor.curryObj G).map_id z
   map_comp ζ ζ' := by ext : 1; exact (Functor.curryObj G).map_comp ζ ζ'
@@ -413,7 +425,7 @@ theorem ev_lam {Z : Type w} [Groupoid.{w} Z] (G : Z × E₀ ⥤ X)
     (hG : G ⋙ q = CategoryTheory.Prod.snd Z E₀) :
     (lam G hG).prod (𝟭 E₀) ⋙ ev = G :=
   CategoryTheory.Functor.ext (fun _ => rfl) (fun x y u => by
-    show G.map (Prod.mkHom u.1 (𝟙 x.2)) ≫ G.map (Prod.mkHom (𝟙 y.1) u.2) = 𝟙 _ ≫ G.map u ≫ 𝟙 _
+    change G.map (Prod.mkHom u.1 (𝟙 x.2)) ≫ G.map (Prod.mkHom (𝟙 y.1) u.2) = 𝟙 _ ≫ G.map u ≫ 𝟙 _
     rw [Category.id_comp, Category.comp_id, ← G.map_comp]
     congr 1
     ext <;> simp)
@@ -428,7 +440,7 @@ lemma Sect.eqToHom_θ {σ τ : Sect q} (h : σ = τ) : (eqToHom h).θ = eqToHom 
 theorem ev_over {Z : Type w} [Groupoid.{w} Z] (H : Z ⥤ Sect q) :
     (H.prod (𝟭 E₀) ⋙ ev) ⋙ q = CategoryTheory.Prod.snd Z E₀ :=
   CategoryTheory.Functor.ext (fun x => (H.obj x.1).obj_eq x.2) (fun x y u => by
-    show q.map ((H.map u.1).θ.app x.2 ≫ (H.obj y.1).s.map u.2) = _
+    change q.map ((H.map u.1).θ.app x.2 ≫ (H.obj y.1).s.map u.2) = _
     rw [Functor.map_comp, (H.map u.1).vert]
     have := Functor.congr_hom (H.obj y.1).sec u.2
     simp only [Functor.comp_map, Functor.id_map] at this
@@ -442,14 +454,14 @@ theorem lam_ev {Z : Type w} [Groupoid.{w} Z] (H : Z ⥤ Sect q) :
     lam (H.prod (𝟭 E₀) ⋙ ev) (ev_over H) = H := by
   have hobj : ∀ z, (lam (H.prod (𝟭 E₀) ⋙ ev) (ev_over H)).obj z = H.obj z := fun z =>
     Sect.ext' (CategoryTheory.Functor.ext (fun _ => rfl) (fun e e' φ => by
-      show (H.map (𝟙 z)).θ.app e ≫ (H.obj z).s.map φ = 𝟙 _ ≫ (H.obj z).s.map φ ≫ 𝟙 _
+      change (H.map (𝟙 z)).θ.app e ≫ (H.obj z).s.map φ = 𝟙 _ ≫ (H.obj z).s.map φ ≫ 𝟙 _
       rw [CategoryTheory.Functor.map_id]
       simp))
   refine CategoryTheory.Functor.ext hobj (fun z z' ζ => ?_)
   ext e
   simp only [Sect.comp_θ, NatTrans.comp_app, Sect.eqToHom_θ, eqToHom_app]
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  show (H.map ζ).θ.app e ≫ (H.obj z').s.map (𝟙 e) = (H.map ζ).θ.app e
+  change (H.map ζ).θ.app e ≫ (H.obj z').s.map (𝟙 e) = (H.map ζ).θ.app e
   rw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 end Sections

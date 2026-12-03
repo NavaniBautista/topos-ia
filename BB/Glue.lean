@@ -8,17 +8,18 @@ import BB.Lewis
 /-!
 # Prop B.1: gluing spectra by a fibre product over a product of fields (Fontana–Lewis)
 
-BB p. 126: the space of a DNN "is the Zariski spectrum of a commutative ring which is the fiber product
-of a finite set of local rings over a product of fields". This is the general gluing step. Its data:
+BB p. 126: the space of a DNN "is the Zariski spectrum of a commutative ring which is the fiber
+product of a finite set of local rings over a product of fields". This is the general gluing step.
+Its data:
 - `f : A ↠ k^r` surjective: it picks `r` closed points `𝔪ⱼ = ker (evⱼ ∘ f)` of `Spec A`, each with
   residue field `k`;
 - `g : B → k^r` arbitrary: it picks `r` points `𝔫ⱼ = ker (evⱼ ∘ g)` of `Spec B`.
 
-**`glue`**: `Spec(A ×_{k^r} B) ≃o Glue`. Its underlying set is `(Spec A ∖ {𝔪ⱼ}) ⊔ Spec B`; the orders
-of the two pieces are kept, and a prime `Q` of `A` lies below a prime `q` of `B` iff, for some `j`,
-`Q ⊆ 𝔪ⱼ` and `𝔫ⱼ ⊆ q`. The closed points `𝔪ⱼ` are replaced by the points `𝔫ⱼ`: this is the pushout of
-`Spec A ← {r points} → Spec B`. Gluing along several points at once is what lets one layer lie below
-two maximal layers, as in a residual block.
+**`glue`**: `Spec(A ×_{k^r} B) ≃o Glue`. Its underlying set is `(Spec A ∖ {𝔪ⱼ}) ⊔ Spec B`; the
+orders of the two pieces are kept, and a prime `Q` of `A` lies below a prime `q` of `B` iff, for
+some `j`, `Q ⊆ 𝔪ⱼ` and `𝔫ⱼ ⊆ q`. The closed points `𝔪ⱼ` are replaced by the points `𝔫ⱼ`: this is the
+pushout of `Spec A ← {r points} → Spec B`. Gluing along several points at once is what lets one
+layer lie below two maximal layers, as in a residual block.
 
 `Lewis.dm` (`r = 1`, `g` injective) and `Lewis.wedge` (`r = 1`, `g` surjective) are special cases.
 -/
@@ -84,7 +85,8 @@ lemma evf_surj (j : Fin r) : Function.Surjective ((Pi.evalRingHom (fun _ => k) j
   (Function.surjective_eval j).comp hf
 
 include hf in
-lemma mA_max (j : Fin r) : (mA f j).IsMaximal := RingHom.ker_isMaximal_of_surjective _ (evf_surj hf j)
+lemma mA_max (j : Fin r) :
+    (mA f j).IsMaximal := RingHom.ker_isMaximal_of_surjective _ (evf_surj hf j)
 
 lemma mem_kerf {s : A} : s ∈ RingHom.ker f ↔ ∀ j, s ∈ mA f j := by
   simp only [RingHom.mem_ker, mA, RingHom.comp_apply, Pi.evalRingHom_apply]
@@ -109,12 +111,13 @@ lemma exists_kerf_not_mem (Q : UA f) : ∃ s ∈ RingHom.ker f, s ∉ Q.1.asIdea
 /-- `(s v, 0) ∈ A ×_{k^r} B` for `s ∈ ker f`. -/
 def liftG {s : A} (hs : s ∈ RingHom.ker f) (v : A) : pb f g :=
   ⟨(s * v, 0), by
-    show f (s * v) = g 0
+    change f (s * v) = g 0
     rw [map_mul, RingHom.mem_ker.1 hs, zero_mul, map_zero]⟩
 
 lemma liftG_mul {s : A} (hs : s ∈ RingHom.ker f) (v w : A) :
     liftG (g := g) hs v * liftG hs w = liftG hs 1 * liftG hs (v * w) :=
-  Subtype.ext (Prod.ext (by simp only [liftG, Subring.coe_mul, Prod.fst_mul]; ring) (by simp [liftG]))
+  Subtype.ext
+      (Prod.ext (by simp only [liftG, Subring.coe_mul, Prod.fst_mul]; ring) (by simp [liftG]))
 
 lemma liftG_one_mul {s : A} (hs : s ∈ RingHom.ker f) (x : pb f g) :
     liftG hs 1 * x = liftG hs x.1.1 :=
@@ -130,14 +133,14 @@ lemma ψG_le (a b : Glue f g) : ψG a ≤ ψG b ↔ a ≤ b := by
   classical
   rcases a with Q₁ | q₁ <;> rcases b with Q₂ | q₂
   · -- two primes of `A`
-    show _ ↔ Q₁ ≤ Q₂
+    change _ ↔ Q₁ ≤ Q₂
     refine ⟨fun h v hv => ?_, fun h => comap_mono' _ h⟩
     obtain ⟨s, hs, hsQ⟩ := exists_kerf_not_mem hf Q₂
     have h' : liftG (g := g) hs v ∈ (ψG (f := f) (g := g) (.inl Q₂)).asIdeal :=
       h (show s * v ∈ Q₁.1.asIdeal from Q₁.1.asIdeal.mul_mem_left s hv)
     exact (Q₂.1.isPrime.mem_or_mem (show s * v ∈ Q₂.1.asIdeal from h')).resolve_left hsQ
   · -- a prime of `A` below a prime of `B`
-    show _ ↔ ∃ j, Q₁.1.asIdeal ≤ mA f j ∧ nB g j ≤ q₂.asIdeal
+    change _ ↔ ∃ j, Q₁.1.asIdeal ≤ mA f j ∧ nB g j ≤ q₂.asIdeal
     constructor
     · intro h
       by_contra hne
@@ -184,9 +187,9 @@ lemma ψG_le (a b : Glue f g) : ψG a ≤ ψG b ↔ a ≤ b := by
             rw [hy j (Finset.mem_filter.1 hj).2, Pi.single_eq_of_ne hji.symm, mul_zero]
       exact hβ (h (x := ⟨(α, β), hfα⟩) hαQ)
     · rintro ⟨j, hQ, hn⟩ x hx
-      show x.1.2 ∈ q₂.asIdeal
+      change x.1.2 ∈ q₂.asIdeal
       apply hn
-      show (g x.1.2) j = 0
+      change (g x.1.2) j = 0
       rw [← pb_eq f g x]
       exact hQ hx
   · -- a prime of `B` is never below a prime of `A`
@@ -214,11 +217,11 @@ lemma ψG_surj (hf : Function.Surjective f) : Function.Surjective (ψG (f := f) 
       add_mem' := fun {v w} hv hw => by
         have e : liftG (g := g) hs (v + w) = liftG hs v + liftG hs w :=
           Subtype.ext (Prod.ext (mul_add _ _ _) (add_zero 0).symm)
-        show liftG hs (v + w) ∈ P.asIdeal
+        change liftG hs (v + w) ∈ P.asIdeal
         rw [e]; exact P.asIdeal.add_mem hv hw
       zero_mem' := by
         have e : liftG (g := g) hs 0 = 0 := Subtype.ext (Prod.ext (mul_zero _) rfl)
-        show liftG hs 0 ∈ P.asIdeal
+        change liftG hs 0 ∈ P.asIdeal
         rw [e]; exact P.asIdeal.zero_mem
       smul_mem' := fun a v hv => by
         have e := liftG_mul (g := g) hs a v
@@ -239,7 +242,7 @@ lemma ψG_surj (hf : Function.Surjective f) : Function.Surjective (ψG (f := f) 
   refine ⟨.inl ⟨⟨Q, hQ⟩, fun j he => hsQ ?_⟩, PrimeSpectrum.ext ?_⟩
   · rw [show Q = mA f j from he]; exact mem_kerf.1 hs j
   · ext y
-    show liftG (g := g) hs y.1.1 ∈ P.asIdeal ↔ y ∈ P.asIdeal
+    change liftG (g := g) hs y.1.1 ∈ P.asIdeal ↔ y ∈ P.asIdeal
     rw [← liftG_one_mul hs y, ← hx']
     exact ⟨fun h => (P.isPrime.mem_or_mem h).resolve_left hxP, fun h => P.asIdeal.mul_mem_left _ h⟩
 

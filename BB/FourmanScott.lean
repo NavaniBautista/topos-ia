@@ -27,7 +27,8 @@ structure Shf (Ω : Type) [Order.Frame Ω] where
   obj : Ω → Type
   res : ∀ {U V : Ω}, V ≤ U → obj U → obj V
   res_id : ∀ {U} (s : obj U), res le_rfl s = s
-  res_comp : ∀ {U V W : Ω} (h₁ : V ≤ U) (h₂ : W ≤ V) (s : obj U), res h₂ (res h₁ s) = res (h₂.trans h₁) s
+  res_comp : ∀ {U V W : Ω} (h₁ : V ≤ U) (h₂ : W ≤ V) (s : obj U),
+      res h₂ (res h₁ s) = res (h₂.trans h₁) s
   glue : ∀ {ι : Type} {U : Ω} (V : ι → Ω) (hU : ⨆ i, V i = U) (s : ∀ i, obj (V i)),
     (∀ i j, res (inf_le_left : V i ⊓ V j ≤ V i) (s i) = res inf_le_right (s j)) →
     ∃! t : obj U, ∀ i, res ((le_iSup V i).trans hU.le) t = s i
@@ -129,7 +130,8 @@ def single (A : OSet Ω) (x : A.X) : Sec A (A.δ x x) where
   sup := le_antisymm (iSup_le fun y => A.le_diag x y) (le_iSup (A.δ x) x)
 
 lemma map_single (f : A ⟶ B) (x : A.X) (y' : B.X) : ((single A x).map f).s y' = f.f x y' :=
-  le_antisymm (iSup_le fun y => by rw [show (single A x).s y = A.δ y x from A.symm x y]; exact f.h19 y x y')
+  le_antisymm
+      (iSup_le fun y => by rw [show (single A x).s y = A.δ y x from A.symm x y]; exact f.h19 y x y')
     (le_iSup_of_le x (le_inf (f.le_left x y') le_rfl))
 
 /-- Every section is locally a singleton: on `σ(x)`, `σ` agrees with `s_x`. -/
@@ -176,7 +178,7 @@ lemma ofNat_local {U : Ω} (σ : Sec A U) (x : A.X) (y' : B.X) :
 
 instance Fs_full : (Fs (Ω := Ω)).Full where
   map_surjective {A B} φ := ⟨ofNat φ, Shf.hom_ext fun U σ => Sec.ext <| funext fun y' => by
-    show (⨆ x, σ.s x ⊓ (ofNat φ).f x y') = (φ.app U σ).s y'
+    change (⨆ x, σ.s x ⊓ (ofNat φ).f x y') = (φ.app U σ).s y'
     rw [← iSup_congr fun x => ofNat_local φ σ x y', ← iSup_inf_eq, σ.sup,
       inf_eq_right.2 ((φ.app U σ).le y')]⟩
 
@@ -230,9 +232,10 @@ lemma δS_self (a : LS S) : δS a a = a.1 :=
 def G (S : Shf Ω) : OSet Ω where
   X := LS S
   δ := δS
-  symm a b := le_antisymm (sSup_le fun _ h => le_sSup (Ag.symm' h)) (sSup_le fun _ h => le_sSup (Ag.symm' h))
+  symm a b := le_antisymm (sSup_le fun _ h => le_sSup (Ag.symm' h))
+      (sSup_le fun _ h => le_sSup (Ag.symm' h))
   trans a b c := by
-    show sSup (Ag S a b) ⊓ sSup (Ag S b c) ≤ sSup (Ag S a c)
+    change sSup (Ag S a b) ⊓ sSup (Ag S b c) ≤ sSup (Ag S a c)
     obtain ⟨h₁, _, e₁⟩ := Ag.mono (Ag.sSup_mem a b)
       (inf_le_left : sSup (Ag S a b) ⊓ sSup (Ag S b c) ≤ _)
     obtain ⟨_, h₄, e₂⟩ := Ag.mono (Ag.sSup_mem b c)
@@ -265,7 +268,8 @@ noncomputable def toS {U : Ω} (σ : Sec (G S) U) : S.obj U :=
 
 lemma toS_spec {U : Ω} (σ : Sec (G S) U) (a : LS S) :
     S.res ((le_iSup (fun a => σ.s a) a).trans σ.sup.le) (toS σ) = S.res (σ.le_fst a) a.2 :=
-  (S.glue (fun a => σ.s a) σ.sup (fun a => S.res (σ.le_fst a) a.2) (toS_compat σ)).exists.choose_spec a
+  (S.glue (fun a => σ.s a) σ.sup (fun a => S.res (σ.le_fst a) a.2)
+      (toS_compat σ)).exists.choose_spec a
 
 lemma toS_unique {U : Ω} (σ : Sec (G S) U) (g : S.obj U)
     (hg : ∀ a, S.res ((le_iSup (fun a => σ.s a) a).trans σ.sup.le) g = S.res (σ.le_fst a) a.2) :
@@ -279,11 +283,11 @@ lemma toS_fromS {U : Ω} (s : S.obj U) : toS (fromS s) = s :=
 lemma fromS_toS {U : Ω} (σ : Sec (G S) U) : fromS (toS σ) = σ := by
   refine Sec.ext <| funext fun a => le_antisymm ?_ ?_
   · -- `D = δ((U, g), a)`: on `D ∧ σ(b)` the sections `a` and `b` agree, so `D ∧ σ(b) ≤ σ(a)`.
-    show (G S).δ ⟨U, toS σ⟩ a ≤ σ.s a
+    change (G S).δ ⟨U, toS σ⟩ a ≤ σ.s a
     obtain ⟨hD₁, hD₂, eD⟩ := Ag.sSup_mem ⟨U, toS σ⟩ a
     set D := sSup (Ag S ⟨U, toS σ⟩ a)
     have hD : D = ⨆ b, D ⊓ σ.s b := by rw [← inf_iSup_eq, σ.sup, inf_eq_left.2 hD₁]
-    show D ≤ σ.s a
+    change D ≤ σ.s a
     rw [hD]
     refine iSup_le fun b => ?_
     have hb : D ⊓ σ.s b ∈ Ag S b a := by
@@ -299,7 +303,7 @@ lemma fromS_res {U V : Ω} (h : V ≤ U) (s : S.obj U) : fromS (S.res h s) = (fr
   refine Sec.ext <| funext fun a => le_antisymm ?_ ?_
   · refine sSup_le fun W ⟨h₁, h₂, e⟩ => le_inf h₁ (le_δS ⟨h₁.trans h, h₂, ?_⟩)
     rw [← e, S.res_comp]
-  · show V ⊓ (G S).δ ⟨U, s⟩ a ≤ (G S).δ ⟨V, S.res h s⟩ a
+  · change V ⊓ (G S).δ ⟨U, s⟩ a ≤ (G S).δ ⟨V, S.res h s⟩ a
     obtain ⟨_, h₂, e⟩ := Ag.mono (Ag.sSup_mem ⟨U, s⟩ a)
       (inf_le_right : V ⊓ sSup (Ag S ⟨U, s⟩ a) ≤ _)
     exact le_δS ⟨inf_le_left, h₂, by rw [S.res_comp]; exact e⟩

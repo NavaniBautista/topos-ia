@@ -6,11 +6,12 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidSplitPi
 
 /-!
-# Belfiore–Bennequin, Theorem 2.3 over the poset of a network, assembled (plan, phase 3, M6)
+# Belfiore–Bennequin, Theorem 2.3 over the poset of a network, assembled
 
 The analogue of `GrpdML` over a preorder `P` (the poset of a network): contexts are diagrams of
-groupoids `Pᵒᵖ ⥤ Grpd`, and **types are split types** (`DSplit`: levelwise normal cleavages commuting
-with the restrictions). `NetML` collects the Martin-Löf structure of Arndt–Kapulkin on them:
+groupoids `Pᵒᵖ ⥤ Grpd`, and **types are split types** (`DSplit`: levelwise normal cleavages
+commuting with the restrictions). `NetML` collects the Martin-Löf structure of Arndt–Kapulkin on
+them:
 
 * split types contain the identities, compose (`Σ`) and are stable under substitution;
 * condition (1), levelwise: trivial cofibrations are stable under pullback along types;
@@ -46,7 +47,8 @@ def DSplit.id (E : GDiag P) : DSplit (𝟙 E) where
 groupoids over `P`, with split types. -/
 structure NetML (P : Type w) [Preorder P] : Prop where
   type_id : ∀ E : GDiag P, Nonempty (DSplit (𝟙 E))
-  sigma : ∀ {E B C : GDiag P} {p : E ⟶ B} {q : B ⟶ C}, DSplit p → DSplit q → Nonempty (DSplit (p ≫ q))
+  sigma : ∀ {E B C : GDiag P} {p : E ⟶ B} {q : B ⟶ C},
+      DSplit p → DSplit q → Nonempty (DSplit (p ≫ q))
   subst : ∀ {E B A : GDiag P} {p : E ⟶ B} (f : A ⟶ B), DSplit p → Nonempty (DSplit (pbDiagFst p f))
   ak1 : ∀ {E B A : GDiag P} {p : E ⟶ B} {i : A ⟶ B}, DSplit p →
     (∀ x, IsCofibration (i.app x) ∧ (i.app x).IsEquivalence) →

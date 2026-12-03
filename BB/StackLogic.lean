@@ -24,27 +24,28 @@ Results, at every object `ξ'`:
 
 * **(2.24)**, Lemma 2.4 (`lemma_2_4_sieves`): `λ_α ⊣ τ'_α`, for any functor.
 * **(2.30)** (`pushforward_pullback`): `λ_α ∘ τ'_α = Id` when `F_α` is a prefibration.
-* **Feedback**, "the logical formulas and their truth propagate from `U` to `U'` by `λ'_α`": when `F_α`
-  is a prefibration, `τ'_α` preserves `⊤`, `⊥`, `∧`, `∨` and `⇒`, so it is a morphism of Heyting
-  algebras (`pullback_himp` and the lemmas around it).
+* **Feedback**, "the logical formulas and their truth propagate from `U` to `U'` by `λ'_α`": when
+  `F_α` is a prefibration, `τ'_α` preserves `⊤`, `⊥`, `∧`, `∨` and `⇒`, so it is a morphism of
+  Heyting algebras (`pullback_himp` and the lemmas around it).
 * **Formulas** (`subPullback_himp`, Lemma 2.3 in full): along a prefibration the inverse image
-  `F^★_α` preserves the Heyting implication of the subobjects of *every* presheaf, so formulas in any
-  context propagate, not only truth values.
+  `F^★_α` preserves the Heyting implication of the subobjects of *every* presheaf, so formulas in
+  any context propagate, not only truth values.
 * **Feed-forward**, "the logic also propagates from `U'` to `U` by `λ_α`": when the fibres are
   groupoids, `λ_α` is an isomorphism of Heyting algebras with inverse `τ'_α`
   (`feedforwardIso`), because in a groupoid every sieve is `⊥` or `⊤`.
-* **Theorem 2.1** (`thm_2_1`, `thm_2_1_groupoid`) packages these, and `thm_2_1_stack` states them for
-  a whole family of gluing functors.
-* **Definition 2.1 derived, not assumed** (`strong_standard_groupoid`): for any functor of groupoids,
-  `λ_α` and `τ'_α` satisfy every hypothesis that §3 uses (the strong standard hypothesis): (2.24),
-  (2.30), `λ_α` preserving `⇒` and `¬`, and `τ'_α ⊥ = ⊥`. So Thm 3.1 holds for the classifiers of
-  every stack in groupoids with no extra assumption (`thm_3_1_groupoid`).
-* **Scope of the feed-forward claim** (`feedforward_global_inf_false`): for *global* propositions (the
-  down-closed sets of objects, the Heyting algebra `Ω` of the fibre topos), `λ_α` need not preserve
-  `∧`, even for a functor of groupoids that is surjective on objects and on morphisms (two components
-  glued into one). So the feed-forward claim holds pointwise in the classifier and locally (Lemma 2.2),
-  not for global propositions. The global feedback is `Fibrations.lemma_2_3`, and the global form of
-  (2.30) needs `F_α` surjective on objects (`pushDown_preimage`), as the paper says (p. 30).
+* **Theorem 2.1** (`thm_2_1`, `thm_2_1_groupoid`) packages these, and `thm_2_1_stack` states them
+  for a whole family of gluing functors.
+* **Definition 2.1 derived, not assumed** (`strong_standard_groupoid`): for any functor of
+  groupoids, `λ_α` and `τ'_α` satisfy every hypothesis that §3 uses (the strong standard
+  hypothesis): (2.24), (2.30), `λ_α` preserving `⇒` and `¬`, and `τ'_α ⊥ = ⊥`. So Thm 3.1 holds for
+  the classifiers of every stack in groupoids with no extra assumption (`thm_3_1_groupoid`).
+* **Scope of the feed-forward claim** (`feedforward_global_inf_false`): for *global* propositions
+  (the down-closed sets of objects, the Heyting algebra `Ω` of the fibre topos), `λ_α` need not
+  preserve `∧`, even for a functor of groupoids that is surjective on objects and on morphisms (two
+  components glued into one). So the feed-forward claim holds pointwise in the classifier and
+  locally (Lemma 2.2), not for global propositions. The global feedback is `Fibrations.lemma_2_3`,
+  and the global form of (2.30) needs `F_α` surjective on objects (`pushDown_preimage`), as the
+  paper says (p. 30).
 -/
 
 open CategoryTheory
@@ -110,7 +111,7 @@ theorem pushforward_pullback [p.IsPreFibered] {ξ : 𝒳} (S : Sieve (p.obj ξ))
   intro Y g hg
   obtain ⟨η, φ, hη, hφ⟩ := exists_lift p g
   refine ⟨η, φ, eqToHom hη.symm, ?_, ?_⟩
-  · show S (p.map φ)
+  · change S (p.map φ)
     rw [hφ]
     exact S.downward_closed hg _
   · rw [hφ]
@@ -129,7 +130,7 @@ theorem pullback_himp [p.IsPreFibered] {ξ : 𝒳} (S T : Sieve (p.obj ξ)) :
     (S ⇨ T).functorPullback p = S.functorPullback p ⇨ T.functorPullback p := by
   rw [himp_eq, himp_eq]
   ext Y f
-  show (∀ ⦃Z⦄ (g : Z ⟶ p.obj Y), S (g ≫ p.map f) → T (g ≫ p.map f)) ↔
+  change (∀ ⦃Z⦄ (g : Z ⟶ p.obj Y), S (g ≫ p.map f) → T (g ≫ p.map f)) ↔
     ∀ ⦃Z⦄ (g' : Z ⟶ Y), S (p.map (g' ≫ f)) → T (p.map (g' ≫ f))
   constructor
   · intro h Z g' hS
@@ -145,21 +146,24 @@ theorem pullback_himp [p.IsPreFibered] {ξ : 𝒳} (S T : Sieve (p.obj ξ)) :
     simpa using T.downward_closed hT (eqToHom hη.symm)
 
 /-- **Theorem 2.1** (p. 31), for one gluing functor `F_α = p` that is a prefibration. At every
-object `ξ'`: feedback (`τ'_α` is a morphism of Heyting algebras: it preserves `⊤`, `⊥`, `∧`, `∨`, `⇒`),
-the adjunction `λ_α ⊣ τ'_α` (2.24), and `λ_α ∘ τ'_α = Id` (2.30). -/
+object `ξ'`: feedback (`τ'_α` is a morphism of Heyting algebras: it preserves `⊤`, `⊥`, `∧`, `∨`,
+`⇒`), the adjunction `λ_α ⊣ τ'_α` (2.24), and `λ_α ∘ τ'_α = Id` (2.30). -/
 theorem thm_2_1 [p.IsPreFibered] (ξ : 𝒳) :
     (⊤ : Sieve (p.obj ξ)).functorPullback p = ⊤ ∧ (⊥ : Sieve (p.obj ξ)).functorPullback p = ⊥ ∧
-    (∀ S T : Sieve (p.obj ξ), (S ⊓ T).functorPullback p = S.functorPullback p ⊓ T.functorPullback p) ∧
-    (∀ S T : Sieve (p.obj ξ), (S ⊔ T).functorPullback p = S.functorPullback p ⊔ T.functorPullback p) ∧
-    (∀ S T : Sieve (p.obj ξ), (S ⇨ T).functorPullback p = S.functorPullback p ⇨ T.functorPullback p) ∧
+    (∀ S T : Sieve (p.obj ξ),
+        (S ⊓ T).functorPullback p = S.functorPullback p ⊓ T.functorPullback p) ∧
+    (∀ S T : Sieve (p.obj ξ),
+        (S ⊔ T).functorPullback p = S.functorPullback p ⊔ T.functorPullback p) ∧
+    (∀ S T : Sieve (p.obj ξ),
+        (S ⇨ T).functorPullback p = S.functorPullback p ⇨ T.functorPullback p) ∧
     GaloisConnection (Sieve.functorPushforward p : Sieve ξ → Sieve (p.obj ξ))
       (Sieve.functorPullback p) ∧
     ∀ S : Sieve (p.obj ξ), (S.functorPullback p).functorPushforward p = S :=
   ⟨Sieve.functorPullback_top p ξ, Sieve.functorPullback_bot p ξ, pullback_inf p, pullback_sup p,
     pullback_himp p, lemma_2_4_sieves p ξ, pushforward_pullback p⟩
 
-/-- Without the fibration hypothesis, `τ'_α` can fail to preserve `⇒`. The inclusion of the object `1`
-into the poset `0 < 1` is not a prefibration; take `S` = the arrows from `0` and `T = ⊥`. -/
+/-- Without the fibration hypothesis, `τ'_α` can fail to preserve `⇒`. The inclusion of the object
+`1` into the poset `0 < 1` is not a prefibration; take `S` = the arrows from `0` and `T = ⊥`. -/
 theorem feedback_needs_fibration :
     let p : Discrete Unit ⥤ Fin 2 := Discrete.functor fun _ => (1 : Fin 2)
     ∃ S T : Sieve (p.obj ⟨()⟩),
@@ -183,10 +187,10 @@ end Fibration
 
 /-! ## Formulas: the subobjects of any presheaf (Lemma 2.3 in full)
 
-A formula in context `X` (a presheaf on the fibre) is a subobject of `X`. Along `p`, the inverse image
-`F^★_α` sends `G ⊆ X` to `G ∘ p ⊆ X ∘ p`. Lemma 2.3 says that for a fibration this inverse image is open:
-it preserves the Heyting implication of subobjects of *every* object, not only of the terminal one
-(`Fibrations.lemma_2_3`) or of the representables (`pullback_himp`). -/
+A formula in context `X` (a presheaf on the fibre) is a subobject of `X`. Along `p`, the inverse
+image `F^★_α` sends `G ⊆ X` to `G ∘ p ⊆ X ∘ p`. Lemma 2.3 says that for a fibration this inverse
+image is open: it preserves the Heyting implication of subobjects of *every* object, not only of the
+terminal one (`Fibrations.lemma_2_3`) or of the representables (`pullback_himp`). -/
 
 section Formulas
 
@@ -288,7 +292,8 @@ theorem strong_standard_groupoid (ξ : 𝒳) :
     GaloisConnection (Sieve.functorPushforward p : Sieve ξ → Sieve (p.obj ξ))
         (Sieve.functorPullback p) ∧
       (∀ T : Sieve (p.obj ξ), (T.functorPullback p).functorPushforward p = T) ∧
-      (∀ x y : Sieve ξ, (x ⇨ y).functorPushforward p = x.functorPushforward p ⇨ y.functorPushforward p) ∧
+      (∀ x y : Sieve ξ,
+          (x ⇨ y).functorPushforward p = x.functorPushforward p ⇨ y.functorPushforward p) ∧
       (∀ x : Sieve ξ, xᶜ.functorPushforward p = (x.functorPushforward p)ᶜ) ∧
       (⊥ : Sieve (p.obj ξ)).functorPullback p = ⊥ :=
   ⟨Sieve.functor_galoisConnection p ξ, (feedforwardIso p ξ).apply_symm_apply,
@@ -308,9 +313,9 @@ end Groupoid
 /-! ## The whole stack -/
 
 /-- **Theorem 2.1 for a stack**, arrow by arrow. The stack is given by its fibres `Fib i` and its
-gluing functors `F e : Fib j ⥤ Fib i` along the arrows `e : i ⟶ j` of the site (a scindage). If every
-gluing functor is a prefibration, then at every arrow and every object the conclusions of `thm_2_1`
-hold. -/
+gluing functors `F e : Fib j ⥤ Fib i` along the arrows `e : i ⟶ j` of the site (a scindage). If
+every gluing functor is a prefibration, then at every arrow and every object the conclusions of
+`thm_2_1` hold. -/
 theorem thm_2_1_stack {ι : Type*} [Quiver ι] (Fib : ι → Type*) [∀ i, Category (Fib i)]
     (F : ∀ {i j : ι}, (i ⟶ j) → (Fib j ⥤ Fib i)) (hF : ∀ ⦃i j : ι⦄ (e : i ⟶ j), (F e).IsPreFibered)
     ⦃i j : ι⦄ (e : i ⟶ j) (ξ : Fib j) :
@@ -320,8 +325,8 @@ theorem thm_2_1_stack {ι : Type*} [Quiver ι] (Fib : ι → Type*) [∀ i, Cate
   have := hF e
   ⟨pullback_himp (F e), pushforward_pullback (F e)⟩
 
-/-- **Remark p. 64**: along a chain of gluing functors, `λ` composes, `(π')^★ = π^★ρ^★`: the pushforward of
-sieves along `F ⋙ G` is the pushforward along `G` of the pushforward along `F`. -/
+/-- **Remark p. 64**: along a chain of gluing functors, `λ` composes, `(π')^★ = π^★ρ^★`: the
+pushforward of sieves along `F ⋙ G` is the pushforward along `G` of the pushforward along `F`. -/
 theorem remark_p64 {𝒳 𝒴 𝒵 : Type*} [Category 𝒳] [Category 𝒴] [Category 𝒵] (F : 𝒳 ⥤ 𝒴) (G : 𝒴 ⥤ 𝒵)
     {ξ : 𝒳} (S : Sieve ξ) :
     S.functorPushforward (F ⋙ G) = (S.functorPushforward F).functorPushforward G :=
@@ -333,16 +338,16 @@ section Global
 
 variable {𝒳 𝒮 : Type*} [Category 𝒳] [Category 𝒮]
 
-/-- The global form of (2.30): `p_! ∘ p^* = Id` on down-closed sets when `p` is surjective on objects
-(p. 30, "if in addition `F` itself is surjective on the objects"). -/
+/-- The global form of (2.30): `p_! ∘ p^* = Id` on down-closed sets when `p` is surjective on
+objects (p. 30, "if in addition `F` itself is surjective on the objects"). -/
 theorem pushDown_preimage (p : 𝒳 ⥤ 𝒮) (hp : Function.Surjective p.obj) {T : Set 𝒮}
     (hT : Fibrations.IsDown T) : Fibrations.pushDown p (p.obj ⁻¹' T) = T := by
   refine Set.Subset.antisymm ((Fibrations.pushDown_subset_iff p hT).2 le_rfl) fun x hx => ?_
   obtain ⟨s, rfl⟩ := hp x
   exact ⟨s, hx, ⟨𝟙 _⟩⟩
 
-/-- **Scope of the feed-forward claim.** For global propositions (down-closed sets of objects), `λ_α`
-need not preserve `∧`, even for a functor of groupoids that is surjective on objects and on
+/-- **Scope of the feed-forward claim.** For global propositions (down-closed sets of objects),
+`λ_α` need not preserve `∧`, even for a functor of groupoids that is surjective on objects and on
 morphisms. Glue the two objects of the discrete groupoid on `Bool` into one point. -/
 theorem feedforward_global_inf_false :
     let p : Discrete Bool ⥤ Discrete Unit := Discrete.functor fun _ => ⟨()⟩

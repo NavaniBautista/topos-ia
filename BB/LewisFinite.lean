@@ -8,9 +8,9 @@ import BB.LewisDNN
 /-!
 # Lewis's theorem for finite posets: every finite poset is a prime spectrum
 
-BB, App. B (Prop B.1) cites Lewis (1973) and Hochster (1969) for: *the canonical space of a DNN is the
-spectrum of a commutative ring*. Here, for every finite poset (in particular the poset of any DNN,
-Thm 1.2):
+BB, App. B (Prop B.1) cites Lewis (1973) and Hochster (1969) for: *the canonical space of a DNN is
+the spectrum of a commutative ring*. Here, for every finite poset (in particular the poset of any
+DNN, Thm 1.2):
 
 * `realizable_finite`: every finite poset is the prime spectrum of a commutative ring.
 
@@ -102,7 +102,8 @@ lemma pointed_fan : Pointed (fanRz K r) := by
       algebraMap (Sr K r) (FractionRing (Sr K r)), by
         refine Ideal.ext fun x => ?_
         rw [RingHom.mem_ker]
-        exact ((IsFractionRing.injective (Sr K r) (FractionRing (Sr K r))).eq_iff' (map_zero _)).trans
+        exact ((IsFractionRing.injective (Sr K r) (FractionRing (Sr K r))).eq_iff'
+            (map_zero _)).trans
           Ideal.mem_bot.symm⟩
   · exact ⟨K, inferInstance, inferInstance, (Pi.evalRingHom (fun _ => K) j).comp (ρ K r), rfl⟩
 
@@ -148,7 +149,7 @@ theorem step {Y : Type} [PartialOrder Y] (R : Rz Y) (hR : Pointed R) {r : ℕ} (
   let g : R.B →+* (Fin r → L) := RingHom.pi fun j => (e j).comp (h j)
   have hg : R.Marks g z := fun j => by
     have : pt g j = R.φ.symm (z j) := PrimeSpectrum.ext <| Ideal.ext fun x => by
-      show e j (h j x) = 0 ↔ x ∈ (R.φ.symm (z j)).asIdeal
+      change e j (h j x) = 0 ↔ x ∈ (R.φ.symm (z j)).asIdeal
       rw [← hker j, RingHom.mem_ker]
       exact (e j).injective.eq_iff' (map_zero _)
     rw [this, OrderIso.apply_symm_apply]
@@ -176,7 +177,7 @@ noncomputable def addMin_iso {X : Type} [PartialOrder X] [Finite X] (a : X)
       intro u v
       rcases u with u | y <;> rcases v with v | w
       · exact iff_of_true le_rfl (show u.1 ≤ v.1 by rw [hbot u]; trivial)
-      · show a ≤ w.1 ↔ ∃ j, u.1 ≤ Fan.pt j ∧ (e j).1 ≤ w
+      · change a ≤ w.1 ↔ ∃ j, u.1 ≤ Fan.pt j ∧ (e j).1 ≤ w
         constructor
         · intro hay
           have hlt : a < w.1 := lt_of_le_of_ne hay (Ne.symm w.2)
@@ -207,7 +208,8 @@ theorem exists_pointed : ∀ (n : ℕ) (X : Type) [PartialOrder X] [Fintype X], 
   | n + 1, X, _, _, hX => by
     classical
     have : Nonempty X := Fintype.card_pos_iff.1 (by omega)
-    obtain ⟨a, ha⟩ := exists_minimal_of_wellFoundedLT (fun _ : X => True) ⟨Classical.arbitrary X, trivial⟩
+    obtain ⟨a, ha⟩ :=
+        exists_minimal_of_wellFoundedLT (fun _ : X => True) ⟨Classical.arbitrary X, trivial⟩
     have ha' : ∀ b, b ≤ a → a ≤ b := fun b hb => ha.2 trivial hb
     obtain ⟨R', hR'⟩ := exists_pointed n {x : X // x ≠ a} (by
       rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]; omega)
@@ -245,8 +247,9 @@ noncomputable def specHomeomorph {R X : Type} [CommRing R] [PartialOrder X] [Fin
     exact hU _ _ ((PrimeSpectrum.le_iff_specializes _ _).1
       (φ.symm.monotone (show WithLowerSet.ofLowerSet b ≤ WithLowerSet.ofLowerSet a from hab))) hb
 
-/-- **Prop B.1, as stated** (p. 126): the canonical (sober, Alexandrov) topological space of a finite
-poset, in particular of a DNN, is homeomorphic to the Zariski spectrum of a commutative ring. -/
+/-- **Prop B.1, as stated** (p. 126): the canonical (sober, Alexandrov) topological space of a
+finite poset, in particular of a DNN, is homeomorphic to the Zariski spectrum of a commutative ring.
+-/
 theorem prop_B_1_top (X : Type) [PartialOrder X] [Finite X] :
     ∃ (R : Type) (_ : CommRing R), Nonempty (PrimeSpectrum R ≃ₜ WithLowerSet X) := by
   obtain ⟨R, _, ⟨φ⟩⟩ := realizable_finite X

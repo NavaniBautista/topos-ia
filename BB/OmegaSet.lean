@@ -12,8 +12,8 @@ import Mathlib
 `δ : X × X → Ω` (18). A morphism is a relation `f : X × X' → Ω` satisfying (19)–(22). Composition is
 `(f' ∘ f)(x, x'') = ⨆_{x'} f(x, x') ∧ f'(x', x'')` (23), and the identity is `δ` (24).
 
-* `instance : Category (OSet Ω)`: **the category `Set_Ω`**. Formula (23) is well defined, associative
-  and unital, by frame distributivity.
+* `instance : Category (OSet Ω)`: **the category `Set_Ω`**. Formula (23) is well defined,
+  associative and unital, by frame distributivity.
 * `ΩU U`: the Ω-set of opens below `U`, with `δ = ∧`. `ι`: the restriction morphisms
   `f(ω_V, ω_W) = ω_V ∧ ω_W` (p. 122).
 * `presheaf A`: `X_Ω(U) = Hom_{Set_Ω}(Ω_U, X)` (26), a presheaf on `Ω`.
@@ -88,11 +88,13 @@ def Hom.comp (g : Hom A B) (f : Hom B C) : Hom A C where
     · rw [← inf_iSup_eq, ← f.h22 b]; exact le_inf le_rfl (g.le_right x b)
     · rw [← inf_iSup_eq]; exact inf_le_left
 
-lemma Hom.comp_id (g : Hom A B) : g.comp (Hom.id B) = g := Hom.ext <| funext fun x => funext fun y =>
+lemma Hom.comp_id (g : Hom A B) :
+    g.comp (Hom.id B) = g := Hom.ext <| funext fun x => funext fun y =>
   le_antisymm (iSup_le fun b => g.h20 x b y)
     (le_iSup_of_le y (le_inf le_rfl (g.le_right x y)))
 
-lemma Hom.id_comp (g : Hom A B) : (Hom.id A).comp g = g := Hom.ext <| funext fun x => funext fun y =>
+lemma Hom.id_comp (g : Hom A B) :
+    (Hom.id A).comp g = g := Hom.ext <| funext fun x => funext fun y =>
   le_antisymm (iSup_le fun a => by rw [show (Hom.id A).f = A.δ from rfl, A.symm]; exact g.h19 a x y)
     (le_iSup_of_le x (le_inf (g.le_left x y) le_rfl))
 
@@ -126,7 +128,8 @@ def ι {V W : Ω} (hVW : V ≤ W) : ΩU V ⟶ ΩU W where
   h19 _ _ _ := le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
   h20 _ _ _ := le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_right)
   h21 _ _ _ := le_inf (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
-  h22 a := le_antisymm (le_iSup_of_le ⟨a.1, a.2.trans hVW⟩ le_rfl) (iSup_le fun _ => le_inf inf_le_left inf_le_left)
+  h22 a := le_antisymm (le_iSup_of_le ⟨a.1, a.2.trans hVW⟩ le_rfl)
+      (iSup_le fun _ => le_inf inf_le_left inf_le_left)
 
 lemma ι_refl (U : Ω) : ι (le_refl U) = 𝟙 (ΩU U) := Hom.ext rfl
 
@@ -134,7 +137,8 @@ lemma ι_comp {U V W : Ω} (h₁ : U ≤ V) (h₂ : V ≤ W) : ι h₁ ≫ ι h�
   Hom.ext <| funext fun a => funext fun c => le_antisymm
     (iSup_le fun _ => le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_right))
     (le_iSup_of_le ⟨a.1, a.2.trans h₁⟩
-      (show a.1 ⊓ c.1 ≤ (a.1 ⊓ a.1) ⊓ (a.1 ⊓ c.1) from le_inf (le_inf inf_le_left inf_le_left) le_rfl))
+      (show a.1 ⊓ c.1 ≤ (a.1 ⊓ a.1) ⊓ (a.1 ⊓ c.1) from le_inf
+          (le_inf inf_le_left inf_le_left) le_rfl))
 
 /-- (26) The presheaf `X_Ω(U) = Hom_{Set_Ω}(Ω_U, X)` on `Ω`, with restriction by precomposition. -/
 def presheaf (A : OSet Ω) : Ωᵒᵖ ⥤ Type where
@@ -147,8 +151,8 @@ def presheaf (A : OSet Ω) : Ωᵒᵖ ⥤ Type where
     ext g; change ι _ ≫ g = ι _ ≫ (ι _ ≫ g)
     rw [← Category.assoc, ι_comp]
 
-/-- **Prop A.1**: a morphism of Ω-sets `f : X → Y` gives, by composition, a natural transformation of
-presheaves `f_Ω : X_Ω → Y_Ω`. -/
+/-- **Prop A.1**: a morphism of Ω-sets `f : X → Y` gives, by composition, a natural transformation
+of presheaves `f_Ω : X_Ω → Y_Ω`. -/
 def propA1 (f : A ⟶ B) : presheaf A ⟶ presheaf B where
   app U := TypeCat.ofHom fun g => g ≫ f
   naturality _ _ h := by
@@ -198,7 +202,7 @@ def secEquiv (U : Ω) : (ΩU U ⟶ A) ≃ Sec A U where
         ((inf_le_inf_right _ inf_le_right).trans (σ.h20 x y))
       h21 := fun _ x y => (inf_le_inf inf_le_right inf_le_right).trans (σ.h21 x y)
       h22 := fun ω => by
-        show ω.1 ⊓ ω.1 = _
+        change ω.1 ⊓ ω.1 = _
         rw [← inf_iSup_eq, σ.sup, inf_idem, inf_eq_left.2 ω.2] }
   left_inv g := Hom.ext <| funext fun ω => funext fun x => (Hom.eq_inf_top g ω x).symm
   right_inv σ := Sec.ext <| funext fun x => inf_eq_right.2 (σ.le x)
@@ -214,11 +218,11 @@ def Sec.res {U V : Ω} (h : V ≤ U) (σ : Sec A U) : Sec A V where
 lemma secEquiv_res {U V : Ω} (h : V ≤ U) (g : ΩU U ⟶ A) :
     secEquiv V (ι h ≫ g) = (secEquiv U g).res h := by
   refine Sec.ext <| funext fun x => ?_
-  show (⨆ ω : (ΩU U).X, (V ⊓ ω.1) ⊓ g.f ω x) = V ⊓ g.f (top U) x
+  change (⨆ ω : (ΩU U).X, (V ⊓ ω.1) ⊓ g.f ω x) = V ⊓ g.f (top U) x
   refine le_antisymm (iSup_le fun ω => ?_) (le_iSup_of_le (top U) ?_)
   · rw [Hom.eq_inf_top g ω x]
     exact le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_right)
-  · show V ⊓ _ ≤ (V ⊓ U) ⊓ _
+  · change V ⊓ _ ≤ (V ⊓ U) ⊓ _
     rw [inf_eq_left.2 h]
 
 /-- **`X_Ω` is a sheaf** (step toward Prop A.2, and the sheaf claim in the proof of Prop A.1):
@@ -239,11 +243,11 @@ theorem sec_glue {ι' : Type*} {U : Ω} (V : ι' → Ω) (hU : ⨆ i, V i = U) (
         exact h1.trans ((σ i).h21 x y)
       sup := by rw [iSup_comm]; exact (iSup_congr fun i => (σ i).sup).trans hU }
   refine ⟨τ, fun i => Sec.ext <| funext fun x => ?_, fun τ' hτ' => Sec.ext <| funext fun x => ?_⟩
-  · show V i ⊓ ⨆ j, (σ j).s x = (σ i).s x
+  · change V i ⊓ ⨆ j, (σ j).s x = (σ i).s x
     rw [inf_iSup_eq]
     exact le_antisymm (iSup_le fun j => (compat j i x).le.trans inf_le_right)
       (le_iSup_of_le i (le_inf (hle i x) le_rfl))
-  · show τ'.s x = ⨆ i, (σ i).s x
+  · change τ'.s x = ⨆ i, (σ i).s x
     have hx : τ'.s x = ⨆ i, V i ⊓ τ'.s x := by
       rw [← iSup_inf_eq, hU, inf_eq_right.2 (τ'.le x)]
     rw [hx]

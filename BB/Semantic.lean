@@ -12,8 +12,8 @@ Propositions and theories at a layer live in a Heyting algebra `Ω` (the logic o
 Conditioning a theory `T` by a proposition `Q` is `T | Q = (Q ⇒ T)`. This is the largest theory
 `T'` with `Q ∧ T' ≤ T`.
 
-* **Prop 3.1** (`prop_3_1`): conditioning is an action of the monoid `A_P = {Q | P ≤ Q}` (under `∧`, unit
-  `⊤`): `T | ⊤ = T`, `(T | Q) | Q' = T | (Q ∧ Q')`, and `A_P` is closed under `∧`.
+* **Prop 3.1** (`prop_3_1`): conditioning is an action of the monoid `A_P = {Q | P ≤ Q}` (under `∧`,
+  unit `⊤`): `T | ⊤ = T`, `(T | Q) | Q' = T | (Q ∧ Q')`, and `A_P` is closed under `∧`.
 * **Prop 3.2** (`prop_3_2`): conditioning by `Q ∈ A_P` preserves the theories excluding `P`.
 -/
 
@@ -39,7 +39,8 @@ theorem prop_3_1 (P : Ω) :
 theorem prop_3_2 {P Q T : Ω} (hQ : P ≤ Q) (hT : T ⊓ P = ⊥) : cond T Q ⊓ P = ⊥ := by
   refine le_bot_iff.1 ?_
   calc cond T Q ⊓ P ≤ T ⊓ P :=
-        le_inf (le_trans (inf_le_inf_left _ hQ) (by rw [inf_comm]; exact le_cond.1 le_rfl)) inf_le_right
+        le_inf (le_trans (inf_le_inf_left _ hQ)
+            (by rw [inf_comm]; exact le_cond.1 le_rfl)) inf_le_right
     _ = ⊥ := hT
 
 end Semantic

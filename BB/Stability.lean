@@ -24,20 +24,22 @@ the cusp model `P_{u,v}(z) = z³ + uz + v` of (4.21)/(4.25):
 * `whitney_cusp`: Whitney's local analysis of the gathered surface `(z, u) ↦ (z³ + uz, u)`. Its
   singular set is `u = -3z²`; every point of it is a fold except the origin, which is a cusp.
 
-**Declared limit** (plan, phase 4; also in `FIDELITY.md`). Not formalized, and out of reach of Mathlib:
-* (4.27) for an arbitrary smooth `F` (Malgrange's preparation theorem; here only cubic deformations);
-* the structural stability of (4.28) (Whitney's theorem, which needs the Whitney `C^∞` topology and the
-  action of diffeomorphisms of source and target);
-* the instability of the product (4.29), that is of the layer `X^w` (Mather's infinitesimal criterion);
-* the passage from the non-linear model (4.21) to the polynomial one "by diffeomorphism".
-Mathlib has neither smooth germs with the preparation theorem nor that topology; formalizing them would
-be a separate project, of months.
+**Not formalized**, and out of reach of Mathlib:
+* (4.27) for an arbitrary smooth `F` (Malgrange's preparation theorem; here only cubic
+  deformations);
+* the structural stability of (4.28) (Whitney's theorem, which needs the Whitney `C^∞` topology and
+  the action of diffeomorphisms of source and target);
+* the instability of the product (4.29), that is of the layer `X^w` (Mather's infinitesimal
+  criterion);
+* the passage from the non-linear model (4.21) to the polynomial one "by diffeomorphism". Mathlib
+has neither smooth germs with the preparation theorem nor that topology; formalizing them would be a
+separate project, of months.
 -/
 
 namespace Cusp
 
-/-- **Thm 4.1, (4.27) for cubic deformations**: `z³ + az² + bz + c = ζ³ + uζ + v` with `ζ = z + a/3`,
-`u = b - a²/3` and `v = c - ab/3 + 2a³/27`. -/
+/-- **Thm 4.1, (4.27) for cubic deformations**: `z³ + az² + bz + c = ζ³ + uζ + v` with
+`ζ = z + a/3`, `u = b - a²/3` and `v = c - ab/3 + 2a³/27`. -/
 theorem thm_4_1_unfolding (a b c z : ℝ) :
     z ^ 3 + a * z ^ 2 + b * z + c =
       P (b - a ^ 2 / 3) (c - a * b / 3 + 2 * a ^ 3 / 27) (z + a / 3) := by
@@ -48,7 +50,8 @@ noncomputable def ncrit (u : ℝ) : ℕ := {z : ℝ | deriv (P u 0) z = 0}.ncard
 
 lemma ncrit_eq (u : ℝ) : ncrit u = if u < 0 then 2 else if u = 0 then 1 else 0 := ncard_crit u 0
 
-/-- **Thm 4.1, stability of a neuron**: away from `u = 0` the critical structure is locally constant. -/
+/-- **Thm 4.1, stability of a neuron**: away from `u = 0` the critical structure is locally
+constant. -/
 theorem thm_4_1_stable {u : ℝ} (hu : u ≠ 0) : ∃ ε > 0, ∀ u', |u' - u| < ε → ncrit u' = ncrit u := by
   refine ⟨|u|, abs_pos.2 hu, fun u' h => ?_⟩
   rw [ncrit_eq, ncrit_eq]
@@ -79,8 +82,8 @@ lemma cuspMap_jac (z u : ℝ) :
 
 /-- **Whitney (p. 104)**: the singular set of the cusp map is the parabola `u = -3z²`. At a singular
 point the kernel of the Jacobian is `∂_z`, and the tangent of the singular curve is `(1, -6z)`. The
-kernel is transverse to the singular curve (a **fold**) iff `z ≠ 0`; at the origin it is tangent (the
-**cusp**). So the only singularities are folds and one cusp, Whitney's stable normal forms. -/
+kernel is transverse to the singular curve (a **fold**) iff `z ≠ 0`; at the origin it is tangent
+(the **cusp**). So the only singularities are folds and one cusp, Whitney's stable normal forms. -/
 theorem whitney_cusp (z : ℝ) :
     let u := -3 * z ^ 2
     (3 * z ^ 2 + u = 0) ∧

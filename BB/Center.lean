@@ -13,10 +13,10 @@ The paper (p. 106) says that `c = (σ₁σ₂)³` generates the centre of `B₃`
 
 The proof avoids topology and normal forms. Mathlib's **ping-pong lemma** is
 `Monoid.CoprodI.lift_injective_of_ping_pong`. `B₃` acts on the upper half-plane `ℍ` through `toSL`:
-`a = σ₁σ₂σ₁` acts as `s z = -1/z`, and `b = σ₁σ₂` acts as `u z = 1/(1 - z)`. `s` swaps the half-planes
-`Re < 0` and `Re > 0`, and `u, u²` send `Re < 0` into `Re > 0`. So `ℤ/2 * ℤ/3 → Perm ℍ` is
-injective. `B₃ → ℤ/2 * ℤ/3` (`σ₁ ↦ b⁻¹a`, `σ₂ ↦ a⁻¹b²`) has kernel `⟨c⟩`, and therefore so does the
-action (`ker_ρ`). A central element maps to a central matrix, `±1`, which acts trivially.
+`a = σ₁σ₂σ₁` acts as `s z = -1/z`, and `b = σ₁σ₂` acts as `u z = 1/(1 - z)`. `s` swaps the
+half-planes `Re < 0` and `Re > 0`, and `u, u²` send `Re < 0` into `Re > 0`. So `ℤ/2 * ℤ/3 → Perm ℍ`
+is injective. `B₃ → ℤ/2 * ℤ/3` (`σ₁ ↦ b⁻¹a`, `σ₂ ↦ a⁻¹b²`) has kernel `⟨c⟩`, and therefore so does
+the action (`ker_ρ`). A central element maps to a central matrix, `±1`, which acts trivially.
 
 * `ker_ρ`: `B₃` acts trivially on `ℍ` exactly on `⟨c⟩`.
 * **`center_eq`**: `Z(B₃) = ⟨c⟩`.
@@ -116,7 +116,8 @@ lemma θ_κ : θ.comp κ = ρ := hom_ext
 
 /-- The Möbius formula for the action. -/
 lemma ρ_apply (g : B3) (z : ℍ) : ((ρ g z : ℍ) : ℂ) =
-    (((toSL g) 0 0 : ℂ) * z + ((toSL g) 0 1 : ℂ)) / (((toSL g) 1 0 : ℂ) * z + ((toSL g) 1 1 : ℂ)) := by
+    (((toSL g) 0 0 : ℂ) * z + ((toSL g) 0 1 : ℂ)) /
+    (((toSL g) 1 0 : ℂ) * z + ((toSL g) 1 1 : ℂ)) := by
   rw [ρ, MonoidHom.comp_apply, MulAction.toPermHom_apply, MulAction.toPerm_apply,
     coe_specialLinearGroup_apply]
   simp
@@ -151,7 +152,9 @@ lemma normSq_pos' (z : ℍ) : 0 < Complex.normSq z := Complex.normSq_pos.2 (ne_z
 
 lemma normSq_one_sub_pos (z : ℍ) : 0 < Complex.normSq (1 - z) :=
   Complex.normSq_pos.2 fun h => by
-    have := congrArg Complex.im h; simp at this; exact (im_pos z).ne' this
+    have := congrArg Complex.im h; simp only [Complex.sub_im, Complex.one_im, coe_im, zero_sub,
+      Complex.zero_im, neg_eq_zero] at this
+    exact (im_pos z).ne' this
 
 /-- **Ping-pong**: `ℤ/2 * ℤ/3` acts faithfully on `ℍ`. -/
 theorem θ_injective : Function.Injective θ := by
@@ -166,13 +169,14 @@ theorem θ_injective : Function.Injective θ := by
   · intro i j hij h hh
     rw [Set.smul_set_subset_iff]
     intro z hz
-    fin_cases i <;> fin_cases j <;> simp at hij
+    fin_cases i <;> fin_cases j <;> simp only [Fin.mk_one, Fin.isValue, Fin.zero_eta, ne_eq,
+        one_ne_zero, not_false_eq_true, not_true_eq_false, zero_ne_one] at hij
     · obtain rfl : h = .ofAdd 1 := by revert h; decide
-      change 0 < z.re at hz; show (_ • z).re < 0
+      change 0 < z.re at hz; change (_ • z).re < 0
       rw [show cyc _ _ _ (Multiplicative.ofAdd 1) = ρ Δ by simpa using cyc_nat (n := 2) ρ_Δ_sq 1,
         Equiv.Perm.smul_def, s_re]
       exact neg_neg_of_pos (div_pos hz (normSq_pos' z))
-    · change z.re < 0 at hz; show 0 < (_ • z).re
+    · change z.re < 0 at hz; change 0 < (_ • z).re
       obtain rfl | rfl : h = .ofAdd 1 ∨ h = .ofAdd 2 := by revert h; decide
       · rw [show cyc _ _ _ (Multiplicative.ofAdd 1) = ρ (σ₁ * σ₂) by
           simpa using cyc_nat (n := 3) ρ_b_cube 1, Equiv.Perm.smul_def, u_re]
@@ -255,13 +259,18 @@ theorem center_eq : Subgroup.center B3 = Subgroup.zpowers c := by
 lemma c_mem_ker_κ : Subgroup.zpowers c ≤ κ.ker :=
   (Subgroup.zpowers_le).2 (by rw [MonoidHom.mem_ker, c_eq, map_mul, κ_Δ, ← sq, x_sq])
 
-/-- **`B₃/⟨c⟩ ≅ ℤ/2 * ℤ/3`** (the modular group `PSL₂(ℤ)`): the corrected form of the paper's `B₃/C`. -/
+/-- **`B₃/⟨c⟩ ≅ ℤ/2 * ℤ/3`** (the modular group `PSL₂(ℤ)`): the corrected form of the paper's
+`B₃/C`. -/
 def quotient_c : B3 ⧸ Subgroup.zpowers c ≃* M :=
   MonoidHom.toMulEquiv (QuotientGroup.lift _ κ c_mem_ker_κ) toQ
     (QuotientGroup.monoidHom_ext _ (by
       rw [MonoidHom.comp_assoc, show (QuotientGroup.lift _ κ c_mem_ker_κ).comp (QuotientGroup.mk' _)
         = κ from rfl, toQ_κ]; rfl))
-    (M_ext (by simp [toQ, κ_Δ]) (by simp [toQ, Matrix.cons_val_fin_one]; rw [← map_mul, κ_b]))
+    (M_ext (by simp [toQ, κ_Δ]) (by
+      simp only [toQ, QuotientGroup.mk_mul, MonoidHom.coe_comp, Function.comp_apply, liftM_y,
+        Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one, map_mul, QuotientGroup.lift_mk,
+        MonoidHom.id_apply]
+      rw [← map_mul, κ_b]))
 
 lemma toSL_c_sq : toSL (c ^ 2) = 1 := by rw [map_pow, toSL_c, neg_one_sq]
 

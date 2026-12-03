@@ -9,22 +9,24 @@ import BB.Lewis
 # Prop B.1 (Lewis) for every finite rooted tree
 
 BB p. 125: "a tree in the direction described in theorem 1.2 corresponds to a ring with a unique
-maximal ideal, i.e. a local ring". This file proves that **every finite rooted tree, ordered with the
-root on top, is the prime spectrum of a local ring**. With `Spectrum.Realizable.sum`, so is every finite
-forest. The construction is the one the paper attributes to Lewis (1973), by recursion on the tree,
-with two operations:
+maximal ideal, i.e. a local ring". This file proves that **every finite rooted tree, ordered with
+the root on top, is the prime spectrum of a local ring**. With `Spectrum.Realizable.sum`, so is
+every finite forest. The construction is the one the paper attributes to Lewis (1973), by recursion
+on the tree, with two operations:
 
-* `wedgeN` (*joining several maximal points*): for local rings `Rᵢ` with residue maps `eᵢ` onto the same
-  field `k`, the fibre product `k ×_k ∏ᵢ Rᵢ = {(a, (rᵢ)) | eᵢ rᵢ = a}` has spectrum
-  `WithTop (Σᵢ Spec Rᵢ ∖ 𝔪ᵢ)`: all the closed points are glued into one. For `n = 0` it is `k`, a point.
-* `addTop` (*gluing along an open subset*, D+M): if `P` is realized by a local ring with residue field
-  `k((x))`, then `WithTop P` is realized by `V ×_{k((x))} k[[x]]` with residue field `k`.
-  This uses `Lewis.dm`.
+* `wedgeN` (*joining several maximal points*): for local rings `Rᵢ` with residue maps `eᵢ` onto the
+  same field `k`, the fibre product `k ×_k ∏ᵢ Rᵢ = {(a, (rᵢ)) | eᵢ rᵢ = a}` has spectrum
+  `WithTop (Σᵢ Spec Rᵢ ∖ 𝔪ᵢ)`: all the closed points are glued into one. For `n = 0` it is `k`, a
+  point.
+* `addTop` (*gluing along an open subset*, D+M): if `P` is realized by a local ring with residue
+  field `k((x))`, then `WithTop P` is realized by `V ×_{k((x))} k[[x]]` with residue field `k`. This
+  uses `Lewis.dm`.
 
-`tree_localOver`: for every finite rooted tree `t` (`T`, children indexed by `Fin n`) and every field
-`F`, the poset of vertices of `t` (prefix order on addresses) is realized by a local ring with residue
-field `F`. The induction changes the field at each level (`F`, then `F((x))` for the children), so the
-tower of fields `ℚ ⊂ ℚ((x₁)) ⊂ ℚ((x₁))((x₂)) ⊂ ⋯` of Example III appears by itself.
+`tree_localOver`: for every finite rooted tree `t` (`T`, children indexed by `Fin n`) and every
+field `F`, the poset of vertices of `t` (prefix order on addresses) is realized by a local ring with
+residue field `F`. The induction changes the field at each level (`F`, then `F((x))` for the
+children), so the tower of fields `ℚ ⊂ ℚ((x₁)) ⊂ ℚ((x₁))((x₂)) ⊂ ⋯` of Example III appears by
+itself.
 -/
 
 open IsLocalRing PowerSeries
@@ -49,7 +51,8 @@ lemma closed_top {R k X : Type} [CommRing R] [Field k] [PartialOrder X] [OrderTo
     φ (closedPt e) = ⊤ :=
   top_le_iff.1 ((φ.apply_symm_apply ⊤).symm.le.trans (φ.monotone (hloc _)))
 
-lemma ne_closed_iff {R k X : Type} [CommRing R] [Field k] [PartialOrder X] [OrderTop X] {e : R →+* k}
+lemma ne_closed_iff {R k X : Type} [CommRing R] [Field k] [PartialOrder X]
+    [OrderTop X] {e : R →+* k}
     (hloc : ∀ Q : PrimeSpectrum R, Q.asIdeal ≤ RingHom.ker e) (φ : PrimeSpectrum R ≃o X)
     (Q : PrimeSpectrum R) : Q.asIdeal ≠ RingHom.ker e ↔ φ Q ≠ ⊤ := by
   rw [← closed_top hloc φ, Ne, Ne, φ.apply_eq_iff_eq]
@@ -64,7 +67,7 @@ noncomputable def punctTop {R k X : Type} [CommRing R] [Field k] [PartialOrder X
   left_inv Q := Subtype.ext (by simp)
   right_inv x := by simp
   map_rel_iff' {a b} := by
-    show (φ a.1).untop _ ≤ (φ b.1).untop _ ↔ a ≤ b
+    change (φ a.1).untop _ ≤ (φ b.1).untop _ ↔ a ≤ b
     rw [← WithTop.coe_le_coe, WithTop.coe_untop, WithTop.coe_untop, φ.le_iff_le]
     rfl
 
@@ -102,7 +105,8 @@ def pbN : Subring (k × ∀ i, R i) where
 def π₀ : pbN e →+* k := (RingHom.fst _ _).comp (pbN e).subtype
 
 /-- The `i`-th projection. -/
-def πi (i : Fin n) : pbN e →+* R i := (Pi.evalRingHom R i).comp ((RingHom.snd _ _).comp (pbN e).subtype)
+def πi (i : Fin n) :
+    pbN e →+* R i := (Pi.evalRingHom R i).comp ((RingHom.snd _ _).comp (pbN e).subtype)
 
 variable {e}
 
@@ -114,7 +118,8 @@ lemma π₀_surj (he : ∀ i, Function.Surjective (e i)) : Function.Surjective (
 lemma πi_surj (he : ∀ i, Function.Surjective (e i)) (i : Fin n) : Function.Surjective (πi e i) :=
   fun r => by
     classical
-    refine ⟨⟨(e i r, Function.update (fun j => Function.surjInv (he j) (e i r)) i r), fun j => ?_⟩, ?_⟩
+    refine ⟨⟨(e i r, Function.update (fun j => Function.surjInv (he j) (e i r)) i r),
+        fun j => ?_⟩, ?_⟩
     · by_cases h : j = i
       · subst h; simp
       · simp [Function.update_of_ne h, Function.surjInv_eq (he j)]
@@ -132,7 +137,7 @@ lemma ιN_mul {i j : Fin n} (hij : i ≠ j) {s : R i} {t : R j} (hs : s ∈ Ring
     (ht : t ∈ RingHom.ker (e j)) : ιN i hs * ιN j ht = 0 := by
   classical
   refine Subtype.ext (Prod.ext (by simp [ιN]) (funext fun l => ?_))
-  show Pi.single i s l * Pi.single j t l = 0
+  change Pi.single i s l * Pi.single j t l = 0
   by_cases hl : l = i
   · subst hl; simp [hij]
   · simp [hl]
@@ -156,7 +161,7 @@ lemma ψN_le_top (a : WithTop (Σ i, Punct (e i))) : ψN a ≤ ψN ⊤ := by
   rcases a with _ | ⟨i, Q⟩
   · exact le_rfl
   · intro x hx
-    show π₀ e x = 0
+    change π₀ e x = 0
     exact (pbN_mem x i).symm.trans (RingHom.mem_ker.1 (hloc i Q.1 hx))
 
 include hloc in
@@ -185,7 +190,7 @@ lemma ψN_le (he : ∀ i, Function.Surjective (e i)) (a b : WithTop (Σ i, Punct
       · refine iff_of_false (fun h => ?_) (fun h => hij (Sigma.le_def.1 h).1)
         obtain ⟨t, ht, htQ⟩ := exists_not_mem (hloc j) Q'
         have hmem : ιN j ht ∈ (ψN (e := e) (some ⟨i, Q⟩)).asIdeal := by
-          show (Pi.single j t : ∀ l, R l) i ∈ Q.1.asIdeal
+          change (Pi.single j t : ∀ l, R l) i ∈ Q.1.asIdeal
           simp [hij, Q.1.asIdeal.zero_mem]
         have h' : ιN j ht ∈ (PrimeSpectrum.comap (πi e j) Q'.1).asIdeal := h hmem
         have h'' : (Pi.single j t : ∀ l, R l) j ∈ Q'.1.asIdeal := h'
@@ -217,7 +222,7 @@ lemma ψN_surj (he : ∀ i, Function.Surjective (e i)) : Function.Surjective (ψ
     · exact (P.isPrime.mem_or_mem ((ιN_mul hj _ hs) ▸ P.asIdeal.zero_mem)).resolve_right hsP
   obtain ⟨q, rfl⟩ := comap_of_ker_le (πi_surj he i) P hker
   have hq : q.asIdeal ≠ RingHom.ker (e i) := fun hq => hsP <| by
-    show πi e i (ιN i hs) ∈ q.asIdeal
+    change πi e i (ιN i hs) ∈ q.asIdeal
     rw [hq]; simpa [πi, ιN] using hs
   exact ⟨some ⟨i, ⟨q, hq⟩⟩, rfl⟩
 
@@ -246,7 +251,8 @@ theorem LocalOver.join {k : Type} [Field k] {n : ℕ} {X : Fin n → Type} [∀ 
 
 section AddTop
 
-variable {V D k k' : Type} [CommRing V] [CommRing D] [Field k] [Field k'] {g : V →+* k} {ι : D →+* k}
+variable {V D k k' : Type} [CommRing V] [CommRing D] [Field k] [Field k']
+    {g : V →+* k} {ι : D →+* k}
   (hg : Function.Surjective g) (hloc : ∀ Q : PrimeSpectrum V, Q.asIdeal ≤ RingHom.ker g)
   (hι : Function.Injective ι) {h : D →+* k'} (hD : ∀ p : PrimeSpectrum D, p.asIdeal ≤ RingHom.ker h)
 
@@ -268,7 +274,8 @@ lemma ps_cases (F : Type) [Field F] (p : PrimeSpectrum F⟦X⟧) :
 
 open Classical in
 /-- `(Spec V ∖ 𝔪) ⊕ₗ Spec k[[x]] → WithTop P`: the generic point of `k[[x]]` replaces `𝔪`. -/
-noncomputable def addTopMap {V k P : Type} [CommRing V] [Field k] [PartialOrder P] (F : Type) [Field F]
+noncomputable def addTopMap {V k P : Type} [CommRing V] [Field k] [PartialOrder P]
+    (F : Type) [Field F]
     {g : V →+* k} (φ : PrimeSpectrum V ≃o P) [OrderTop P] :
     Punct g ⊕ PrimeSpectrum F⟦X⟧ → WithTop P
   | .inl Q => ((φ Q.1 : P) : WithTop P)
@@ -285,23 +292,23 @@ theorem LocalOver.addTop {F P : Type} [Field F] [PartialOrder P] [OrderTop P]
   have hle : ∀ a b, f a ≤ f b ↔ a ≤ b := by
     intro a b
     rcases a with Q₁ | p₁ <;> rcases b with Q₂ | p₂
-    · show ((φ Q₁.1 : P) : WithTop P) ≤ ((φ Q₂.1 : P) : WithTop P) ↔ _
+    · change ((φ Q₁.1 : P) : WithTop P) ≤ ((φ Q₂.1 : P) : WithTop P) ↔ _
       rw [WithTop.coe_le_coe, φ.le_iff_le]
       exact Subtype.coe_le_coe.trans Sum.Lex.inl_le_inl_iff.symm
     · refine iff_of_true ?_ (Sum.Lex.inl_le_inr _ _)
-      show ((φ Q₁.1 : P) : WithTop P) ≤ (if p₂.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤)
+      change ((φ Q₁.1 : P) : WithTop P) ≤ (if p₂.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤)
       split_ifs
       · exact WithTop.coe_le_coe.2 le_top
       · exact le_top
     · refine iff_of_false ?_ Sum.Lex.not_inr_le_inl
-      show ¬ (if p₁.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤) ≤ ((φ Q₂.1 : P) : WithTop P)
+      change ¬ (if p₁.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤) ≤ ((φ Q₂.1 : P) : WithTop P)
       split_ifs
       · intro h
         exact (ne_closed_iff hloc φ Q₂.1).1 Q₂.2 (top_le_iff.1 (WithTop.coe_le_coe.1 h))
       · exact WithTop.not_top_le_coe _
     · refine Iff.trans ?_ Sum.Lex.inr_le_inr_iff.symm
       rw [← PrimeSpectrum.asIdeal_le_asIdeal]
-      show (if p₁.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤) ≤
+      change (if p₁.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤) ≤
         (if p₂.asIdeal = ⊥ then ((⊤ : P) : WithTop P) else ⊤) ↔ _
       rcases ps_cases F p₁ with h₁ | h₁ <;> rcases ps_cases F p₂ with h₂ | h₂ <;>
         simp only [h₁, h₂, if_pos, if_neg hm, le_refl, bot_le, le_top]
@@ -362,7 +369,7 @@ lemma nodeMap_le (n : ℕ) (c : Fin n → T) (a b : WithTop (Σ i, Vert (c i))) 
     | coe a =>
       obtain ⟨i, p⟩ := a
       rw [WithTop.coe_le_coe]
-      show j.1 :: q.1 <+: i.1 :: p.1 ↔ _
+      change j.1 :: q.1 <+: i.1 :: p.1 ↔ _
       rw [List.cons_prefix_cons]
       by_cases hij : i = j
       · subst hij
@@ -376,8 +383,9 @@ lemma nodeMap_surj (n : ℕ) (c : Fin n → T) : Function.Surjective (nodeMap n 
   · obtain ⟨hi, hp⟩ := hv
     exact ⟨some ⟨⟨i, hi⟩, ⟨p, hp⟩⟩, rfl⟩
 
-/-- **Lewis for rooted trees** (BB App. B): for every finite rooted tree `t` and every field `F`, the
-poset of vertices of `t` (root on top) is the spectrum of a local ring with residue field `F`. -/
+/-- **Lewis for rooted trees** (BB App. B): for every finite rooted tree `t` and every field `F`,
+the poset of vertices of `t` (root on top) is the spectrum of a local ring with residue field `F`.
+-/
 theorem tree_localOver : ∀ (t : T) (F : Type) [Field F], LocalOver F (Vert t)
   | .node n c, F, _ =>
     (LocalOver.join fun i => (tree_localOver (c i) (LaurentSeries F)).addTop).congr

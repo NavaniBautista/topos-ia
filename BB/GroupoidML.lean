@@ -6,24 +6,25 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidId
 
 /-!
-# Belfiore–Bennequin, Theorem 2.3 for groupoids, assembled (plan, phase 3, milestone M5)
+# Belfiore–Bennequin, Theorem 2.3 for groupoids, assembled
 
-The paper (p. 42) obtains the Martin-Löf structure from Arndt–Kapulkin [AK11, Thm 26]: a model category
-in which (1) trivial cofibrations are stable under pullback along fibrations and (2) pullback along a
-fibration has a right adjoint `Π_f`, with identity types given by path objects. For small groupoids
-(canonical model structure: fibrations = isofibrations, cofibrations = injective on objects,
-weak equivalences = equivalences) all the pieces are now proved; `GrpdML` collects them, with the
-canonical choices of this development:
+The paper (p. 42) obtains the Martin-Löf structure from Arndt–Kapulkin [AK11, Thm 26]: a model
+category in which (1) trivial cofibrations are stable under pullback along fibrations and (2)
+pullback along a fibration has a right adjoint `Π_f`, with identity types given by path objects. For
+small groupoids (canonical model structure: fibrations = isofibrations, cofibrations = injective on
+objects, weak equivalences = equivalences) all the pieces are now proved; `GrpdML` collects them,
+with the canonical choices of this development:
 
 * types are the isofibrations; they contain the identities, compose (`Σ`) and are stable under the
-  strict pullback (substitution) — `GroupoidModel.lean`, milestones M1–M2;
-* condition (1) — `GroupoidModel.lean`, milestone M5;
-* `Π` (`GroupoidPi.lean`, milestone M3): `Π_p q` with evaluation and abstraction, β and η (so evaluation
-  is universal: the right adjoint of condition (2), pointwise), and `Π_p q ⥤ B` is a type;
-* identity types in context with `J` (`GroupoidId.lean`, milestone M4 in context): `Id ∘ r = Δ`, the
+  strict pullback (substitution), in `GroupoidModel.lean`;
+* condition (1), in `GroupoidModel.lean`;
+* `Π` (`GroupoidPi.lean`): `Π_p q` with evaluation and abstraction, β and η (so
+  evaluation is universal: the right adjoint of condition (2), pointwise), and `Π_p q ⥤ B` is a
+  type;
+* identity types in context with `J` (`GroupoidId.lean`): `Id ∘ r = Δ`, the
   endpoints form a type, `r` is a trivial cofibration, and `J(d)` is a section with `J(d) ∘ r = d`.
 
-What remains of Thm 2.3 is the lift from a point to the poset of the network (milestone M6). The
+The lift from a point to the poset of the network is `GroupoidNetML.lean`. The
 syntax of type theory and its interpretation (the content of [AK11, Thm 26]) are not formalized.
 -/
 
@@ -44,7 +45,8 @@ structure GrpdML : Prop where
   /-- Substitution: the strict pullback of a type is a type. -/
   subst : ∀ {E B A : Type w} [Groupoid.{w} E] [Groupoid.{w} B] [Groupoid.{w} A] {p : E ⥤ B}
     (f : A ⥤ B), IsIsofibration p → IsIsofibration (pbFst (p := p) (f := f))
-  /-- First condition of Arndt–Kapulkin: trivial cofibrations are stable under pullback along types. -/
+  /-- First condition of Arndt–Kapulkin: trivial cofibrations are stable under pullback along types.
+  -/
   ak1 : ∀ {E B A : Type w} [Groupoid.{w} E] [Groupoid.{w} B] [Groupoid.{w} A] {p : E ⥤ B}
     {i : A ⥤ B}, IsIsofibration p → IsCofibration i → i.IsEquivalence →
     IsCofibration (pbSnd (p := p) (f := i)) ∧ (pbSnd (p := p) (f := i)).IsEquivalence
@@ -73,8 +75,8 @@ structure GrpdML : Prop where
     {q : X ⥤ VPath p} (hq : IsIsofibration q) (d : E ⥤ X) (hd : d ⋙ q = vrefl p),
     vJ hq d hd ⋙ q = 𝟭 (VPath p) ∧ vrefl p ⋙ vJ hq d hd = d
 
-/-- **Theorem 2.3 for groupoids (over a point)**: the small groupoids carry the Martin-Löf structure of
-Arndt–Kapulkin. -/
+/-- **Theorem 2.3 for groupoids (over a point)**: the small groupoids carry the Martin-Löf structure
+of Arndt–Kapulkin. -/
 theorem grpdML : GrpdML.{w} where
   type_id := isIsofibration_id
   sigma hp hq := hp.comp hq

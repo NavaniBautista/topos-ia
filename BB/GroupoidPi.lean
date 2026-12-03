@@ -6,22 +6,23 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidModel
 
 /-!
-# Belfiore–Bennequin, Theorem 2.3: `Π` over a context (plan, phase 3; milestone M3, second part)
+# Belfiore–Bennequin, Theorem 2.3: `Π` over a context
 
 For an isofibration `p : E ⥤ B` and a functor `q : X ⥤ E` between groupoids, the dependent product
 `Π_p q` is a groupoid over `B`:
-* an object over `b` is a section of `q` over the fibre `p⁻¹(b)`: a choice `s e` over each `e` of the
-  fibre, functorial along the vertical arrows (`PiObj`);
+* an object over `b` is a section of `q` over the fibre `p⁻¹(b)`: a choice `s e` over each `e` of
+  the fibre, functorial along the vertical arrows (`PiObj`);
 * a morphism over `β : b ⟶ b'` is a family `θ` indexed by *all* the lifts `φ : e ⟶ e'` of `β`, with
   `θ φ` over `φ`, natural with respect to the vertical arrows of both fibres (`PiHom`);
-* composition factors a lift of `β ≫ γ` through Mathlib's chosen cartesian lift of `γ`; the key lemma
-  `PiHom.fac_indep` says that the result does not depend on the factorization.
+* composition factors a lift of `β ≫ γ` through Mathlib's chosen cartesian lift of `γ`; the key
+  lemma `PiHom.fac_indep` says that the result does not depend on the factorization.
 
 Results: `Π_p q` is a groupoid; evaluation and abstraction satisfy β (`piEv_lam`, by `rfl`) and η
-(`piLam_ev`), so evaluation is a universal arrow (`piLam_unique`) and `Π_p q` is the value of the right
-adjoint of the pullback `p^★` (second condition of Arndt–Kapulkin); and if `q` is an isofibration, so is
-`Π_p q ⥤ B` (`piProj_isIsofibration`, by transport of sections along the chosen lifts): `Π` preserves
-types. Over a point (`B = 1`) this is the groupoid of sections of `GroupoidModel.lean` (`Sect`).
+(`piLam_ev`), so evaluation is a universal arrow (`piLam_unique`) and `Π_p q` is the value of the
+right adjoint of the pullback `p^★` (second condition of Arndt–Kapulkin); and if `q` is an
+isofibration, so is `Π_p q ⥤ B` (`piProj_isIsofibration`, by transport of sections along the chosen
+lifts): `Π` preserves types. Over a point (`B = 1`) this is the groupoid of sections of
+`GroupoidModel.lean` (`Sect`).
 -/
 
 open CategoryTheory Functor
@@ -131,8 +132,8 @@ lemma ext' {x y : PiObj p q} {f g : PiHom x y} (hβ : f.β = g.β)
   subst this
   rfl
 
-/-- **Key lemma**: `f.θ φ ≫ g.θ ψ` only depends on the composite `φ ≫ ψ`. Two factorizations differ by
-a vertical arrow `v`, which the naturality of `f` and `g` absorbs. -/
+/-- **Key lemma**: `f.θ φ ≫ g.θ ψ` only depends on the composite `φ ≫ ψ`. Two factorizations differ
+by a vertical arrow `v`, which the naturality of `f` and `g` absorbs. -/
 lemma fac_indep {x y z : PiObj p q} (f : PiHom x y) (g : PiHom y z) {e m m' e'' : E}
     (φ : e ⟶ m) (ψ : m ⟶ e'') (φ' : e ⟶ m') (ψ' : m' ⟶ e'')
     [p.IsHomLift f.β φ] [p.IsHomLift g.β ψ] [p.IsHomLift f.β φ'] [p.IsHomLift g.β ψ']
@@ -218,18 +219,18 @@ lemma id_comp' {x y : PiObj p q} (f : PiHom x y) : comp (id x) f = f :=
   ext' (Category.id_comp _) (fun {e e'} χ i₁ _ => by
     have : p.IsHomLift ((id x).β ≫ f.β) χ := i₁
     have := IsHomLift.id (p := p) (IsHomLift.domain_eq p f.β χ)
-    show compθ (id x) f χ = f.θ χ
+    change compθ (id x) f χ = f.θ χ
     rw [compθ_fac (id x) f (𝟙 e) χ χ (Category.id_comp _)]
-    show x.vmap (𝟙 e) ≫ f.θ χ = f.θ χ
+    change x.vmap (𝟙 e) ≫ f.θ χ = f.θ χ
     rw [x.vid _ (IsHomLift.domain_eq p f.β χ), Category.id_comp])
 
 lemma comp_id' {x y : PiObj p q} (f : PiHom x y) : comp f (id y) = f :=
   ext' (Category.comp_id _) (fun {e e'} χ i₁ _ => by
     have : p.IsHomLift (f.β ≫ (id y).β) χ := i₁
     have := IsHomLift.id (p := p) (IsHomLift.codomain_eq p f.β χ)
-    show compθ f (id y) χ = f.θ χ
+    change compθ f (id y) χ = f.θ χ
     rw [compθ_fac f (id y) χ (𝟙 e') χ (Category.comp_id _)]
-    show f.θ χ ≫ y.vmap (𝟙 e') = f.θ χ
+    change f.θ χ ≫ y.vmap (𝟙 e') = f.θ χ
     rw [y.vid _ (IsHomLift.codomain_eq p f.β χ), Category.comp_id])
 
 lemma assoc' {x y z t : PiObj p q} (f : PiHom x y) (g : PiHom y z) (h : PiHom z t) :
@@ -244,10 +245,10 @@ lemma assoc' {x y z t : PiObj p q} (f : PiHom x y) (g : PiHom y z) (h : PiHom z 
     have : p.IsHomLift (comp f g).β (φ ≫ ψ) := IsHomLift.comp p f.β g.β φ ψ
     have : p.IsHomLift (comp g h).β (ψ ≫ ω) := IsHomLift.comp p g.β h.β ψ ω
     have : p.IsHomLift (g.β ≫ h.β) (ψ ≫ ω) := IsHomLift.comp p g.β h.β ψ ω
-    show compθ (comp f g) h ((φ ≫ ψ) ≫ ω) = compθ f (comp g h) ((φ ≫ ψ) ≫ ω)
+    change compθ (comp f g) h ((φ ≫ ψ) ≫ ω) = compθ f (comp g h) ((φ ≫ ψ) ≫ ω)
     rw [compθ_fac (comp f g) h (φ ≫ ψ) ω _ rfl,
       compθ_fac f (comp g h) φ (ψ ≫ ω) _ (Category.assoc _ _ _).symm]
-    show compθ f g (φ ≫ ψ) ≫ h.θ ω = f.θ φ ≫ compθ g h (ψ ≫ ω)
+    change compθ f g (φ ≫ ψ) ≫ h.θ ω = f.θ φ ≫ compθ g h (ψ ≫ ω)
     rw [compθ_fac f g φ ψ _ rfl, compθ_fac g h ψ ω _ rfl, Category.assoc])
 
 /-- Every arrow ending at `p e` lifts to an arrow into `e`. -/
@@ -283,9 +284,9 @@ lemma symm_comp {x y : PiObj p q} (f : PiHom x y) : comp (symm f) f = id y :=
     obtain ⟨m, ρ, hρ⟩ := exists_lift_to (p := p) f.β (IsHomLift.domain_eq p (𝟙 y.b) χ)
     have : p.IsHomLift (symm f).β (inv ρ) := IsHomLift.inv p f.β ρ
     have : p.IsHomLift f.β (inv (inv ρ)) := isHomLift_inv_of p f.β (inv ρ)
-    show compθ (symm f) f χ = y.vmap χ
+    change compθ (symm f) f χ = y.vmap χ
     rw [compθ_fac (symm f) f (inv ρ) (ρ ≫ χ) χ (by simp)]
-    show inv (f.θ (inv (inv ρ))) ≫ f.θ (ρ ≫ χ) = y.vmap χ
+    change inv (f.θ (inv (inv ρ))) ≫ f.θ (ρ ≫ χ) = y.vmap χ
     rw [f.θ_congr (IsIso.inv_inv (f := ρ)), f.natR, IsIso.inv_hom_id_assoc])
 
 lemma comp_symm {x y : PiObj p q} (f : PiHom x y) : comp f (symm f) = id x :=
@@ -297,9 +298,9 @@ lemma comp_symm {x y : PiObj p q} (f : PiHom x y) : comp f (symm f) = id x :=
     have : p.IsHomLift f.β (χ ≫ inv ψ) := isHomLift_comp_inv p f.β (inv f.β) χ ψ
     have : p.IsHomLift (symm f).β ψ := hψ
     have : p.IsHomLift f.β (inv ψ) := isHomLift_inv_of p f.β ψ
-    show compθ f (symm f) χ = x.vmap χ
+    change compθ f (symm f) χ = x.vmap χ
     rw [compθ_fac f (symm f) (χ ≫ inv ψ) ψ χ (by simp)]
-    show f.θ (χ ≫ inv ψ) ≫ inv (f.θ (inv ψ)) = x.vmap χ
+    change f.θ (χ ≫ inv ψ) ≫ inv (f.θ (inv ψ)) = x.vmap χ
     rw [f.natL, Category.assoc, IsIso.hom_inv_id, Category.comp_id])
 
 end PiHom
@@ -340,7 +341,7 @@ def piProj : PiObj p q ⥤ B where
 /-- A morphism of the pullback `Π ×_B E` is a lift of its arrow of `Π`. -/
 lemma pb_isHomLift {x y : Pb p (piProj (p := p) (q := q))} (u : x ⟶ y) :
     p.IsHomLift u.fst.β u.snd := by
-  show p.IsHomLift (piProj.map u.fst) u.snd
+  change p.IsHomLift (piProj.map u.fst) u.snd
   apply IsHomLift.of_commsq p (piProj.map u.fst) u.snd x.h.symm y.h.symm
   rw [← cancel_epi (eqToHom x.h), ← Category.assoc, ← u.w]
   simp only [Category.assoc]
@@ -356,7 +357,7 @@ noncomputable def piEv : Pb p (piProj (p := p) (q := q)) ⥤ X where
     have : p.IsHomLift u.fst.β u.snd := pb_isHomLift u
     have : p.IsHomLift v.fst.β v.snd := pb_isHomLift v
     have : p.IsHomLift (u.fst.β ≫ v.fst.β) (u.snd ≫ v.snd) := IsHomLift.comp p _ _ _ _
-    show PiHom.compθ u.fst v.fst (u.snd ≫ v.snd) = u.fst.θ u.snd ≫ v.fst.θ v.snd
+    change PiHom.compθ u.fst v.fst (u.snd ≫ v.snd) = u.fst.θ u.snd ≫ v.fst.θ v.snd
     exact PiHom.compθ_fac u.fst v.fst u.snd v.snd _ rfl
 
 /-- Evaluation lies over `E`. -/
@@ -430,7 +431,8 @@ abbrev piLamMap (G : Pb p z ⥤ X) (hG : G ⋙ q = pbSnd) {c c' : Z} (ζ : c ⟶
     rw [← G.map_comp]
     exact congrArg G.map (Pb.hom_ext (by simp) rfl)
 
-/-- **Abstraction** `λ`: a functor `G : Z ×_B E ⥤ X` over `E` gives a functor `Z ⥤ Π_p q` over `B`. -/
+/-- **Abstraction** `λ`: a functor `G : Z ×_B E ⥤ X` over `E` gives a functor `Z ⥤ Π_p q` over `B`.
+-/
 noncomputable def piLam (G : Pb p z ⥤ X) (hG : G ⋙ q = pbSnd) : Z ⥤ PiObj p q where
   obj := piLamObj G hG
   map := piLamMap G hG
@@ -442,7 +444,7 @@ noncomputable def piLam (G : Pb p z ⥤ X) (hG : G ⋙ q = pbSnd) : Z ⥤ PiObj 
     have : p.IsHomLift (piLamMap G hG ζ).β φ := h₁
     have : p.IsHomLift (piLamMap G hG ζ').β ψ := h₂
     have : p.IsHomLift ((piLamMap G hG ζ).β ≫ (piLamMap G hG ζ').β) (φ ≫ ψ) := i₂
-    show (piLamMap G hG (ζ ≫ ζ')).θ (φ ≫ ψ) =
+    change (piLamMap G hG (ζ ≫ ζ')).θ (φ ≫ ψ) =
       PiHom.compθ (piLamMap G hG ζ) (piLamMap G hG ζ') (φ ≫ ψ)
     rw [PiHom.compθ_fac (piLamMap G hG ζ) (piLamMap G hG ζ') φ ψ _ rfl, ← G.map_comp]
     exact congrArg G.map (Pb.hom_ext rfl rfl))
@@ -519,9 +521,9 @@ theorem piLam_ev (H : Z ⥤ PiObj p q) : piLam (piMap H rfl ⋙ piEv) (piEv_map_
     erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
     rfl
 
-/-- **Universal property of evaluation**, uniqueness: a functor `H : Z ⥤ Π_p q` over `B` is determined
-by its evaluation. With the β-rule (existence), `piEv` is a universal arrow from `p^★` to `q`, so `Π_p q`
-is the value at `q` of the right adjoint of the pullback `p^★`. -/
+/-- **Universal property of evaluation**, uniqueness: a functor `H : Z ⥤ Π_p q` over `B` is
+determined by its evaluation. With the β-rule (existence), `piEv` is a universal arrow from `p^★` to
+`q`, so `Π_p q` is the value at `q` of the right adjoint of the pullback `p^★`. -/
 theorem piLam_unique (H : Z ⥤ PiObj p q) (G : Pb p (H ⋙ piProj) ⥤ X) (hG : G ⋙ q = pbSnd)
     (h : piMap H rfl ⋙ piEv = G) : H = piLam G hG := by
   subst h
@@ -654,7 +656,7 @@ end PiObj
 /-- **`Π` preserves types**: if `q` is an isofibration, so is `Π_p q ⥤ B`. -/
 theorem piProj_isIsofibration [q.IsPreFibered] : IsIsofibration (piProj (p := p) (q := q)) :=
   fun x _ β => ⟨x.transport β, x.toTransport β, rfl, by
-    show β ≫ eqToHom rfl = β
+    change β ≫ eqToHom rfl = β
     rw [eqToHom_refl]
     exact Category.comp_id β⟩
 

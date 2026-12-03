@@ -27,8 +27,9 @@ Mathlib has no fundamental groups of complements of complex curves.
   `ℤ`. The correct statement is `b3_equiv`: `⟨a, b | a² = b³⟩` is `B₃` itself, so the paper's
   later quotients by `a²` (`PSL₂(ℤ)`) and by `a⁴` (`SL₂(ℤ)`) must be taken in `B₃`.
 * `toPerm`, `toPerm_surjective`, `toPerm_sq`: the quotient `𝔖₃` (`σᵢ² = 1`).
-* `toSL`, `toSL_surjective`, `toSL_c`: `B₃ ↠ SL₂(ℤ)` with `σ₁ ↦ [[1,1],[0,1]]`, `σ₂ ↦ [[1,0],[-1,1]]`.
-  `c ↦ -1`, so `c² = a⁴` is in the kernel, consistent with "the quotient by `a⁴` is `SL₂(ℤ)`".
+* `toSL`, `toSL_surjective`, `toSL_c`: `B₃ ↠ SL₂(ℤ)` with `σ₁ ↦ [[1,1],[0,1]]`,
+  `σ₂ ↦ [[1,0],[-1,1]]`. `c ↦ -1`, so `c² = a⁴` is in the kernel, consistent with "the quotient by
+  `a⁴` is `SL₂(ℤ)`".
 -/
 
 open MatrixGroups
@@ -39,7 +40,8 @@ namespace Braid
 
 /-- The braid relator `σ₁σ₂σ₁(σ₂σ₁σ₂)⁻¹` (generator `0 = σ₁`, `1 = σ₂`). -/
 def braidRel : FreeGroup (Fin 2) :=
-  FreeGroup.of 0 * FreeGroup.of 1 * FreeGroup.of 0 * (FreeGroup.of 1 * FreeGroup.of 0 * FreeGroup.of 1)⁻¹
+  FreeGroup.of 0 * FreeGroup.of 1 * FreeGroup.of 0 *
+      (FreeGroup.of 1 * FreeGroup.of 0 * FreeGroup.of 1)⁻¹
 
 /-- The Artin braid group with three strands. -/
 abbrev B3 := PresentedGroup ({braidRel} : Set (FreeGroup (Fin 2)))
@@ -107,7 +109,8 @@ def deg : B3 →* Multiplicative ℤ := lift (.ofAdd 1) (.ofAdd 1) rfl
 /-- `c ≠ 1` (it has degree 6). -/
 theorem c_ne_one : c ≠ 1 := fun h => by
   have := congrArg deg h
-  simp [c, deg] at this
+  simp only [deg, c, map_pow, map_mul, lift_σ₁, lift_σ₂, map_one, pow_eq_one_iff,
+    OfNat.ofNat_ne_zero, or_false] at this
   exact absurd this (by decide)
 
 /-! ## `B₃ ≅ ⟨a, b | a² = b³⟩` -/
@@ -156,7 +159,7 @@ def b3_equiv : B3 ≃* G23 :=
     (hom_ext23 (by simp [toG23, ofG23, Δ]; group) (by simp [toG23, ofG23]; group))
 
 lemma b3_equiv_Δ : b3_equiv Δ = a := by
-  show toG23 Δ = a; simp [toG23, Δ]; group
+  change toG23 Δ = a; simp [toG23, Δ]; group
 
 lemma b3_equiv_c : b3_equiv c = a ^ 2 := by
   rw [c_eq, map_mul, b3_equiv_Δ, sq]

@@ -13,13 +13,14 @@ The site is the chain `Sₙ = 0 → 1 → ⋯ → n`. `E` is a presheaf on it wi
 (a "proposition") is a decreasing chain `Tₙ ⊆ ⋯ ⊆ T₀` with `Tₖ ⊆ Eₖ`.
 
 * **Lemma D.1** (`lemma_D1`): the Heyting implication of the topos is
-  `(Q ⇒ T)ₖ = ⋂_{j ≤ k} (Tⱼ ∪ (Eⱼ \ Qⱼ))`, i.e. `Uₖ = Uₖ₋₁ ∧ (Tₖ ∨ (Eₖ \ Qₖ))` (`imp_succ`). Formally:
-  `imp` is a subobject, and `V ∧ Q ≤ T ↔ V ≤ (Q ⇒ T)`.
+  `(Q ⇒ T)ₖ = ⋂_{j ≤ k} (Tⱼ ∪ (Eⱼ \ Qⱼ))`, i.e. `Uₖ = Uₖ₋₁ ∧ (Tₖ ∨ (Eₖ \ Qₖ))` (`imp_succ`).
+  Formally: `imp` is a subobject, and `V ∧ Q ≤ T ↔ V ≤ (Q ⇒ T)`.
 * **Lemma D.2** (`lemma_D2`): `ψ_δ(T) = Σₖ δₖ μ(Tₖ)` is strictly increasing.
-* **Erratum, Prop D.1** (`propD1_false`): "under the hypothesis `δₖ > δₖ₊₁ + ⋯ + δₙ`, `ψ_δ` is concave,
-  i.e. `ψ(Q⇒T) − ψ(T) − ψ(Q⇒T') + ψ(T') ≥ 0` for `T ≤ T'`". It is false. Take `n = 1` and one point `x`,
-  with `T = (∅, ∅)`, `T' = Q = ({x}, ∅)`. Then `Q⇒T = ⊥`, `Q⇒T' = ⊤`, and the expression is `-δ₁ < 0`,
-  for every admissible `δ`. The proof in the paper only counts the points of `T'₀ \ T₀` outside `Q₀`.
+* **Erratum, Prop D.1** (`propD1_false`): "under the hypothesis `δₖ > δₖ₊₁ + ⋯ + δₙ`, `ψ_δ` is
+  concave, i.e. `ψ(Q⇒T) − ψ(T) − ψ(Q⇒T') + ψ(T') ≥ 0` for `T ≤ T'`". It is false. Take `n = 1` and
+  one point `x`, with `T = (∅, ∅)`, `T' = Q = ({x}, ∅)`. Then `Q⇒T = ⊥`, `Q⇒T' = ⊤`, and the
+  expression is `-δ₁ < 0`, for every admissible `δ`. The proof in the paper only counts the points
+  of `T'₀ \ T₀` outside `Q₀`.
 -/
 
 namespace Chains
@@ -73,7 +74,7 @@ theorem lemma_D1 {E Q T V : Fin (n + 1) → Finset α} (hV : IsSub E V) :
 def ψ (δ : Fin (n + 1) → ℝ) (μ : α → ℝ) (T : Fin (n + 1) → Finset α) : ℝ :=
   ∑ k, δ k * ∑ x ∈ T k, μ x
 
-omit [Fintype α] in
+omit [Fintype α] [DecidableEq α] in
 /-- **Lemma D.2**: `ψ_δ` is strictly increasing (`δ, μ > 0`). -/
 theorem lemma_D2 {δ : Fin (n + 1) → ℝ} {μ : α → ℝ} (hδ : ∀ k, 0 < δ k) (hμ : ∀ x, 0 < μ x)
     {T T' : Fin (n + 1) → Finset α} (h : ∀ k, T k ⊆ T' k) (hne : T ≠ T') : ψ δ μ T < ψ δ μ T' := by
@@ -84,8 +85,8 @@ theorem lemma_D2 {δ : Fin (n + 1) → ℝ} {μ : α → ℝ} (hδ : ∀ k, 0 < 
   obtain ⟨x, hx, hx'⟩ := Finset.exists_of_ssubset (ssubset_of_subset_of_ne (h k) hk)
   exact Finset.sum_lt_sum_of_subset (h k) hx hx' (hμ x) fun y _ _ => (hμ y).le
 
-/-- **Erratum, Prop D.1**: with `n = 1`, one point, `T = (∅, ∅)` and `T' = Q = ({x}, ∅)`, the "concavity"
-expression `ψ(Q⇒T) − ψ(T) − ψ(Q⇒T') + ψ(T')` equals `-δ₁`. -/
+/-- **Erratum, Prop D.1**: with `n = 1`, one point, `T = (∅, ∅)` and `T' = Q = ({x}, ∅)`, the
+"concavity" expression `ψ(Q⇒T) − ψ(T) − ψ(Q⇒T') + ψ(T')` equals `-δ₁`. -/
 theorem propD1_counterexample (δ : Fin 2 → ℝ) :
     let E : Fin 2 → Finset Unit := fun _ => univ
     let T : Fin 2 → Finset Unit := fun _ => ∅
@@ -100,8 +101,8 @@ theorem propD1_counterexample (δ : Fin 2 → ℝ) :
   · fin_cases i <;> fin_cases j <;> simp_all [T']
   · rw [h1, h2]; simp [ψ, T, T', Fin.sum_univ_two]
 
-/-- **Erratum, Prop D.1**: for every `δ` satisfying the paper's hypothesis (`δ₀ > δ₁ > 0`), `ψ_δ` is not
-concave. -/
+/-- **Erratum, Prop D.1**: for every `δ` satisfying the paper's hypothesis (`δ₀ > δ₁ > 0`), `ψ_δ` is
+not concave. -/
 theorem propD1_false (δ : Fin 2 → ℝ) (hδ : 0 < δ 1) :
     ¬ ∀ (E Q T T' : Fin 2 → Finset Unit), IsSub E Q → IsSub E T → IsSub E T' → (∀ k, T k ⊆ T' k) →
       0 ≤ ψ δ 1 (imp E Q T) - ψ δ 1 T - ψ δ 1 (imp E Q T') + ψ δ 1 T' := fun h => by

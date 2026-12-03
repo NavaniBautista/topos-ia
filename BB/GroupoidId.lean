@@ -6,21 +6,22 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidPi
 
 /-!
-# Belfiore–Bennequin, Theorem 2.3: identity types in context and the eliminator `J` (plan, phase 3)
+# Belfiore–Bennequin, Theorem 2.3: identity types in context and the eliminator `J`
 
-`GroupoidModel.lean` (milestone M4) builds the identity type of a groupoid `A` over the empty context:
-`A → A^{0↔1} → A × A`. In a context `B`, a type is an isofibration `p : E ⥤ B` and its identity type
-lives over `E ×_B E`; it is the groupoid of *vertical* paths (arrows of `E` over identities of `B`):
+`GroupoidModel.lean` builds the identity type of a groupoid `A` over the empty
+context: `A → A^{0↔1} → A × A`. In a context `B`, a type is an isofibration `p : E ⥤ B` and its
+identity type lives over `E ×_B E`; it is the groupoid of *vertical* paths (arrows of `E` over
+identities of `B`):
 
 * `VPath p`, with reflexivity `vrefl : E ⥤ VPath p` and endpoints `vendpoints : VPath p ⥤ E ×_B E`;
-* `vrefl ⋙ vendpoints` is the diagonal (by `rfl`); `vendpoints` is an isofibration (the identity type is a
-  type); `vrefl` is injective on objects and an equivalence (a trivial cofibration);
+* `vrefl ⋙ vendpoints` is the diagonal (by `rfl`); `vendpoints` is an isofibration (the identity
+  type is a type); `vrefl` is injective on objects and an equivalence (a trivial cofibration);
 * **`J`** (`vJ`): for every isofibration `q : X ⥤ VPath p` (a type depending on a path) and every
   `d : E ⥤ X` over `vrefl` (a term over the reflexivity paths) there is a section `vJ` of `q` with
-  `vrefl ⋙ vJ = d`: the elimination rule with its computation rule, strictly. The lifts are normalized
-  (identities over identities), which is what makes the computation rule strict.
+  `vrefl ⋙ vJ = d`: the elimination rule with its computation rule, strictly. The lifts are
+  normalized (identities over identities), which is what makes the computation rule strict.
 
-Over the point (`B = 1`) this is the identity type of M4.
+Over the point (`B = 1`) this is the identity type of `GroupoidModel.lean`.
 -/
 
 open CategoryTheory Functor
@@ -202,7 +203,7 @@ lemma vcontr_conj {x y : VPath p} (u : x ⟶ y) :
   ext
   · simp [vcontr, vrefl]
   · simp only [VPath.comp_t, VPath.inv_t]
-    show inv x.path ≫ u.s ≫ y.path = u.t
+    change inv x.path ≫ u.s ≫ y.path = u.t
     rw [← u.w, IsIso.inv_hom_id_assoc]
 
 variable {q : X ⥤ VPath p} (hq : IsIsofibration q) (d : E ⥤ X) (hd : d ⋙ q = vrefl p)
@@ -222,7 +223,7 @@ noncomputable def vJ : VPath p ⥤ X where
   map_comp {x y z} u v := by simp
 
 theorem vJ_isHomLift {x y : VPath p} (u : x ⟶ y) : q.IsHomLift u ((vJ hq d hd).map u) := by
-  show q.IsHomLift u (inv (jLift hq d hd x).κ ≫ d.map u.s ≫ (jLift hq d hd y).κ)
+  change q.IsHomLift u (inv (jLift hq d hd x).κ ≫ d.map u.s ≫ (jLift hq d hd y).κ)
   have := (jLift hq d hd x).lies
   have := (jLift hq d hd y).lies
   have hc : q.map (d.map u.s) =
@@ -249,7 +250,8 @@ theorem vrefl_vJ : vrefl p ⋙ vJ hq d hd = d := by
   have hobj : ∀ e, (vJ hq d hd).obj ((vrefl p).obj e) = d.obj e := fun e =>
     nlift_eq hq _ _ (d_obj d hd e) (hf e)
   refine CategoryTheory.Functor.ext hobj (fun e e' f => ?_)
-  show inv (jLift hq d hd ((vrefl p).obj e)).κ ≫ d.map f ≫ (jLift hq d hd ((vrefl p).obj e')).κ = _
+  change inv (jLift hq d hd ((vrefl p).obj e)).κ ≫ d.map f ≫
+      (jLift hq d hd ((vrefl p).obj e')).κ = _
   rw [eqToHom_of_heq (hobj e).symm (jLift hq d hd ((vrefl p).obj e)).κ
       (nlift_κ_heq hq _ _ (d_obj d hd e) (hf e)),
     eqToHom_of_heq (hobj e').symm (jLift hq d hd ((vrefl p).obj e')).κ

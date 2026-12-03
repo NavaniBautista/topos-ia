@@ -8,25 +8,25 @@ import Mathlib
 /-!
 # Belfiore–Bennequin, Appendix E: tensorial negation in a closed symmetric monoidal category
 
-Let `𝒜` be a closed symmetric monoidal category (the "propositions" of a linear theory) and `P` an object.
-Write `¬A = A ⊸ P` (`neg`).
+Let `𝒜` be a closed symmetric monoidal category (the "propositions" of a linear theory) and `P` an
+object. Write `¬A = A ⊸ P` (`neg`).
 
-* **Prop E.3** (`negFunctor`, `basic`, `tensorial`, `pole`): `A ↦ A ⊸ P` is a tensorial negation with
-  pole `P`. That is, a contravariant functor with the natural bijections
-  (63) `Hom(B, ¬A) ≃ Hom(A, ¬B)` and (64) `Hom(A ⊗ B, ¬C) ≃ Hom(A, ¬(B ⊗ C))`, and `¬1 ≅ P`.
-  `negAdj` packages (63) as an adjunction. In the paper's notation (`¬ : 𝒜 → 𝒜ᵒᵖ`), it is `¬ ⊣ ¬ᵒᵖ`.
+* **Prop E.3** (`negFunctor`, `basic`, `tensorial`, `pole`): `A ↦ A ⊸ P` is a tensorial negation
+  with pole `P`. That is, a contravariant functor with the natural bijections (63)
+  `Hom(B, ¬A) ≃ Hom(A, ¬B)` and (64) `Hom(A ⊗ B, ¬C) ≃ Hom(A, ¬(B ⊗ C))`, and `¬1 ≅ P`. `negAdj`
+  packages (63) as an adjunction. In the paper's notation (`¬ : 𝒜 → 𝒜ᵒᵖ`), it is `¬ ⊣ ¬ᵒᵖ`.
 * The unit `η : A → ¬¬A` (65) is the image of `𝟙_{¬A}` under (63) (`η`).
-* **Lemma E.1** (`strength`, `costrength`): the strength `¬¬A ⊗ B → ¬¬(A ⊗ B)`. It is built exactly as
-  in the paper's proof: (64), then (63), then `¬`, then (64) again, starting from `η_{A⊗B}`.
+* **Lemma E.1** (`strength`, `costrength`): the strength `¬¬A ⊗ B → ¬¬(A ⊗ B)`. It is built exactly
+  as in the paper's proof: (64), then (63), then `¬`, then (64) again, starting from `η_{A⊗B}`.
 * **Lemma E.2** (`lemma_E_2`): if `R → R ⊗ Q`, then `Q ⊸ ¬R → ¬R`. Conditioning by `Q` keeps
   "`T` excludes `R`".
-* **Prop E.1** (`prop_E_1`, `exclusion_action`): for an exponential object `G = !Γ` (a comonoid), the
-  propositions implied by `G` contain `1` and are closed under `⊗`. They act by conditioning on the
-  theories excluding `G`.
+* **Prop E.1** (`prop_E_1`, `exclusion_action`): for an exponential object `G = !Γ` (a comonoid),
+  the propositions implied by `G` contain `1` and are closed under `⊗`. They act by conditioning on
+  the theories excluding `G`.
 * **Prop E.2** (`SetModel.prop_E_2`), in the model `Set` (`⊗ = ×`, `¬A = A → P`): `¬` is monoidal
-  (the two double strengths (60), (61) of `¬¬` coincide) iff every `η_{¬A}` is a bijection; both hold
-  iff `P` has at most one element. `prop_E_2_set` is the paper's remark `P ≉ ((P ⇒ P) ⇒ P)` for `P = 2`.
-  Hasegawa's theorem in a general closed symmetric monoidal category is not formalized.
+  (the two double strengths (60), (61) of `¬¬` coincide) iff every `η_{¬A}` is a bijection; both
+  hold iff `P` has at most one element. `prop_E_2_set` is the paper's remark `P ≉ ((P ⇒ P) ⇒ P)` for
+  `P = 2`. Hasegawa's theorem in a general closed symmetric monoidal category is not formalized.
 * **Corollary after Prop E.2** (`cor_prop_E_2`): `¬` induces an equivalence between the full
   subcategory `𝒜_η` (objects where `η` is an isomorphism) and its opposite, in any closed symmetric
   monoidal category, without the commutativity hypothesis (Melliès, Prop 1.31).
@@ -82,8 +82,8 @@ lemma basic_basic {A B : C} (g : B ⟶ neg P A) : basic P B A (basic P A B g) = 
     rw [uncurry_basic, uncurry_basic, ← SymmetricCategory.braiding_swap_eq_inv_braiding,
       ← SymmetricCategory.braiding_swap_eq_inv_braiding, SymmetricCategory.symmetry_assoc])
 
-/-- **Prop E.3**, (63) as an adjunction, natural in both variables. Here `negFunctor P : 𝒜ᵒᵖ ⥤ 𝒜` and
-`(negFunctor P).rightOp : 𝒜 ⥤ 𝒜ᵒᵖ`; in the paper's notation this is `¬ ⊣ ¬ᵒᵖ`. -/
+/-- **Prop E.3**, (63) as an adjunction, natural in both variables. Here `negFunctor P : 𝒜ᵒᵖ ⥤ 𝒜`
+and `(negFunctor P).rightOp : 𝒜 ⥤ 𝒜ᵒᵖ`; in the paper's notation this is `¬ ⊣ ¬ᵒᵖ`. -/
 def negAdj : (negFunctor P).rightOp ⊣ negFunctor P :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun B A =>
@@ -109,8 +109,8 @@ def strength (A B : C) : neg P (neg P A) ⊗ B ⟶ neg P (neg P (A ⊗ B)) :=
 def costrength (A B : C) : A ⊗ neg P (neg P B) ⟶ neg P (neg P (A ⊗ B)) :=
   (β_ A _).hom ≫ strength P B A ≫ negMap P (negMap P (β_ B A).hom)
 
-/-- **Lemma E.2**: from `R → R ⊗ Q`, a morphism `Q ⊸ ¬R → ¬R`. So conditioning by `Q` sends a theory that
-excludes `R` (contains a proposition above `¬R`) to one that still excludes `R`. -/
+/-- **Lemma E.2**: from `R → R ⊗ Q`, a morphism `Q ⊸ ¬R → ¬R`. So conditioning by `Q` sends a theory
+that excludes `R` (contains a proposition above `¬R`) to one that still excludes `R`. -/
 def lemma_E_2 {R Q : C} (m : R ⟶ R ⊗ Q) : (ihom Q).obj (neg P R) ⟶ neg P R :=
   curry (m ▷ _ ≫ (α_ R Q _).hom ≫ R ◁ (ihom.ev Q).app (neg P R) ≫ (ihom.ev R).app P)
 
@@ -139,8 +139,8 @@ end Exponential
 
 /-! ## Corollary after Prop E.2: `¬` is an equivalence between `𝒜_η` and its opposite
 
-The paper (p. 138, citing Melliès, Prop 1.31) states it in the commutative case; it holds in general.
-`𝒜_η` is the full subcategory of the objects on which `η` is an isomorphism. -/
+The paper (p. 138, citing Melliès, Prop 1.31) states it in the commutative case; it holds in
+general. `𝒜_η` is the full subcategory of the objects on which `η` is an isomorphism. -/
 
 section Fixed
 
@@ -216,8 +216,8 @@ end Linear
 
 The double negation `¬¬A = (A → P) → P` is the continuation monad. Its two double strengths
 `¬¬A × ¬¬B → ¬¬(A × B)` run the two continuations in the two orders. "`¬` is monoidal" (the monad is
-commutative, Kock) means that they coincide. Hasegawa's criterion holds in this model: both conditions
-are equivalent to `P` having at most one element. -/
+commutative, Kock) means that they coincide. Hasegawa's criterion holds in this model: both
+conditions are equivalent to `P` having at most one element. -/
 
 namespace Linear.SetModel
 

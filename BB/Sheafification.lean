@@ -8,14 +8,14 @@ import ToposIA.Errata
 /-!
 # Belfiore–Bennequin §1.3: the product at the star `A★` and the sheafification
 
-§1.3 (pp. 11–12) puts at `A★` "the product of all the incoming sets", and describes the sheafification
-of a presheaf `X` over `(C, J)` as replacing `X_{A★}` by the product of the `X_{a'}`; in particular "the sheaf
-`C★` associated to a constant presheaf `C` replaces `C` in `A★` by a product `Cⁿ`". On the poset `C` of the
-residual block `res` (`ToposIA.Errata`) both readings fail:
+§1.3 (pp. 11–12) puts at `A★` "the product of all the incoming sets", and describes the
+sheafification of a presheaf `X` over `(C, J)` as replacing `X_{A★}` by the product of the `X_{a'}`;
+in particular "the sheaf `C★` associated to a constant presheaf `C` replaces `C` in `A★` by a
+product `Cⁿ`". On the poset `C` of the residual block `res` (`ToposIA.Errata`) both readings fail:
 
-* `product_forces_subsingleton`, `res_product_false`: a presheaf with `X(A★) = X₁ × X₂` and the projections
-  as restrictions forces `X₂` to be a subsingleton as soon as `X₁` is inhabited, because the arrow
-  `2 ≤ 1` composes with `1 ≤ A★`;
+* `product_forces_subsingleton`, `res_product_false`: a presheaf with `X(A★) = X₁ × X₂` and the
+  projections as restrictions forces `X₂` to be a subsingleton as soon as `X₁` is inhabited, because
+  the arrow `2 ≤ 1` composes with `1 ≤ A★`;
 * `res_sheafification_false`: hence there is no such `C★` for `C = Bool`.
 
 The core treats the same problem at the tang `A` of the poset `X` (`Γ.product_not_functorial`).
@@ -43,9 +43,9 @@ lemma res_two_le_one : (.orig 2 : Fork res) ≤ .orig 1 := .single (by decide)
 lemma res_one_le_star : (.orig 1 : Fork res) ≤ S₃ := tine_le conv_three (by decide)
 lemma res_two_le_star : (.orig 2 : Fork res) ≤ S₃ := tine_le conv_three (by decide)
 
-/-- **Erratum (§1.3)**: on the poset `C` of the residual block, no presheaf has
-`X(A★) = X₁ × X₂` with the projections as restrictions unless `X₂` is a subsingleton (`X₁ ≠ ∅`).
-Hence neither "`X^w` with `X_{A★} = ∏ X_{a'}`" nor "`C★(A★) = C²`" (for `C` with two elements) exists.
+/-- **Erratum (§1.3)**: on the poset `C` of the residual block, no presheaf has `X(A★) = X₁ × X₂`
+with the projections as restrictions unless `X₂` is a subsingleton (`X₁ ≠ ∅`). Hence neither "`X^w`
+with `X_{A★} = ∏ X_{a'}`" nor "`C★(A★) = C²`" (for `C` with two elements) exists.
 -/
 theorem res_product_false (F : (Fork res)ᵒᵖ ⥤ Type*)
     (e : F.obj (op S₃) ≃ F.obj (op (.orig 1)) × F.obj (op (.orig 2)))

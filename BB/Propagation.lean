@@ -19,27 +19,27 @@ following structure. The hypotheses are named explicitly at each use.
 
 Results:
 
-* **Lemma 2.4** (`lemma_2_4`), in the model where `F_α` is surjective on objects (connected components
-  `f : X' ↠ X`): `λ = f(−)` and `τ' = f⁻¹(−)`. Then `λ ⊣ τ'`, and `λ ∘ τ' = Id`, which is (2.30). Also
-  `λ P' = ⊥ → P' = ⊥`.
-* **Lemma 3.1** (`lemma_3_1`): the monoids `A_{U,ξ,P} = {Q | P ≤ Q}` form a presheaf over `~A` for `π^★`.
+* **Lemma 2.4** (`lemma_2_4`), in the model where `F_α` is surjective on objects (connected
+  components `f : X' ↠ X`): `λ = f(−)` and `τ' = f⁻¹(−)`. Then `λ ⊣ τ'`, and `λ ∘ τ' = Id`, which is
+  (2.30). Also `λ P' = ⊥ → P' = ⊥`.
+* **Lemma 3.1** (`lemma_3_1`): the monoids `A_{U,ξ,P} = {Q | P ≤ Q}` form a presheaf over `~A` for
+  `π^★`.
 * **Lemma 3.2 = Prop 3.3** (`lemma_3_2`): the theories excluding `P` form a presheaf over `~A` for
   `π^★`, compatible with conditioning.
-* **Lemma 3.3** (`lemma_3_3`): over `~A'_strict` (`P' = π_★ P`), `π_★` preserves `A_P` and the theories
-  excluding `P`. This needs `π_★ ⊥ = ⊥`, which is equivalent to "`π^★` reflects `⊥`" (`u_bot_iff`). It
-  holds in the model of Lemma 2.4. It does **not** follow from (2.24), (2.30) and `π^★` Heyting
-  (`lemma_3_3_needs_bot`). The paper uses it silently as `π_★¬P = ¬π_★P`.
+* **Lemma 3.3** (`lemma_3_3`): over `~A'_strict` (`P' = π_★ P`), `π_★` preserves `A_P` and the
+  theories excluding `P`. This needs `π_★ ⊥ = ⊥`, which is equivalent to "`π^★` reflects `⊥`"
+  (`u_bot_iff`). It holds in the model of Lemma 2.4. It does **not** follow from (2.24), (2.30) and
+  `π^★` Heyting (`lemma_3_3_needs_bot`). The paper uses it silently as `π_★¬P = ¬π_★P`.
 * **Thm 3.1** (`thm_3_1`), and **Lemma 3.4** (3.52) (`lemma_3_4`): `π^★(π_★Q ⇒ T') = Q ⇒ π^★T'`.
-  Functions of theories, transported by `π^★`, form a cosheaf of modules over the monoids transported
-  by `π_★`. This holds under (2.30) with `π^★` preserving `⇒`. It also holds in the model of
-  Lemma 2.4 (`thm_3_1_model`), where `π^★` is *not* Heyting.
+  Functions of theories, transported by `π^★`, form a cosheaf of modules over the monoids
+  transported by `π_★`. This holds under (2.30) with `π^★` preserving `⇒`. It also holds in the
+  model of Lemma 2.4 (`thm_3_1_model`), where `π^★` is *not* Heyting.
 * **(3.16)** (`eq_3_16`): `(π^★Q').T = π^★[Q'.π_★T]`, under (2.30) with `π^★` preserving `⇒`.
 * **Hypothesis gaps, checked in the paper's own model** (Lemma 2.4: `λ = f(−)`, `τ' = f⁻¹(−)`, which
   satisfies the strong hypothesis (2.30)): **Lemma 3.2 / Prop 3.3** (`lemma_3_2_model_false`) and
   **(3.16)** (`eq_3_16_model_false`) fail. Both use `π^★¬ = ¬π^★`, which the image does not satisfy.
   So they need `λ` to be a Heyting morphism, an assumption the paper makes only for groupoid
-  fibrations (end of §2.2). Brute force (`topos-experimento/tests/propagation_bruteforce.py`) agrees:
-  Lemmas 2.4, 3.1, 3.3 and Thm 3.1 never fail in this model, while Lemma 3.2 and (3.16) do.
+  fibrations (end of §2.2).
 * `frobenius`: the dual identity `π_★(π^★Q ⇒ T) = Q ⇒ π_★T`. It is an auxiliary fact, not a
   statement of the paper.
 -/
@@ -55,7 +55,8 @@ theorem lemma_2_4 {X' X : Type*} {f : X' → X} (hf : Function.Surjective f) :
 
 variable {α β : Type*} [HeytingAlgebra α] [HeytingAlgebra β] {l : α → β} {u : β → α}
 
-/-- **Lemma 3.1**: `P ≤ π^★P'` and `P' ≤ Q'` give `P ≤ π^★Q'`: `Q' ↦ π^★Q'` maps `A_{P'}` to `A_P`. -/
+/-- **Lemma 3.1**: `P ≤ π^★P'` and `P' ≤ Q'` give `P ≤ π^★Q'`: `Q' ↦ π^★Q'` maps `A_{P'}` to `A_P`.
+-/
 theorem lemma_3_1 (gc : GaloisConnection l u) {P : β} {P' Q' : α} (h : P ≤ l P') (h' : P' ≤ Q') :
     P ≤ l Q' :=
   h.trans (gc.monotone_l h')
@@ -84,8 +85,8 @@ theorem cor_lemma_3_2 (gc : GaloisConnection l u) (hsec : ∀ T, l (u T) = T)
     (hneg : ∀ x, l xᶜ = (l x)ᶜ) {P : β} {P' T' : α} (h : u P ≤ P') (hT : T' ≤ P'ᶜ) : l T' ≤ Pᶜ :=
   lemma_3_2 gc hneg (arrow_A'_to_A gc hsec h) hT
 
-/-- **Remark p. 55**: the theories that imply `P` (`T ≤ P`) form a cosheaf over `~A'_strict` for `π_★`:
-`T ≤ P` gives `π_★T ≤ π_★P = P'`. -/
+/-- **Remark p. 55**: the theories that imply `P` (`T ≤ P`) form a cosheaf over `~A'_strict` for
+`π_★`: `T ≤ P` gives `π_★T ≤ π_★P = P'`. -/
 theorem remark_p55 (gc : GaloisConnection l u) {P T : β} (h : T ≤ P) : u T ≤ u P :=
   gc.monotone_u h
 
@@ -94,8 +95,8 @@ theorem u_bot_iff (gc : GaloisConnection l u) : u ⊥ = ⊥ ↔ ∀ x, l x = ⊥
   ⟨fun h _ hx => le_bot_iff.1 (h ▸ gc.le_u hx.le), fun h => le_bot_iff.1 (h _ (le_bot_iff.1
     (gc.l_u_le ⊥)) ▸ le_rfl)⟩
 
-/-- **Lemma 3.3**: along `~A'_strict` (`P' = π_★P`), `π_★` maps `A_P` into `A_{P'}` and theories excluding
-`P` to theories excluding `P'`, provided `π_★ ⊥ = ⊥`. -/
+/-- **Lemma 3.3**: along `~A'_strict` (`P' = π_★P`), `π_★` maps `A_P` into `A_{P'}` and theories
+excluding `P` to theories excluding `P'`, provided `π_★ ⊥ = ⊥`. -/
 theorem lemma_3_3 (gc : GaloisConnection l u) (hbot : u ⊥ = ⊥) {P Q T : β} :
     (P ≤ Q → u P ≤ u Q) ∧ (T ≤ Pᶜ → u T ≤ (u P)ᶜ) := by
   refine ⟨fun h => gc.monotone_u h, fun h => le_compl_iff_disjoint_right.2 ?_⟩
@@ -110,7 +111,8 @@ theorem lemma_3_3_needs_bot :
       ¬ ((⊥ : Bool) ≤ ⊥ᶜ → ((⊥, ⊤) : Bool × Bool) ≤ ((⊥, ⊤) : Bool × Bool)ᶜ) :=
   ⟨fun x b => by simp [Prod.le_def], fun _ => rfl, by decide⟩
 
-/-- Auxiliary (not in the paper): `π_★(π^★Q ⇒ T') = Q ⇒ π_★T'`, from `π^★ ⊣ π_★` and `π^★(x ∧ y) = π^★x ∧ π^★y`. -/
+/-- Auxiliary (not in the paper): `π_★(π^★Q ⇒ T') = Q ⇒ π_★T'`, from `π^★ ⊣ π_★` and
+`π^★(x ∧ y) = π^★x ∧ π^★y`. -/
 theorem frobenius (gc : GaloisConnection l u) (hinf : ∀ x y, l (x ⊓ y) = l x ⊓ l y) (Q : α)
     (T : β) : u (l Q ⇨ T) = Q ⇨ u T :=
   le_antisymm
@@ -122,14 +124,15 @@ theorem eq_3_16 (hsec : ∀ T, l (u T) = T) (hhimp : ∀ x y, l (x ⇨ y) = l x 
     (T : β) : Semantic.cond T (l Q') = l (Semantic.cond (u T) Q') := by
   rw [Semantic.cond, Semantic.cond, hhimp, hsec]
 
-/-- **Lemma 3.4** (3.52), the naturality step: `π^★[π_★π^★P₀ ⇒ T'] = π^★P₀ ⇒ π^★T'`, under (2.30). -/
+/-- **Lemma 3.4** (3.52), the naturality step: `π^★[π_★π^★P₀ ⇒ T'] = π^★P₀ ⇒ π^★T'`, under (2.30).
+-/
 theorem lemma_3_4 (hsec : ∀ T, l (u T) = T) (hhimp : ∀ x y, l (x ⇨ y) = l x ⇨ l y) (P₀ : β)
     (T' : α) : l (u P₀ ⇨ T') = P₀ ⇨ l T' := by
   rw [hhimp, hsec]
 
-/-- **Thm 3.1** (p. 55): with `[Φ'_★φ](T') = φ(π^★T')`, the action of `π_★Q` on `Φ'_★φ` is the transport
-of the action of `Q` on `φ`: `φ(π^★(T' | π_★Q)) = φ((π^★T') | Q)`. This is the paper's chain
-`φ[π^★(π_★Q ⇒ T')] = φ[π^★π_★Q ⇒ π^★T'] = φ[Q ⇒ π^★T']`. -/
+/-- **Thm 3.1** (p. 55): with `[Φ'_★φ](T') = φ(π^★T')`, the action of `π_★Q` on `Φ'_★φ` is the
+transport of the action of `Q` on `φ`: `φ(π^★(T' | π_★Q)) = φ((π^★T') | Q)`. This is the paper's
+chain `φ[π^★(π_★Q ⇒ T')] = φ[π^★π_★Q ⇒ π^★T'] = φ[Q ⇒ π^★T']`. -/
 theorem thm_3_1 {γ : Type*} (hsec : ∀ T, l (u T) = T) (hhimp : ∀ x y, l (x ⇨ y) = l x ⇨ l y)
     (φ : β → γ) (Q : β) (T' : α) :
     φ (l (Semantic.cond T' (u Q))) = φ (Semantic.cond (l T') Q) :=
@@ -143,8 +146,8 @@ theorem thm_3_1_model {X' X : Type*} {f : X' → X} (hf : Function.Surjective f)
     Set.image_preimage_eq _ hf]
 
 /-- **Hypothesis gap, Lemma 3.2 / Prop 3.3**: in the model of Lemma 2.4 (`f : Bool ↠ Unit`), take
-`P' = {true}`, `T' = {false}` (which excludes `P'`) and `P = univ ≤ λP'`. Then `λT' = univ` does **not**
-exclude `P`. -/
+`P' = {true}`, `T' = {false}` (which excludes `P'`) and `P = univ ≤ λP'`. Then `λT' = univ` does
+**not** exclude `P`. -/
 theorem lemma_3_2_model_false :
     let f : Bool → Unit := fun _ => ()
     (Set.univ : Set Unit) ⊆ f '' {true} ∧ ({false} : Set Bool) ⊆ ({true} : Set Bool)ᶜ ∧
@@ -173,8 +176,8 @@ theorem standard_of_orderIso (e : α ≃o β) :
   ⟨e.to_galoisConnection, e.apply_symm_apply, fun x y => map_himp e x y, fun x => map_compl e x,
     map_bot e.symm⟩
 
-/-- **The strong standard hypothesis holds for group fibrations.** For a homomorphism `φ : G' → G` and a
-`G'`-set `X'`, the transfer `λ = f★ : Sub(X') → Sub(G ×_{G'} X')` of Lemma 2.2 satisfies every
+/-- **The strong standard hypothesis holds for group fibrations.** For a homomorphism `φ : G' → G`
+and a `G'`-set `X'`, the transfer `λ = f★ : Sub(X') → Sub(G ×_{G'} X')` of Lemma 2.2 satisfies every
 hypothesis of §3. Hence Lemmas 3.1–3.4, Prop 3.3, Thm 3.1 and (3.16) hold unconditionally for the
 logics of group (equivariant) layers. This is derived from the topos, not assumed. -/
 theorem standard_groups {G G' : Type*} [Group G] [Group G'] (φ : G' →* G) (X' : Type*)

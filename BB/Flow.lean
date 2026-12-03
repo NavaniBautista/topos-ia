@@ -18,14 +18,13 @@ frozen at a section `ξ` of `X^w`, the singleton of the functioning. Then:
 * `jacξ_eq`: at `ξ = ξ(w₀)` the frozen Jacobians are the Jacobians of Lemma 1.1. So the frozen
   gradient is the true gradient (`Γ.lemma_1_1`).
 * **Thm 1.1** (`thm_1_1`): the frozen backpropagation step `T_x(w)_a = w_a − η·S(dF_a(w))` (`S` a
-  metric, `dF_a` the linear form of (1.10) composed with `F_★`) is a **natural endomorphism of `W`**:
-  restricting then stepping equals stepping then restricting. Composites of natural transformations
-  are natural, so a sequence of steps, each with its own singleton `ξ_m`, is a flow of natural
-  transformations.
+  metric, `dF_a` the linear form of (1.10) composed with `F_★`) is a **natural endomorphism of
+  `W`**: restricting then stepping equals stepping then restricting. Composites of natural
+  transformations are natural, so a sequence of steps, each with its own singleton `ξ_m`, is a flow
+  of natural transformations.
 
 The singleton is essential. If the activities are recomputed from all the weights, the step at `x`
-depends on the weights upstream of `x` and is not natural. This is tested on a real network in
-`topos-experimento/e11_backprop_naturality.py`.
+depends on the weights upstream of `x` and is not natural in general (a remark, not proved here).
 -/
 
 open Relation
@@ -108,8 +107,9 @@ lemma dF_congr (ξ : ∀ b, E b) (n : G.V) (Fstar : E n →L[ℝ] ℝ) {w w' : �
     (h : ∀ c, ReflTransGen G.adj a c → w c = w' c) : dF f ξ n Fstar w a = dF f ξ n Fstar w' a := by
   simp only [dF, h a ReflTransGen.refl, jacξ_congr f ξ h]
 
-/-- **Theorem 1.1** (p. 14): the frozen backpropagation step is a natural endomorphism of the presheaf
-`W`. For `y ∈ Γ_x`, restricting to `W(y)` then stepping equals stepping then restricting. -/
+/-- **Theorem 1.1** (p. 14): the frozen backpropagation step is a natural endomorphism of the
+presheaf `W`. For `y ∈ Γ_x`, restricting to `W(y)` then stepping equals stepping then restricting.
+-/
 theorem thm_1_1 (ξ : ∀ b, E b) (n : G.V) (Fstar : E n →L[ℝ] ℝ) (S : ∀ b, (W b →L[ℝ] ℝ) → W b)
     (η : ℝ) (w₀ : ∀ b, W b) {x y : G.V} (hxy : y ∈ Down (G := G) x) (w : Wx (W := W) x) :
     resW hxy (step f ξ n Fstar S η w₀ x w) = step f ξ n Fstar S η w₀ y (resW hxy w) := by

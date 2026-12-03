@@ -8,9 +8,9 @@ import BB.Spectrum
 /-!
 # Belfiore–Bennequin, Appendix B (Prop B.1, Examples II–III): gluing spectra by fibre products
 
-Prop B.1 says the poset of a DNN is the spectrum of a fibre product of local rings over fields (Lewis
-1973). The two gluing operations it names are formalized here as theorems about prime spectra of fibre
-products `A ×_k B = {(a, b) | f a = g b}`, with elementary proofs.
+Prop B.1 says the poset of a DNN is the spectrum of a fibre product of local rings over fields
+(Lewis 1973). The two gluing operations it names are formalized here as theorems about prime spectra
+of fibre products `A ×_k B = {(a, b) | f a = g b}`, with elementary proofs.
 
 * `dm` (*gluing along a generic point*, the construction of Examples II–III, eq. (38)):
   - `V` local with residue map `g : V → k` onto a field;
@@ -95,7 +95,7 @@ lemma comap_of_ker_le {R S : Type} [CommRing R] [CommRing S] {φ : R →+* S}
     ∃ q : PrimeSpectrum S, PrimeSpectrum.comap φ q = P := by
   have := P.isPrime
   refine ⟨⟨_, Ideal.map_isPrime_of_surjective hφ h⟩, PrimeSpectrum.ext ?_⟩
-  show Ideal.comap φ (Ideal.map φ P.asIdeal) = P.asIdeal
+  change Ideal.comap φ (Ideal.map φ P.asIdeal) = P.asIdeal
   rw [Ideal.comap_map_of_surjective _ hφ, ← RingHom.ker_eq_comap_bot]
   exact sup_eq_left.2 h
 
@@ -110,7 +110,7 @@ variable {V D k : Type} [CommRing V] [CommRing D] [Field k] {g : V →+* k} {ι 
 /-- `(s v, 0) ∈ V ×_k D` for `s ∈ 𝔪`. -/
 def lift {s : V} (hs : s ∈ RingHom.ker g) (v : V) : pb g ι :=
   ⟨(s * v, 0), by
-    show g (s * v) = ι 0
+    change g (s * v) = ι 0
     rw [map_mul, RingHom.mem_ker.1 hs, zero_mul, map_zero]⟩
 
 lemma lift_mul {s : V} (hs : s ∈ RingHom.ker g) (v w : V) :
@@ -141,7 +141,7 @@ lemma U_le_Z (Q : Punct g) (p : PrimeSpectrum D) : ψdm (ι := ι) (.inl Q) ≤ 
   intro x hx
   have h1 : g x.1.1 = 0 := RingHom.mem_ker.1 (hloc Q.1 hx)
   have h2 : x.1.2 = 0 := hι ((x.2.symm.trans h1).trans (map_zero ι).symm)
-  show x.1.2 ∈ p.asIdeal
+  change x.1.2 ∈ p.asIdeal
   rw [h2]; exact p.asIdeal.zero_mem
 
 include hloc in
@@ -179,11 +179,11 @@ lemma ψdm_surj : Function.Surjective (ψdm (ι := ι) ∘ ofLex : Punct g ⊕�
       add_mem' := fun {v w} hv hw => by
         have : lift (ι := ι) hs (v + w) = lift hs v + lift hs w :=
           Subtype.ext (Prod.ext (mul_add _ _ _) (add_zero 0).symm)
-        show lift hs (v + w) ∈ P.asIdeal
+        change lift hs (v + w) ∈ P.asIdeal
         rw [this]; exact P.asIdeal.add_mem hv hw
       zero_mem' := by
         have : lift (ι := ι) hs 0 = 0 := Subtype.ext (Prod.ext (mul_zero _) rfl)
-        show lift hs 0 ∈ P.asIdeal
+        change lift hs 0 ∈ P.asIdeal
         rw [this]; exact P.asIdeal.zero_mem
       smul_mem' := fun a v hv => by
         have e := lift_mul (ι := ι) hs a v
@@ -205,7 +205,7 @@ lemma ψdm_surj : Function.Surjective (ψdm (ι := ι) ∘ ofLex : Punct g ⊕�
   refine ⟨toLex (.inl ⟨⟨Q, hQ⟩, fun he => hsQ (by rw [show Q = RingHom.ker g from he]; exact hs)⟩),
     PrimeSpectrum.ext ?_⟩
   ext y
-  show lift (ι := ι) hs y.1.1 ∈ P.asIdeal ↔ y ∈ P.asIdeal
+  change lift (ι := ι) hs y.1.1 ∈ P.asIdeal ↔ y ∈ P.asIdeal
   rw [← lift_one_mul hs y, ← hx']
   exact ⟨fun h => (P.isPrime.mem_or_mem h).resolve_left hxP,
     fun h => P.asIdeal.mul_mem_left _ h⟩
@@ -248,7 +248,7 @@ lemma not_le_cross₁ (Q : PrimeSpectrum A) (Q' : Punct g) :
   intro h
   obtain ⟨b, hb, hbQ⟩ := exists_not_mem hB Q'
   have hmem : ((0, b) : A × B) ∈ pb f g := by
-    show f 0 = g b; rw [RingHom.mem_ker.1 hb, map_zero]
+    change f 0 = g b; rw [RingHom.mem_ker.1 hb, map_zero]
   exact hbQ (h (x := ⟨(0, b), hmem⟩) (show (0 : A) ∈ Q.asIdeal from Q.asIdeal.zero_mem))
 
 include hA in
@@ -257,12 +257,13 @@ lemma not_le_cross₂ (Q : Punct f) (Q' : PrimeSpectrum B) :
   intro h
   obtain ⟨a, ha, haQ⟩ := exists_not_mem hA Q
   have hmem : ((a, 0) : A × B) ∈ pb f g := by
-    show f a = g 0; rw [RingHom.mem_ker.1 ha, map_zero]
+    change f a = g 0; rw [RingHom.mem_ker.1 ha, map_zero]
   exact haQ (h (x := ⟨(a, 0), hmem⟩) (show (0 : B) ∈ Q'.asIdeal from Q'.asIdeal.zero_mem))
 
-lemma closed_eq : PrimeSpectrum.comap (p₂ f g) (closedPt g) = PrimeSpectrum.comap (p₁ f g) (closedPt f) :=
+lemma closed_eq :
+    PrimeSpectrum.comap (p₂ f g) (closedPt g) = PrimeSpectrum.comap (p₁ f g) (closedPt f) :=
   PrimeSpectrum.ext <| Ideal.ext fun y => by
-    show g y.1.2 = 0 ↔ f y.1.1 = 0
+    change g y.1.2 = 0 ↔ f y.1.1 = 0
     rw [← pb_eq f g y]
 
 include hA hB in
@@ -270,7 +271,7 @@ lemma le_closed : ∀ a, ψw (f := f) (g := g) a ≤ ψw ⊤
   | none => le_rfl
   | some (.inl Q) => comap_mono' _ (hA Q.1)
   | some (.inr Q) => by
-      show PrimeSpectrum.comap (p₂ f g) Q.1 ≤ PrimeSpectrum.comap (p₁ f g) (closedPt f)
+      change PrimeSpectrum.comap (p₂ f g) Q.1 ≤ PrimeSpectrum.comap (p₁ f g) (closedPt f)
       rw [← closed_eq]; exact comap_mono' _ (hB Q.1)
 
 include hf hg hA hB in
@@ -290,10 +291,12 @@ lemma ψw_le (a b : WithTop (Punct f ⊕ Punct g)) : ψw a ≤ ψw b ↔ a ≤ b
     | coe b =>
       rw [WithTop.coe_le_coe]
       rcases a with Q₁ | Q₁ <;> rcases b with Q₂ | Q₂
-      · exact (comap_surj_le (p₁_surj f g hg) _ _).trans (Subtype.coe_le_coe.trans Sum.inl_le_inl_iff.symm)
+      · exact (comap_surj_le (p₁_surj f g hg) _ _).trans
+          (Subtype.coe_le_coe.trans Sum.inl_le_inl_iff.symm)
       · exact iff_of_false (not_le_cross₁ hB _ Q₂) Sum.not_inl_le_inr
       · exact iff_of_false (not_le_cross₂ hA Q₂ _) Sum.not_inr_le_inl
-      · exact (comap_surj_le (p₂_surj f g hf) _ _).trans (Subtype.coe_le_coe.trans Sum.inr_le_inr_iff.symm)
+      · exact (comap_surj_le (p₂_surj f g hf) _ _).trans
+          (Subtype.coe_le_coe.trans Sum.inr_le_inr_iff.symm)
 
 include hf hg in
 lemma ψw_surj : Function.Surjective (ψw (f := f) (g := g)) := by
@@ -308,7 +311,8 @@ lemma ψw_surj : Function.Surjective (ψw (f := f) (g := g)) := by
   by_cases h₂ : RingHom.ker (p₂ f g) ≤ P.asIdeal
   · obtain ⟨q, rfl⟩ := comap_of_ker_le (p₂_surj f g hf) P h₂
     by_cases hq : q.asIdeal = RingHom.ker g
-    · exact ⟨⊤, show PrimeSpectrum.comap (p₁ f g) (closedPt f) = _ from (closed_eq (f := f)).symm.trans
+    · exact ⟨⊤,
+        show PrimeSpectrum.comap (p₁ f g) (closedPt f) = _ from (closed_eq (f := f)).symm.trans
         (congrArg (PrimeSpectrum.comap (p₂ f g)) (PrimeSpectrum.ext hq.symm))⟩
     · exact ⟨some (.inr ⟨q, hq⟩), rfl⟩
   exfalso
@@ -319,8 +323,8 @@ lemma ψw_surj : Function.Surjective (ψw (f := f) (g := g)) := by
     (by simp [show y.1.2 = 0 from RingHom.mem_ker.1 hy]))
   exact ((Ideal.IsPrime.mem_or_mem ‹_› (this ▸ P.asIdeal.zero_mem)).elim hxP hyP)
 
-/-- **Joining maximal points** (BB App. B, Lewis): for `A, B` local with residue maps `f, g` onto the
-same field `k`, `Spec(A ×_k B) ≃o WithTop ((Spec A ∖ 𝔪_A) ⊕ (Spec B ∖ 𝔪_B))`. -/
+/-- **Joining maximal points** (BB App. B, Lewis): for `A, B` local with residue maps `f, g` onto
+the same field `k`, `Spec(A ×_k B) ≃o WithTop ((Spec A ∖ 𝔪_A) ⊕ (Spec B ∖ 𝔪_B))`. -/
 noncomputable def wedge : PrimeSpectrum (pb f g) ≃o WithTop (Punct f ⊕ Punct g) :=
   (isoOf _ (ψw_le hf hg hA hB) (ψw_surj hf hg)).symm
 
@@ -375,7 +379,8 @@ noncomputable def punctUnit : Punct (constantCoeff : K⟦X⟧ →+* K) ≃o Unit
 
 /-- Adding a bottom to a finite chain. -/
 noncomputable def unitLexFin (n : ℕ) : Unit ⊕ₗ Fin (n + 1) ≃o Fin (n + 2) :=
-  StrictMono.orderIsoOfSurjective (fun x => Sum.elim (fun _ => (0 : Fin (n + 2))) Fin.succ (ofLex x))
+  StrictMono.orderIsoOfSurjective
+      (fun x => Sum.elim (fun _ => (0 : Fin (n + 2))) Fin.succ (ofLex x))
     (by
       intro a b hab
       rcases a with u | i <;> rcases b with v | j

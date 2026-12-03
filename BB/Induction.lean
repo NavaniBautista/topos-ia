@@ -50,7 +50,8 @@ lemma mk_eq_mk {g g' : G} {x x' : X'} :
     fun ⟨h, e₁, e₂⟩ => ⟨h, Prod.ext e₁ e₂⟩⟩
 
 instance : MulAction G (Ind φ X') where
-  smul k := Quotient.map (fun p => (k * p.1, p.2)) fun p q ⟨h, e⟩ => ⟨h, by rw [e]; simp [mul_assoc]⟩
+  smul k := Quotient.map (fun p => (k * p.1, p.2)) fun p q ⟨h, e⟩ =>
+      ⟨h, by rw [e]; simp [mul_assoc]⟩
   one_smul q := Quotient.inductionOn q fun p => congrArg (Quotient.mk _) (Prod.ext (one_mul _) rfl)
   mul_smul k l q := Quotient.inductionOn q fun p =>
     congrArg (Quotient.mk _) (Prod.ext (mul_assoc _ _ _) rfl)
@@ -71,14 +72,15 @@ lemma pre_img {S' : Set X'} (hS : S' ∈ invariantSetsVia G' (MonoidHom.id G') X
   exact hS h y hy
 
 /-- **Lemma 2.2**: `S' ↦ G ×_{G'} S'` is an order isomorphism from the subobjects of the `G'`-set
-`X'` onto those of the induced `G`-set `F_!(X')`; hence an isomorphism of Boolean (Heyting) algebras. -/
+`X'` onto those of the induced `G`-set `F_!(X')`; hence an isomorphism of Boolean (Heyting)
+algebras. -/
 def lemma_2_2 : invariantSetsVia G' (MonoidHom.id G') X' ≃o invariantSets G (Ind φ X') where
   toFun S := ⟨img φ X' S, by
     rintro k _ ⟨g, x, hx, rfl⟩; exact ⟨k * g, x, hx, rfl⟩⟩
   invFun T := ⟨pre φ X' T, fun h x hx => by
     have : mk φ X' 1 (h • x) = φ h • mk φ X' 1 x := by
       rw [smul_mk, mk_eq_mk]; exact ⟨h, by simp, rfl⟩
-    show mk φ X' 1 _ ∈ (T : Set _)
+    change mk φ X' 1 _ ∈ (T : Set _)
     rw [MonoidHom.id_apply, this]; exact T.2 (φ h) _ hx⟩
   left_inv S := Subtype.ext (pre_img φ X' S.2)
   right_inv T := Subtype.ext (by
@@ -87,7 +89,7 @@ def lemma_2_2 : invariantSetsVia G' (MonoidHom.id G') X' ≃o invariantSets G (I
     refine ⟨fun ⟨g, x, hx, e⟩ => ?_, fun hq => ⟨p.1, p.2, ?_, rfl⟩⟩
     · rw [e, show mk φ X' g x = g • mk φ X' 1 x by rw [smul_mk, mul_one]]
       exact T.2 g _ hx
-    · show mk φ X' 1 _ ∈ (T : Set _)
+    · change mk φ X' 1 _ ∈ (T : Set _)
       have := T.2 p.1⁻¹ _ hq
       rwa [show (Quotient.mk _ p : Ind φ X') = mk φ X' p.1 p.2 from rfl, smul_mk,
         MonoidHom.id_apply, inv_mul_cancel]
@@ -132,11 +134,11 @@ def rmul : Action.ofMulAction G2 G2 ⟶ Action.ofMulAction G2 G2 :=
   ⟨TypeCat.ofHom (fun x : G2 => x * Multiplicative.ofAdd (1 : ZMod 2)), fun g => by
     ext x; exact mul_assoc g x _⟩
 
-/-- **Erratum, Prop C.2** (p. 127), in the reading `E = E_G`, the topos of presheaves on a groupoid. The
-paper says `E` is isomorphic to `Sh(Ω_K; J_K)`, the sheaves on a discrete space (`≃ Set^K`, localic).
-For `G = ℤ/2` and `X` a point (`K = 1`) this would give `ℤ/2-Set ≃ Set`, which is false. The free
-`ℤ/2`-set is not initial, so its image in `Set` would be nonempty. A point of it would then come from a
-`ℤ/2`-map `1 → ℤ/2`, i.e. a fixed point, and there is none. -/
+/-- **Erratum, Prop C.2** (p. 127), in the reading `E = E_G`, the topos of presheaves on a groupoid.
+The paper says `E` is isomorphic to `Sh(Ω_K; J_K)`, the sheaves on a discrete space (`≃ Set^K`,
+localic). For `G = ℤ/2` and `X` a point (`K = 1`) this would give `ℤ/2-Set ≃ Set`, which is false.
+The free `ℤ/2`-set is not initial, so its image in `Set` would be nonempty. A point of it would then
+come from a `ℤ/2`-map `1 → ℤ/2`, i.e. a fixed point, and there is none. -/
 theorem propC2_false : IsEmpty (Action (Type) G2 ≌ Type) := ⟨fun e => by
   have hne : Nonempty (e.functor.obj (Action.ofMulAction G2 G2)) := by
     by_contra h; rw [not_nonempty_iff] at h

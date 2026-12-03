@@ -8,22 +8,24 @@ import Mathlib
 /-!
 # Belfiore–Bennequin §2.4, Theorem 2.2 for `M = Set`: fibrant objects on a finite poset
 
-`C` is a finite poset (e.g. the poset of a DNN) and `F` a presheaf of sets on it (`F.res : F x → F y`
-for `y ≤ x`). As in `Lurie.lean` (Lemmas 2.5–2.7), `F` is *fibrant* for the left (injective)
-structure if every natural map `H → F` extends along every componentwise injective `H → H'`.
+`C` is a finite poset (e.g. the poset of a DNN) and `F` a presheaf of sets on it
+(`F.res : F x → F y` for `y ≤ x`). As in `Lurie.lean` (Lemmas 2.5–2.7), `F` is *fibrant* for the
+left (injective) structure if every natural map `H → F` extends along every componentwise injective
+`H → H'`.
 
 * **Thm 2.2, `M = Set`** (`thm_2_2`): `F` is fibrant iff, for every `x`, the matching map
   `F(x) → lim_{y<x} F(y)` is surjective.
   - At a minimal vertex this says `F(x) ≠ ∅`.
   - At a vertex with one lower neighbour it says the restriction is onto (a "fibration along an
     arrow").
-  - At a confluence it says the map to the limit of the lower layers is onto (the "multi-fibration").
-  These are the local conditions of the theorem, and Lemmas 2.5–2.7 are its three smallest cases.
+  - At a confluence it says the map to the limit of the lower layers is onto (the
+  "multi-fibration"). These are the local conditions of the theorem, and Lemmas 2.5–2.7 are its
+  three smallest cases.
 
 Proof:
 - (⇒) Extend along the boundary `∂x ⊂ y(x)` of a representable.
-- (⇐) Induction on down-closed sets, adding a maximal element; there the surjectivity of the matching
-  map provides the missing value.
+- (⇐) Induction on down-closed sets, adding a maximal element; there the surjectivity of the
+  matching map provides the missing value.
 -/
 
 namespace Reedy
@@ -35,7 +37,8 @@ structure Psh (P : Type) [PartialOrder P] where
   obj : P → Type
   res : ∀ {x y : P}, y ≤ x → obj x → obj y
   res_id : ∀ {x} (a : obj x), res le_rfl a = a
-  res_comp : ∀ {x y z} (h₁ : y ≤ x) (h₂ : z ≤ y) (a : obj x), res h₂ (res h₁ a) = res (h₂.trans h₁) a
+  res_comp : ∀ {x y z} (h₁ : y ≤ x) (h₂ : z ≤ y) (a : obj x),
+      res h₂ (res h₁ a) = res (h₂.trans h₁) a
 
 /-- Natural maps of presheaves. -/
 def IsNat (H F : Psh P) (u : ∀ x, H.obj x → F.obj x) : Prop :=
@@ -48,7 +51,8 @@ def Fibrant (F : Psh P) : Prop :=
 
 /-- The matching object `lim_{y<x} F(y)`: compatible families below `x`. -/
 abbrev Matching (F : Psh P) (x : P) : Type :=
-  {s : ∀ y, y < x → F.obj y // ∀ y z (hy : y < x) (hz : z < x) (h : z ≤ y), F.res h (s y hy) = s z hz}
+  {s : ∀ y, y < x → F.obj y // ∀ y z (hy : y < x) (hz : z < x) (h : z ≤ y),
+      F.res h (s y hy) = s z hz}
 
 /-- The matching map `F(x) → lim_{y<x} F(y)`. -/
 def matching (F : Psh P) (x : P) (a : F.obj x) : Matching F x :=
@@ -78,7 +82,7 @@ theorem surjective_of_fibrant {F : Psh P} (hF : Fibrant F) (x : P) :
     (fun y z h a => (s.2 _ _ _ _ h).symm)
   refine ⟨u' x (⟨(), le_rfl⟩ : (rep x).obj x), ?_⟩
   apply Subtype.ext; funext y hy
-  show F.res hy.le (u' x (⟨(), le_rfl⟩ : (rep x).obj x)) = s.1 y hy
+  change F.res hy.le (u' x (⟨(), le_rfl⟩ : (rep x).obj x)) = s.1 y hy
   exact (hu' hy.le _).symm.trans (hext y ⟨(), hy⟩)
 
 /-! ## (⇐): extension by induction on down-closed sets -/
@@ -96,10 +100,11 @@ def PartialExt (D : Finset P) : Prop :=
     ∀ x y (hx : x ∈ D) (hy : y ∈ D) (h : y ≤ x) (b : H'.obj x),
       F.res h (v x hx b) = v y hy (H'.res h b)
 
-omit [Fintype P] in
+omit [Fintype P] [DecidableEq P] in
 include hη hinj hu hsurj in
 theorem partialExt (n : ℕ) : ∀ D : Finset P, D.card = n →
     (∀ ⦃x y⦄, y ≤ x → x ∈ D → y ∈ D) → PartialExt η u D := by
+  classical
   induction n with
   | zero =>
     intro D hD _
@@ -166,8 +171,10 @@ end Extension
 
 /-- **Thm 2.2 for `M = Set`** (p. 39): on a finite poset, a presheaf of sets is fibrant for the left
 (injective) structure iff every matching map `F(x) → lim_{y<x} F(y)` is surjective. -/
-theorem thm_2_2 [Fintype P] [DecidableEq P] (F : Psh P) :
+theorem thm_2_2 [Finite P] (F : Psh P) :
     Fibrant F ↔ ∀ x, Function.Surjective (matching F x) := by
+  have := Fintype.ofFinite P
+  classical
   refine ⟨surjective_of_fibrant, fun hsurj H H' η hη hinj u hu => ?_⟩
   obtain ⟨v, hvext, hvnat⟩ := partialExt η hη hinj u hu hsurj _ Finset.univ rfl
     (fun _ _ _ _ => Finset.mem_univ _)
@@ -223,10 +230,10 @@ noncomputable def matchingEquiv (F : Psh P) {x : P} {cov : Set P} (hx : TreeAt x
       rw [F.res_comp]
       exact res_congr F t (c := ⟨_, (hc y hy).1⟩) (c' := ⟨_, (hc z hz).1⟩) (Subtype.ext e.symm) _ _⟩
     left_inv := fun s => Subtype.ext <| funext fun y => funext fun hy => by
-      show F.res (hc y hy).2 (s.1 _ _) = s.1 y hy
+      change F.res (hc y hy).2 (s.1 _ _) = s.1 y hy
       exact s.2 _ _ _ _ _
     right_inv := fun t => funext fun c => by
-      show F.res (hc c (hx.1 c c.2)).2 (t ⟨_, (hc c (hx.1 c c.2)).1⟩) = t c
+      change F.res (hc c (hx.1 c c.2)).2 (t ⟨_, (hc c (hx.1 c c.2)).1⟩) = t c
       have e : (hx.2 c (hx.1 c c.2)).choose = c :=
         ((hx.2 c (hx.1 c c.2)).unique (hc c (hx.1 c c.2)) ⟨c.2, le_rfl⟩)
       exact (res_congr F t (c := ⟨_, (hc c (hx.1 c c.2)).1⟩) (c' := c) (Subtype.ext e) _
@@ -237,7 +244,7 @@ noncomputable def matchingEquiv (F : Psh P) {x : P} {cov : Set P} (hx : TreeAt x
 to the product of the layers just below, `F(x) → ∏_{c} F(c)`, is surjective. That is: nonempty at
 the minimal vertices, a fibration (surjection) along an arrow with one lower neighbour, and a
 multi-fibration at a confluence. -/
-theorem thm_2_2_tree [Fintype P] [DecidableEq P] (F : Psh P) (cov : P → Set P)
+theorem thm_2_2_tree [Finite P] (F : Psh P) (cov : P → Set P)
     (htree : ∀ x, TreeAt x (cov x)) :
     Fibrant F ↔ ∀ x, Function.Surjective fun a : F.obj x =>
       fun c : cov x => F.res (htree x |>.1 c c.2).le a := by
@@ -252,9 +259,9 @@ end Reedy
 /-! ## Erratum: the relative statement of Thm 2.2 (for morphisms `φ : F → F'`)
 
 The paper states Thm 2.2 for morphisms: `φ` is a fibration iff each `φ_x` is a fibration of `M` and
-`F` satisfies the local (matching) conditions. With `F' = 1` this is the Corollary (`thm_2_2`, correct).
-For a general `F'` both directions fail already for `M = Set` on the Shadoks `0 < 1`. The correct
-condition (Reedy) is on the *relative* matching maps `F(x) → F'(x) ×_{M_x F'} M_x F`. -/
+`F` satisfies the local (matching) conditions. With `F' = 1` this is the Corollary (`thm_2_2`,
+correct). For a general `F'` both directions fail already for `M = Set` on the Shadoks `0 < 1`. The
+correct condition (Reedy) is on the *relative* matching maps `F(x) → F'(x) ×_{M_x F'} M_x F`. -/
 
 namespace Reedy
 
@@ -275,8 +282,8 @@ def emptyPsh (P : Type) [PartialOrder P] : Psh P where
   res_comp _ _ _ := rfl
 
 /-- **Erratum (Thm 2.2, ⇒)**: the identity of the empty presheaf on the Shadoks is a fibration, but
-`F = ∅` is not fibrant (`F(0) = ∅`), so the paper's condition "F satisfies the local conditions" is not
-necessary. -/
+`F = ∅` is not fibrant (`F(0) = ∅`), so the paper's condition "F satisfies the local conditions" is
+not necessary. -/
 theorem thm_2_2_relative_necessity_false :
     FibMap (F := emptyPsh (Fin 2)) (F' := emptyPsh (Fin 2)) (fun _ a => a) ∧
       ¬ Fibrant (emptyPsh (Fin 2)) := by
@@ -316,11 +323,12 @@ fibration of `Set`), yet `φ` is not a fibration. The relative matching map
 `F(1) → F'(1) ×_{F'(0)} F(0)` (`Bool → Bool × Bool`) is not onto. -/
 theorem thm_2_2_relative_sufficiency_false :
     Fibrant constBool ∧ IsNat constBool boolOne phiBool ∧
-      (∀ x, Function.Surjective (phiBool x)) ∧ ¬ FibMap (F := constBool) (F' := boolOne) phiBool := by
+      (∀ x, Function.Surjective (phiBool x)) ∧
+          ¬ FibMap (F := constBool) (F' := boolOne) phiBool := by
   refine ⟨(thm_2_2_shadoks _).2 ⟨⟨true⟩, fun b => ⟨b, rfl⟩⟩, ?_, ?_, ?_⟩
   · intro x y h b
     apply Subtype.ext
-    show (b && decide (y ≠ 0)) = ((b && decide (x ≠ 0)) && decide (y ≠ 0))
+    change (b && decide (y ≠ 0)) = ((b && decide (x ≠ 0)) && decide (y ≠ 0))
     revert b; intro (b : Bool)
     by_cases hy : y = 0
     · cases b <;> simp [hy]
@@ -328,7 +336,7 @@ theorem thm_2_2_relative_sufficiency_false :
       simp [hx, hy]
   · intro x ⟨c, hc⟩
     refine ⟨c, Subtype.ext ?_⟩
-    show (c && decide (x ≠ 0)) = c
+    change (c && decide (x ≠ 0)) = c
     by_cases hx : x = 0
     · simp [hx, hc hx]
     · simp [hx]
@@ -336,9 +344,10 @@ theorem thm_2_2_relative_sufficiency_false :
     -- lift `bd 1 ⊂ rep 1`: `u = true` at `0`, `u'' = false` at `1`
     obtain ⟨l, hl, hext, hφ⟩ := h (bd 1) (rep 1) (fun _ a => ⟨(), a.2.le⟩) (fun _ _ _ _ => rfl)
       (fun _ _ _ _ => Subtype.ext (Subsingleton.elim _ _)) (fun _ _ => true) (fun _ _ _ _ => rfl)
-      (fun z _ => ⟨false, fun _ => rfl⟩) (fun _ y _ _ => Subtype.ext (Bool.false_and (decide (y ≠ 0))).symm)
+      (fun z _ => ⟨false, fun _ => rfl⟩)
+          (fun _ y _ _ => Subtype.ext (Bool.false_and (decide (y ≠ 0))).symm)
       (fun z a => Subtype.ext (by
-        show false = (true && decide (z ≠ 0))
+        change false = (true && decide (z ≠ 0))
         have : z = 0 := by have := a.2; fin_cases z <;> simp_all
         simp [this]))
     have h1 : l 1 ⟨(), le_rfl⟩ = false := by

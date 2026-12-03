@@ -3,28 +3,29 @@ Copyright (c) 2026 Jorge Navani Bautista Serrano. All rights reserved.
 Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
 Authors: Jorge Navani Bautista Serrano
 -/
-import BB.GroupoidML
+import BB.GroupoidId
 
 /-!
-# Theorem 2.3 over the poset of a network: diagrams of groupoids (plan, phase 3, milestone M6, part 1)
+# Theorem 2.3 over the poset of a network: diagrams of groupoids
 
 The paper's Thm 2.3 is about stacks over the poset `C` of a network. For groupoids these are the
-presheaves of groupoids `Cᵒᵖ ⥤ Grpd` (on the Alexandrov site of a poset every presheaf is a sheaf, and
-each point has a smallest neighbourhood, so descent is trivial). A context is such a diagram, and a type
-over a context `B` is a natural transformation `p : E ⟶ B` whose components are isofibrations
-(`IsDType`). This file lifts to diagrams the part of the structure of `GroupoidML.lean` that is computed
-level by level:
+presheaves of groupoids `Cᵒᵖ ⥤ Grpd` (on the Alexandrov site of a poset every presheaf is a sheaf,
+and each point has a smallest neighbourhood, so descent is trivial). A context is such a diagram,
+and a type over a context `B` is a natural transformation `p : E ⟶ B` whose components are
+isofibrations (`IsDType`). This file lifts to diagrams the part of the structure of
+`GroupoidML.lean` that is computed level by level:
 
 * `Σ`: types contain the identities and compose;
 * substitution: the levelwise strict pullback is a diagram (`pbDiag`), strictly functorial, with the
-  universal property of the pullback of diagrams (`pbDiagLift`, by `rfl`), and its projection is a type;
-* identity types: the levelwise vertical paths form a diagram (`vpathDiag`), with natural reflexivity
-  and endpoints; `Id ∘ r = Δ`, the endpoints are a type and reflexivity is levelwise a trivial
-  cofibration.
+  universal property of the pullback of diagrams (`pbDiagLift`, by `rfl`), and its projection is a
+  type;
+* identity types: the levelwise vertical paths form a diagram (`vpathDiag`), with natural
+  reflexivity and endpoints; `Id ∘ r = Δ`, the endpoints are a type and reflexivity is levelwise a
+  trivial cofibration.
 
-`Π` and `J` are not levelwise: their constructions use chosen lifts, which must be compatible with the
-restriction functors. This needs the Reedy condition on the types (Shulman 2015, for inverse diagrams
-such as the presheaves on a finite poset), and is the second part of M6.
+`Π` and `J` are not levelwise: their constructions use chosen lifts, which must be compatible with
+the restriction functors. This needs the Reedy condition on the types (Shulman 2015, for inverse
+diagrams such as the presheaves on a finite poset): `GroupoidDiagPi.lean` and `GroupoidSplit.lean`.
 -/
 
 open CategoryTheory Functor Opposite
@@ -90,7 +91,8 @@ theorem IsDType.pullback {p : E ⟶ B} (hp : IsDType p) : IsDType (pbDiagFst p f
 variable {p f}
 
 /-- The universal property of the pullback of diagrams (existence). -/
-noncomputable def pbDiagLift {T : GDiag P} (g : T ⟶ A) (k : T ⟶ E) (w : g ≫ f = k ≫ p) : T ⟶ pbDiag p f where
+noncomputable def pbDiagLift {T : GDiag P} (g : T ⟶ A) (k : T ⟶ E) (w : g ≫ f = k ≫ p) :
+    T ⟶ pbDiag p f where
   app x := pbLift (g.app x) (k.app x) (congrArg (fun t => NatTrans.app t x) w)
   naturality {x y} h := by
     have wy : (T.map h ⋙ g.app y) ⋙ f.app y = (T.map h ⋙ k.app y) ⋙ p.app y := by
@@ -99,9 +101,9 @@ noncomputable def pbDiagLift {T : GDiag P} (g : T ⟶ A) (k : T ⟶ E) (w : g �
     refine (pbLift_unique _ _ wy _ ?_ ?_).trans (pbLift_unique _ _ wy _ ?_ ?_).symm
     · rfl
     · rfl
-    · show g.app x ⋙ A.map h = T.map h ⋙ g.app y
+    · change g.app x ⋙ A.map h = T.map h ⋙ g.app y
       exact (g.naturality h).symm
-    · show k.app x ⋙ E.map h = T.map h ⋙ k.app y
+    · change k.app x ⋙ E.map h = T.map h ⋙ k.app y
       exact (k.naturality h).symm
 
 theorem pbDiagLift_fst {T : GDiag P} (g : T ⟶ A) (k : T ⟶ E) (w : g ≫ f = k ≫ p) :
@@ -200,13 +202,16 @@ noncomputable def vpathDiag : GDiag P where
 noncomputable def vreflDiag : E ⟶ vpathDiag p where
   app x := vrefl (p.app x)
   naturality {x y} h := by
-    show E.map h ⋙ vrefl (p.app y) = vrefl (p.app x) ⋙ vpathMap (E.map h) (B.map h) (p.naturality h).symm
+    change E.map h ⋙ vrefl (p.app y) =
+        vrefl (p.app x) ⋙ vpathMap (E.map h) (B.map h) (p.naturality h).symm
     refine CategoryTheory.Functor.ext (fun e => VPath.mk_eq _ _ ((E.map h).map_id e).symm _ _ _ _)
       (fun e e' u => ?_)
     apply VPath.hom_ext
-    · simp [VPath.eqToHom_s]
+    · simp only [comp_obj, Functor.comp_map, VPath.comp_s, vpathMap_obj_src, vpathMap_map_s,
+        VPath.eqToHom_s, eqToHom_naturality, eqToHom_refl, Category.id_comp]
       erw [VPath.eqToHom_s, eqToHom_refl, Category.id_comp]
-    · simp [VPath.eqToHom_t]
+    · simp only [comp_obj, Functor.comp_map, VPath.comp_t, vpathMap_obj_tgt, vpathMap_map_t,
+        VPath.eqToHom_t, eqToHom_naturality, eqToHom_refl, Category.id_comp]
       erw [VPath.eqToHom_t, eqToHom_refl, Category.id_comp]
 
 /-- The endpoints, a natural transformation to the substitution `E ×_B E`. -/

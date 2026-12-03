@@ -9,17 +9,17 @@ import BB.GroupoidSplitPi
 # Theorem 2.3 over the network: Reedy fibrations are split
 
 Over a well-founded poset (the poset of a network is finite), a type `p : E ⟶ B` of diagrams of
-groupoids is **Reedy** (`IsDReedy`) if at every point `x`, every arrow `f` of `B(x)` out of `p e` lifts
-to an arrow out of `e` that extends any given compatible family of lifts of the restrictions of `f` at
-the points `z < x`. This is the right lifting property of the matching map
+groupoids is **Reedy** (`IsDReedy`) if at every point `x`, every arrow `f` of `B(x)` out of `p e`
+lifts to an arrow out of `e` that extends any given compatible family of lifts of the restrictions
+of `f` at the points `z < x`. This is the right lifting property of the matching map
 `E(x) → B(x) ×_{M_x B} M_x E` against the arrows of groupoids, written elementwise.
 
-* `reedy_split`: a Reedy type that is levelwise an isofibration is **split**: the cleavages are built by
-  well-founded recursion, each one extending the lifts already chosen below.
+* `reedy_split`: a Reedy type that is levelwise an isofibration is **split**: the cleavages are
+  built by well-founded recursion, each one extending the lifts already chosen below.
 
-With `netML`, the type formers of Theorem 2.3 apply to all Reedy fibrations between diagrams of groupoids
-over the poset of a network: `Π` of Reedy types is a type (`reedy_pi_type`) and `J` exists with its
-strict computation rule (`reedy_J`).
+With `netML`, the type formers of Theorem 2.3 apply to all Reedy fibrations between diagrams of
+groupoids over the poset of a network: `Π` of Reedy types is a type (`reedy_pi_type`) and `J` exists
+with its strict computation rule (`reedy_J`).
 -/
 
 open CategoryTheory Functor Opposite
@@ -73,8 +73,8 @@ def LowCompat {x : P} (c : ∀ z, z < x → Cleavage (p.app (op z))) (e : E.obj 
 variable (hiso : IsDType p) (hp : IsDReedy p)
 
 open scoped Classical in
-/-- One step of the recursion: the identity over identities; otherwise a Reedy lift extending the lifts
-chosen below (when they are compatible, which `reedy_compat` shows is always the case). -/
+/-- One step of the recursion: the identity over identities; otherwise a Reedy lift extending the
+lifts chosen below (when they are compatible, which `reedy_compat` shows is always the case). -/
 noncomputable def stepLift {x : P} (c : ∀ z, z < x → Cleavage (p.app (op z))) (e : E.obj (op x))
     {b : B.obj (op x)} (f : (p.app (op x)).obj e ⟶ b) : NLift (p.app (op x)) e f :=
   if hf : ∃ he : (p.app (op x)).obj e = b, f = eqToHom he then
@@ -117,7 +117,8 @@ lemma reedyCl_eq (x : P) : reedyCl hiso hp x = stepCl hiso hp x (fun z _ => reed
   (wellFounded_lt (α := P)).fix_eq _ x
 
 /-- **The chosen lifts restrict to the chosen lifts**, strictly below. -/
-theorem reedy_compat (x : P) : ∀ (e : E.obj (op x)) {b : B.obj (op x)} (f : (p.app (op x)).obj e ⟶ b)
+theorem reedy_compat (x : P) :
+    ∀ (e : E.obj (op x)) {b : B.obj (op x)} (f : (p.app (op x)).obj e ⟶ b)
     (z : P) (hz : z < x),
     (E.res hz.le).obj ((reedyCl hiso hp x).lift e f).y =
         ((reedyCl hiso hp z).lift ((E.res hz.le).obj e) (resArr p hz.le f)).y ∧
@@ -140,19 +141,22 @@ theorem reedy_compat (x : P) : ∀ (e : E.obj (op x)) {b : B.obj (op x)} (f : (p
     exact ⟨fun z z' hz hz' => (key z z' hz hz').1, fun z z' hz hz' => (key z z' hz hz').2⟩
   intro z hz
   rw [reedyCl_eq hiso hp x]
-  show (E.res hz.le).obj (stepLift hiso hp _ e f).y = _ ∧ HEq ((E.res hz.le).map (stepLift hiso hp _ e f).κ) _
+  change (E.res hz.le).obj (stepLift hiso hp _ e f).y = _ ∧
+      HEq ((E.res hz.le).map (stepLift hiso hp _ e f).κ) _
   by_cases hf : ∃ he : (p.app (op x)).obj e = b, f = eqToHom he
   · obtain ⟨y0, κ0⟩ := stepLift_id hiso hp (fun z _ => reedyCl hiso hp z) e f hf
     obtain ⟨he, rfl⟩ := hf
     have hr : resArr p hz.le (eqToHom he) =
-        eqToHom ((Functor.congr_obj (res_nat p hz.le) e).trans (congrArg (B.res hz.le).obj he)) := by
+        eqToHom
+        ((Functor.congr_obj (res_nat p hz.le) e).trans (congrArg (B.res hz.le).obj he)) := by
       simp [resArr, eqToHom_map]
     have hy := (reedyCl hiso hp z).normal_y _ _ _ hr
     refine ⟨(congrArg (E.res hz.le).obj y0).trans hy.symm, ?_⟩
     exact (heq_map' (E.res hz.le) rfl y0 κ0).trans ((heq_of_eq ((E.res hz.le).map_id e)).trans
       ((reedyCl hiso hp z).normal_κ _ _ _ hr).symm)
   · rw [stepLift_reedy hiso hp _ e f hf hc]
-    exact Classical.choose_spec (hp x e f ⟨lowOf (fun z _ => reedyCl hiso hp z) e f, hc.1, hc.2⟩) z hz
+    exact Classical.choose_spec
+        (hp x e f ⟨lowOf (fun z _ => reedyCl hiso hp z) e f, hc.1, hc.2⟩) z hz
 
 /-- **Reedy types are split** (on a well-founded poset). -/
 noncomputable def reedySplit : DSplit p where
@@ -185,8 +189,10 @@ theorem reedy_pi_type {X : GDiag P} {q : X ⟶ E}
   dpiProj_isDType (reedySplit hiso hp) (reedySplit hqiso hq)
 
 omit hiso hp in
-/-- **`J` for Reedy types**: a section of any Reedy type over the identity type, with `J(d) ∘ r = d`. -/
-theorem reedy_J {X : GDiag P} {q : X ⟶ vpathDiag p} (hqiso : IsDType q) (hq : IsDReedy q) (d : E ⟶ X)
+/-- **`J` for Reedy types**: a section of any Reedy type over the identity type, with
+`J(d) ∘ r = d`. -/
+theorem reedy_J {X : GDiag P} {q : X ⟶ vpathDiag p} (hqiso : IsDType q)
+    (hq : IsDReedy q) (d : E ⟶ X)
     (hd : d ≫ q = vreflDiag p) :
     ∃ j : vpathDiag p ⟶ X, j ≫ q = 𝟙 _ ∧ vreflDiag p ≫ j = d :=
   ⟨dvJ (reedySplit hqiso hq) d hd, dvJ_section _ d hd, vreflDiag_dvJ _ d hd⟩

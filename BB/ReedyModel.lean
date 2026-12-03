@@ -78,9 +78,10 @@ def PartialExt (D : Finset P) : Prop :=
     ∀ x y (hx : x ∈ D) (hy : y ∈ D) (h : y ≤ x), v x hx ≫ res F h = res H' h ≫ v y hy
 
 include η u in
-theorem partialExt [DecidableEq P] (hJ : ∀ z, J (η.app z)) (hm : ∀ x, MatchingLift J F x)
+theorem partialExt (hJ : ∀ z, J (η.app z)) (hm : ∀ x, MatchingLift J F x)
     (n : ℕ) : ∀ D : Finset P, D.card = n → (∀ ⦃x y⦄, y ≤ x → x ∈ D → y ∈ D) →
       PartialExt η u D := by
+  classical
   induction n with
   | zero =>
     intro D hD _
@@ -248,13 +249,13 @@ lemma uapp_nat (hb : Compat F x b) (hsq : ∀ y hy, j ≫ b y hy = a ≫ res F h
       map3 j p q hpq ≫ uapp a b w q hq = uapp a b z p hp ≫ res F hwz
   | .out, _, _, _, _ => initial.hom_ext _ _
   | .here, .here, hp, hq, _ => by
-      show 𝟙 A ≫ (a ≫ res F _) = (a ≫ res F _) ≫ res F hwz
+      change 𝟙 A ≫ (a ≫ res F _) = (a ≫ res F _) ≫ res F hwz
       rw [Category.id_comp, Category.assoc, res_res]
   | .here, .below, hp, hq, _ => by
-      show j ≫ b w _ = (a ≫ res F _) ≫ res F hwz
+      change j ≫ b w _ = (a ≫ res F _) ≫ res F hwz
       rw [Category.assoc, res_res]; exact hsq _ _
   | .below, .below, hp, hq, _ => by
-      show 𝟙 B ≫ b w _ = b z _ ≫ res F hwz
+      change 𝟙 B ≫ b w _ = b z _ ≫ res F hwz
       rw [Category.id_comp]; exact (hb _ _ _ _ _).symm
   | .here, .out, _, _, h => False.elim h
   | .below, .out, _, _, h => False.elim h
@@ -267,7 +268,8 @@ noncomputable def testMap (hb : Compat F x b) (hsq : ∀ y hy, j ≫ b y hy = a 
   naturality _ _ f := uapp_nat hb hsq (leOfHom f.unop) _ _ rfl rfl _
 
 lemma fwd_here : ∀ (p : Pos) (hp : pos x x = p) (e : B = obj3 B B p)
-    (φ : obj3 B B p ⟶ F.obj (op x)), hom3 j (𝟙 B) p ≫ φ = uapp a b x p hp → j ≫ eqToHom e ≫ φ = a := by
+    (φ : obj3 B B p ⟶ F.obj (op x)),
+    hom3 j (𝟙 B) p ≫ φ = uapp a b x p hp → j ≫ eqToHom e ≫ φ = a := by
   intro p hp e φ h
   obtain rfl : p = .here := hp.symm.trans (pos_self x)
   have e1 : eqToHom e = 𝟙 B := rfl
@@ -313,8 +315,9 @@ variable {J : MorphismProperty M}
 
 /-- **Reedy characterization** (cone form): on a finite poset, `F` is fibrant for the levelwise-`J`
 maps iff every matching map lifts against `J`. -/
-theorem reedy [Fintype P] [HasInitial M] [J.ContainsIdentities] (F : Pᵒᵖ ⥤ M) :
+theorem reedy [Finite P] [HasInitial M] [J.ContainsIdentities] (F : Pᵒᵖ ⥤ M) :
     Fibrant J F ↔ ∀ x, MatchingLift J F x := by
+  have := Fintype.ofFinite P
   classical
   refine ⟨matchingLift_of_fibrant, fun hm H H' η hJ u => ?_⟩
   obtain ⟨v, hvext, hvnat⟩ := partialExt η u hJ hm _ Finset.univ rfl
@@ -400,7 +403,8 @@ def MultiLift (J : MorphismProperty M) (F : Pᵒᵖ ⥤ M) (x : P) (cov : Set P)
     (∀ c : cov, j ≫ b c = a ≫ res F (hc c c.2).le) →
     ∃ l : B ⟶ F.obj (op x), j ≫ l = a ∧ ∀ c : cov, l ≫ res F (hc c c.2).le = b c
 
-lemma res_congr' (F : Pᵒᵖ ⥤ M) {B : M} {cov : Set P} (t : ∀ c : cov, B ⟶ F.obj (op c.1)) {c c' : cov}
+lemma res_congr' (F : Pᵒᵖ ⥤ M) {B : M} {cov : Set P}
+    (t : ∀ c : cov, B ⟶ F.obj (op c.1)) {c c' : cov}
     (h : c = c') {y : P} (h₁ : y ≤ c) (h₂ : y ≤ c') : t c ≫ res F h₁ = t c' ≫ res F h₂ := by
   subst h; rfl
 
@@ -427,7 +431,7 @@ theorem multiLift_iff (F : Pᵒᵖ ⥤ M) {x : P} {cov : Set P} (hx : TreeAt x c
       (res_congr' F t (c' := c) (Subtype.ext (hcc c)) _ le_rfl).trans (by rw [res_refl,
         Category.comp_id])
     obtain ⟨l, hl₁, hl₂⟩ := h j hj a b hb (fun y hy => by
-      show j ≫ (t _ ≫ res F _) = _
+      change j ≫ (t _ ≫ res F _) = _
       rw [← Category.assoc, ht, Category.assoc, res_res])
     exact ⟨l, hl₁, fun c => (hl₂ c (hx.1 c c.2)).trans (hbc c)⟩
 
@@ -444,7 +448,8 @@ theorem multiLift_iff_rlp (F : Pᵒᵖ ⥤ M) {x : P} {cov : Set P} (hc : ∀ c 
     refine ⟨fun {a d} sq => ?_⟩
     obtain ⟨l, hl₁, hl₂⟩ := h j hj a (fun c => d ≫ Pi.π _ c) (fun c => by
       rw [← Category.assoc, ← sq.w, Category.assoc, toProd, Pi.lift_π])
-    exact ⟨⟨⟨l, hl₁, Pi.hom_ext _ _ fun c => by rw [Category.assoc, toProd, Pi.lift_π]; exact hl₂ c⟩⟩⟩
+    exact ⟨⟨⟨l, hl₁,
+        Pi.hom_ext _ _ fun c => by rw [Category.assoc, toProd, Pi.lift_π]; exact hl₂ c⟩⟩⟩
   · intro h A B j hj a t ht
     have sq : CommSq a j (toProd F hc) (Pi.lift t) := ⟨Pi.hom_ext _ _ fun c => by
       simp only [Category.assoc, toProd, Pi.lift_π]; exact (ht c).symm⟩
@@ -463,7 +468,7 @@ vertex is tree-like (the posets of DNNs): `F` is fibrant in the injective (left)
 map `F(x) → ∏_{c} F(c)` to the layers just below is a fibration of `M`. That is: fibrant at the
 minimal vertices, a fibration along each arrow with one lower neighbour, and a multi-fibration at
 each confluence. -/
-theorem thm_2_2_cor [Fintype P] [ModelCategory M] (F : Pᵒᵖ ⥤ M) (cov : P → Set P)
+theorem thm_2_2_cor [Finite P] [ModelCategory M] (F : Pᵒᵖ ⥤ M) (cov : P → Set P)
     (htree : ∀ x, TreeAt x (cov x)) :
     Fibrant (trivialCofibrations M) F ↔ ∀ x, Fibration (toProd F (htree x).1) := by
   rw [reedy]
@@ -472,7 +477,7 @@ theorem thm_2_2_cor [Fintype P] [ModelCategory M] (F : Pᵒᵖ ⥤ M) (cov : P �
 
 /-- **Reedy form for a model category**: on any finite poset, `F` is fibrant iff every matching map
 `F(x) → lim_{y<x} F(y)` is a fibration. -/
-theorem fibrant_iff_matching [Fintype P] [ModelCategory M] (F : Pᵒᵖ ⥤ M)
+theorem fibrant_iff_matching [Finite P] [ModelCategory M] (F : Pᵒᵖ ⥤ M)
     [∀ x, HasLimit (matchDiag F x)] :
     Fibrant (trivialCofibrations M) F ↔ ∀ x, Fibration (matchingMap F x) := by
   rw [reedy]

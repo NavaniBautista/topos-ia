@@ -6,21 +6,22 @@ Authors: Jorge Navani Bautista Serrano
 import BB.GroupoidDiagPi
 
 /-!
-# Theorem 2.3 over the poset of a network: split types and `J` (plan, phase 3, milestone M6, part 3)
+# Theorem 2.3 over the poset of a network: split types and `J`
 
-Over the poset, the constructions that *choose* lifts (`J`, and the transport that makes `Π_p q ⟶ B` a
-type) are natural only if the choices commute with the restrictions. The standard way to obtain strict
-models is to work with **split types**: types equipped with chosen lifts (a *cleavage*) that are
-normalized (identities over identities) and, over the poset, commute with the restriction functors.
+Over the poset, the constructions that *choose* lifts (`J`, and the transport that makes `Π_p q ⟶ B`
+a type) are natural only if the choices commute with the restrictions. The standard way to obtain
+strict models is to work with **split types**: types equipped with chosen lifts (a *cleavage*) that
+are normalized (identities over identities) and, over the poset, commute with the restriction
+functors.
 
 * `Cleavage q`: a normal cleavage of a functor between groupoids; every isofibration has one
-  (`IsIsofibration.cleavage`, the normalized lifts of `GroupoidId.lean`), and a functor with a cleavage
-  is an isofibration.
-* `vJC`: the eliminator `J` built from *any* normal cleavage, with the section property and the strict
-  computation rule.
+  (`IsIsofibration.cleavage`, the normalized lifts of `GroupoidId.lean`), and a functor with a
+  cleavage is an isofibration.
+* `vJC`: the eliminator `J` built from *any* normal cleavage, with the section property and the
+  strict computation rule.
 * `DSplit q`: over the poset, normal cleavages at every level commuting with the restrictions.
-* `dvJ`: for a split type `q` over the identity type of `p` and a term `d` over the reflexivity paths,
-  **`J` over the network**: a natural section of `q` with `J(d) ∘ r = d`.
+* `dvJ`: for a split type `q` over the identity type of `p` and a term `d` over the reflexivity
+  paths, **`J` over the network**: a natural section of `q` with `J(d) ∘ r = d`.
 -/
 
 open CategoryTheory Functor Opposite
@@ -35,11 +36,12 @@ section Cleavage
 
 variable {X E : Type w} [Groupoid.{w} X] [Groupoid.{w} E]
 
-/-- A **normal cleavage** of `q : X ⥤ E`: a chosen lift of every arrow out of every `q x`, which is the
-identity on the `eqToHom`s. -/
+/-- A **normal cleavage** of `q : X ⥤ E`: a chosen lift of every arrow out of every `q x`, which is
+the identity on the `eqToHom`s. -/
 structure Cleavage (q : X ⥤ E) where
   lift : ∀ (x : X) {e : E} (f : q.obj x ⟶ e), NLift q x f
-  normal_y : ∀ (x : X) {e : E} (f : q.obj x ⟶ e) (he : q.obj x = e), f = eqToHom he → (lift x f).y = x
+  normal_y : ∀ (x : X) {e : E} (f : q.obj x ⟶ e) (he : q.obj x = e),
+      f = eqToHom he → (lift x f).y = x
   normal_κ : ∀ (x : X) {e : E} (f : q.obj x ⟶ e) (he : q.obj x = e), f = eqToHom he →
     HEq (lift x f).κ (𝟙 x)
 
@@ -85,7 +87,7 @@ noncomputable def vJC : VPath p ⥤ X where
   map_comp {x y z} u v := by simp
 
 theorem vJC_isHomLift {x y : VPath p} (u : x ⟶ y) : q.IsHomLift u ((vJC c d hd).map u) := by
-  show q.IsHomLift u (inv (jLiftC c d hd x).κ ≫ d.map u.s ≫ (jLiftC c d hd y).κ)
+  change q.IsHomLift u (inv (jLiftC c d hd x).κ ≫ d.map u.s ≫ (jLiftC c d hd y).κ)
   have := (jLiftC c d hd x).lies
   have := (jLiftC c d hd y).lies
   have hc : q.map (d.map u.s) =
@@ -112,7 +114,8 @@ theorem vrefl_vJC : vrefl p ⋙ vJC c d hd = d := by
   have hobj : ∀ e, (vJC c d hd).obj ((vrefl p).obj e) = d.obj e := fun e =>
     c.normal_y _ _ (d_obj d hd e) (hf e)
   refine CategoryTheory.Functor.ext hobj (fun e e' f => ?_)
-  show inv (jLiftC c d hd ((vrefl p).obj e)).κ ≫ d.map f ≫ (jLiftC c d hd ((vrefl p).obj e')).κ = _
+  change inv (jLiftC c d hd ((vrefl p).obj e)).κ ≫ d.map f ≫
+      (jLiftC c d hd ((vrefl p).obj e')).κ = _
   rw [eqToHom_of_heq (hobj e).symm (jLiftC c d hd ((vrefl p).obj e)).κ
       (c.normal_κ _ _ (d_obj d hd e) (hf e)),
     eqToHom_of_heq (hobj e').symm (jLiftC c d hd ((vrefl p).obj e')).κ
@@ -126,7 +129,8 @@ end ElimC
 
 variable {P : Type w} [Preorder P]
 
-/-- A **split type** over the network: normal cleavages at every level, commuting with restriction. -/
+/-- A **split type** over the network: normal cleavages at every level, commuting with restriction.
+-/
 structure DSplit {E B : GDiag P} (p : E ⟶ B) where
   cl : ∀ x : P, Cleavage (p.app (op x))
   res_y : ∀ {x y : P} (h : y ≤ x) (e : E.obj (op x)) {b : B.obj (op x)}

@@ -72,7 +72,7 @@ noncomputable def pbNLift {p : E ⥤ B} {f : A ⥤ B} (c : Cleavage p) (x : Pb p
   refine ⟨⟨a', (c.lift x.e (eqToHom x.h.symm ≫ f.map α)).y, hc.symm⟩,
     ⟨α, (c.lift x.e (eqToHom x.h.symm ≫ f.map α)).κ, ?_⟩, ?_⟩
   · rw [IsHomLift.fac' p (eqToHom x.h.symm ≫ f.map α)]; simp
-  · exact IsHomLift.of_fac' _ _ _ rfl rfl (by show α = eqToHom rfl ≫ α ≫ eqToHom rfl; simp)
+  · exact IsHomLift.of_fac' _ _ _ rfl rfl (by change α = eqToHom rfl ≫ α ≫ eqToHom rfl; simp)
 
 /-- The pullback cleavage. -/
 noncomputable def Cleavage.pullback {p : E ⥤ B} {f : A ⥤ B} (c : Cleavage p) :
@@ -85,7 +85,8 @@ noncomputable def Cleavage.pullback {p : E ⥤ B} {f : A ⥤ B} (c : Cleavage p)
   normal_κ x a' α he hα := by
     subst hα he
     obtain ⟨a, e, h⟩ := x
-    exact pbHom_heq rfl (Pb.mk_eq rfl (c.normal_y e _ h.symm (by erw [f.map_id, Category.comp_id]; try rfl)) _ _) HEq.rfl
+    exact pbHom_heq rfl (Pb.mk_eq rfl
+        (c.normal_y e _ h.symm (by erw [f.map_id, Category.comp_id]; try rfl)) _ _) HEq.rfl
       (c.normal_κ e _ h.symm (by erw [f.map_id, Category.comp_id]; try rfl))
 
 end CleavagePb
@@ -117,14 +118,19 @@ noncomputable def vendCleavage (p : E ⥤ B) : Cleavage (vendpoints p) where
   normal_y x _ u he hu := by
     subst hu he
     obtain ⟨a, b, f, h, v⟩ := x
-    exact VPath.mk_eq _ _ (by simp; exact Category.comp_id _) _ _ _ _
+    refine VPath.mk_eq _ _ ?_ _ _ _ _
+    simp only [eqToHom_refl, Pb.id_fst, IsIso.inv_id, Pb.id_snd, Category.id_comp]
+    exact Category.comp_id _
   normal_κ x _ u he hu := by
     subst hu he
     obtain ⟨a, b, f, h, v⟩ := x
-    exact VPath.hom_heq rfl (VPath.mk_eq _ _ (by simp; exact Category.comp_id _) _ _ _ _) HEq.rfl HEq.rfl
+    refine VPath.hom_heq rfl (VPath.mk_eq _ _ ?_ _ _ _ _) HEq.rfl HEq.rfl
+    simp only [eqToHom_refl, Pb.id_fst, IsIso.inv_id, Pb.id_snd, Category.id_comp]
+    exact Category.comp_id _
 
 @[simp] lemma vendCleavage_y_path (p : E ⥤ B) (x : VPath p) {z : Pb p p}
-    (u : (vendpoints p).obj x ⟶ z) : ((vendCleavage p).lift x u).y.path = inv u.fst ≫ x.path ≫ u.snd :=
+    (u : (vendpoints p).obj x ⟶ z) :
+    ((vendCleavage p).lift x u).y.path = inv u.fst ≫ x.path ≫ u.snd :=
   rfl
 @[simp] lemma vendCleavage_κ_s (p : E ⥤ B) (x : VPath p) {z : Pb p p}
     (u : (vendpoints p).obj x ⟶ z) : ((vendCleavage p).lift x u).κ.s = u.fst := rfl
@@ -169,7 +175,8 @@ noncomputable def DSplit.comp {X E C : GDiag P} {p : X ⟶ E} {q : E ⟶ C} (sp 
 
 /-- The image of `f.map α` under restriction, up to `eqToHom`s. -/
 lemma pb_res_heq {E B A : GDiag P} (p : E ⟶ B) (f : A ⟶ B) {x y : P} (h : y ≤ x)
-    (z : Pb (p.app (op x)) (f.app (op x))) {a' : A.obj (op x)} (α : z.a ⟶ a') (z' : Pb (p.app (op y)) (f.app (op y)))
+    (z : Pb (p.app (op x)) (f.app (op x))) {a' : A.obj (op x)} (α : z.a ⟶ a')
+    (z' : Pb (p.app (op y)) (f.app (op y)))
     (hz : z'.a = (A.res h).obj z.a) :
     HEq (eqToHom z'.h.symm ≫ (f.app (op y)).map (eqToHom hz ≫ (A.res h).map α))
       ((B.res h).map (eqToHom z.h.symm ≫ (f.app (op x)).map α)) := by
@@ -184,11 +191,13 @@ noncomputable def DSplit.pullback {E B A : GDiag P} {p : E ⟶ B} (s : DSplit p)
   cl x := (s.cl x).pullback (f := f.app (op x))
   res_y h z _ α := by
     have k := s.res' h z.e (eqToHom z.h.symm ≫ (f.app _).map α) _ rfl
-      (Functor.congr_obj (res_nat f h) _).symm _ (pb_res_heq p f h z α (((pbDiag p f).res h).obj z) rfl)
+      (Functor.congr_obj (res_nat f h) _).symm _
+          (pb_res_heq p f h z α (((pbDiag p f).res h).obj z) rfl)
     exact Pb.mk_eq rfl k.1 _ _
   res_κ h z _ α := by
     have k := s.res' h z.e (eqToHom z.h.symm ≫ (f.app _).map α) _ rfl
-      (Functor.congr_obj (res_nat f h) _).symm _ (pb_res_heq p f h z α (((pbDiag p f).res h).obj z) rfl)
+      (Functor.congr_obj (res_nat f h) _).symm _
+          (pb_res_heq p f h z α (((pbDiag p f).res h).obj z) rfl)
     exact pbHom_heq rfl (Pb.mk_eq rfl k.1 _ _) (eqToHom_comp_heq _ _).symm k.2
 
 lemma eqToHom_comp_eq_self {C : Type*} [Category C] {a b : C} (h : a = a) (v : a ⟶ b) :
@@ -197,7 +206,8 @@ lemma eqToHom_comp_eq_self {C : Type*} [Category C] {a b : C} (h : a = a) (v : a
 /-- **Identity types are split**: the canonical cleavage of the endpoints commutes with restriction
 (on the nose: the lift is a conjugation, and functors preserve conjugations). -/
 noncomputable def vendpointsDiag_split {E B : GDiag P} (p : E ⟶ B) : DSplit (vendpointsDiag p) :=
-  have hy : ∀ {x y : P} (h : y ≤ x) (π : VPath (p.app (op x))) (z : Pb (p.app (op x)) (p.app (op x)))
+  have hy :
+      ∀ {x y : P} (h : y ≤ x) (π : VPath (p.app (op x))) (z : Pb (p.app (op x)) (p.app (op x)))
       (u : (vendpoints (p.app (op x))).obj π ⟶ z),
       ((vpathDiag p).res h).obj ((vendCleavage (p.app (op x))).lift π u).y =
         ((vendCleavage (p.app (op y))).lift (((vpathDiag p).res h).obj π)

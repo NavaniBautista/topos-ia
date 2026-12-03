@@ -10,15 +10,15 @@ import Mathlib
 
 * **Lemma 2.8** (`lemma_2_8`): a canonical trivial fibration of `Cat` (surjective on objects, full
   and faithful) is a Grothendieck fibration.
-* **Lemma 2.3** (`lemma_2_3`): for a (pre)fibration `p : 𝒳 → 𝒮`, the inverse image of the subterminal
-  objects (down-closed sets of objects, the frame `Ω` of the presheaf topos) commutes with the
-  Heyting implication. This is what "open morphism" means at the level of `Ω`
-  (Johnstone, *Elephant* C3.1). The hypothesis is needed: `lemma_2_3_needs_fibration`. Also
-  Frobenius reciprocity `p_!(S ∩ p*T) = p_!S ∩ T` (`frobenius_sieves`).
-* **Prop 2.2** (`prop_2_2`, `open_iff_frobenius`): for an inverse image `f*` between Heyting algebras
-  that preserves `∧` and has a left adjoint `f_!`, Frobenius reciprocity holds iff `f*` preserves `⇒`.
-  Then `f*` transports `∧`, `⇒`, `¬` (if `f* ⊥ = ⊥`) and `∃_{f}`: the propositional and existential
-  calculus of a layer can be read in a deeper layer.
+* **Lemma 2.3** (`lemma_2_3`): for a (pre)fibration `p : 𝒳 → 𝒮`, the inverse image of the
+  subterminal objects (down-closed sets of objects, the frame `Ω` of the presheaf topos) commutes
+  with the Heyting implication. This is what "open morphism" means at the level of `Ω` (Johnstone,
+  *Elephant* C3.1). The hypothesis is needed: `lemma_2_3_needs_fibration`. Also Frobenius
+  reciprocity `p_!(S ∩ p*T) = p_!S ∩ T` (`frobenius_sieves`).
+* **Prop 2.2** (`prop_2_2`, `open_iff_frobenius`): for an inverse image `f*` between Heyting
+  algebras that preserves `∧` and has a left adjoint `f_!`, Frobenius reciprocity holds iff `f*`
+  preserves `⇒`. Then `f*` transports `∧`, `⇒`, `¬` (if `f* ⊥ = ⊥`) and `∃_{f}`: the propositional
+  and existential calculus of a layer can be read in a deeper layer.
 * **Thm 2.3, Σ part** (`isFibered_comp`): geometric (Grothendieck) fibrations compose, so `Σ_f`
   preserves them.
 * **Thm 2.3, Π part** (`lift_factorization`, `lift_factorization_connected`): a fibration lifts
@@ -37,9 +37,9 @@ namespace Fibrations
 
 variable {𝒳 𝒮 : Type*} [Category 𝒳] [Category 𝒮]
 
-/-- **Lemma 2.8** (p. 41): a functor that is surjective on objects, full and faithful (a trivial fibration
-of the canonical model structure on `Cat`) is a Grothendieck fibration. Every morphism has a strongly
-cartesian lift: the unique preimage. -/
+/-- **Lemma 2.8** (p. 41): a functor that is surjective on objects, full and faithful (a trivial
+fibration of the canonical model structure on `Cat`) is a Grothendieck fibration. Every morphism has
+a strongly cartesian lift: the unique preimage. -/
 theorem lemma_2_8 (p : 𝒳 ⥤ 𝒮) [p.Full] [p.Faithful] (hp : ∀ R : 𝒮, ∃ b : 𝒳, p.obj b = R) :
     p.IsFibered := by
   refine Functor.IsFibered.of_exists_isStronglyCartesian fun a R f => ?_
@@ -148,7 +148,8 @@ adjoint). If `L` sends the trivial cofibrations `J` of `M` into the trivial cofi
 left (injective) structure, then every left fibration (`J'.rlp`) is a fibration of `M` at `x`
 (`J.rlp`). -/
 theorem prop_2_3 {M D : Type*} [Category M] [Category D] {L : M ⥤ D} {ev : D ⥤ M} (adj : L ⊣ ev)
-    {J : MorphismProperty M} {J' : MorphismProperty D} (hL : ∀ ⦃A B⦄ (j : A ⟶ B), J j → J' (L.map j))
+    {J : MorphismProperty M} {J' : MorphismProperty D}
+    (hL : ∀ ⦃A B⦄ (j : A ⟶ B), J j → J' (L.map j))
     {X Y : D} (φ : X ⟶ Y) (hφ : J'.rlp φ) : J.rlp (ev.map φ) := fun _ _ j hj =>
   (adj.hasLiftingProperty_iff j φ).1 (hφ _ (hL j hj))
 
@@ -164,8 +165,8 @@ theorem prop_2_3_dual {M D : Type*} [Category M] [Category D] {ev : D ⥤ M} {R 
 /-! ## Thm 2.3 (Σ part): geometric fibrations compose -/
 
 /-- **Thm 2.3, Σ part** (p. 42, following Arndt–Kapulkin): Grothendieck fibrations are stable under
-composition. So `Σ_f = f ∘ −`, the left adjoint of the pullback along a geometric fibration, preserves
-geometric fibrations. The Π part (Giraud's bi-adjunction) is not formalized. -/
+composition. So `Σ_f = f ∘ −`, the left adjoint of the pullback along a geometric fibration,
+preserves geometric fibrations. The Π part (Giraud's bi-adjunction) is not formalized. -/
 theorem isFibered_comp {𝒴 : Type*} [Category 𝒴] (p : 𝒳 ⥤ 𝒴) (q : 𝒴 ⥤ 𝒮) [p.IsFibered]
     [q.IsFibered] : (p ⋙ q).IsFibered := by
   refine Functor.IsFibered.of_exists_isStronglyCartesian fun a R f => ?_
@@ -199,10 +200,10 @@ theorem isFibered_comp {𝒴 : Type*} [Category 𝒴] (p : 𝒳 ⥤ 𝒴) (q : �
 
 /-! ## Thm 2.3 (Π part): fibrations lift factorizations (Conduché–Giraud) -/
 
-/-- **Thm 2.3, Π part, existence**: a Grothendieck fibration lifts factorizations. If `p(φ) = f ≫ g`,
-then `φ = χ ≫ ψ` with `χ` over `f` and `ψ` over `g`, where `ψ` is a strongly cartesian lift of `g`.
-This is the lifting condition of Giraud and Conduché that makes `p` exponentiable in `Cat`, i.e.
-gives the dependent product `Π_p` (right adjoint of pullback). -/
+/-- **Thm 2.3, Π part, existence**: a Grothendieck fibration lifts factorizations. If
+`p(φ) = f ≫ g`, then `φ = χ ≫ ψ` with `χ` over `f` and `ψ` over `g`, where `ψ` is a strongly
+cartesian lift of `g`. This is the lifting condition of Giraud and Conduché that makes `p`
+exponentiable in `Cat`, i.e. gives the dependent product `Π_p` (right adjoint of pullback). -/
 theorem lift_factorization (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {a c : 𝒳} (φ : a ⟶ c) {R : 𝒮}
     (f : p.obj a ⟶ R) (g : R ⟶ p.obj c) (h : p.map φ = f ≫ g) :
     ∃ (b : 𝒳) (χ : a ⟶ b) (ψ : b ⟶ c), χ ≫ ψ = φ ∧ p.IsHomLift f χ ∧ p.IsHomLift g ψ ∧

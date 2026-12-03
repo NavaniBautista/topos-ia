@@ -146,7 +146,7 @@ noncomputable def toTransportC : PiHom σ (σ.transportC cp cq β) where
     have := σ.cvert cp β v h₁ h₂
     have hv : (φ ≫ v) ≫ (σ.cψ cp β h₂).κ =
         (φ ≫ (σ.cψ cp β h₁).κ) ≫ (inv (σ.cψ cp β h₁).κ ≫ v ≫ (σ.cψ cp β h₂).κ) := by simp
-    show _ = _ ≫ inv (σ.cκ cp cq β h₁).κ ≫ _ ≫ _
+    change _ = _ ≫ inv (σ.cκ cp cq β h₁).κ ≫ _ ≫ _
     rw [σ.vmap_congr hv, σ.vcomp]
     simp
 
@@ -239,7 +239,8 @@ theorem transportC_id : σ.transportC cp cq (𝟙 σ.b) = σ := by
   have h₁ := IsHomLift.domain_eq p (𝟙 σ.b) v
   have h₂ := IsHomLift.codomain_eq p (𝟙 σ.b) v
   have := σ.cvert cp (𝟙 σ.b) v h₁ h₂
-  refine (heq_inv_comp_comp_of_heq_id _ _ ?_ ?_ (σ.cκ_one_κ cp cq h₁) (σ.cκ_one_κ cp cq h₂) _).trans ?_
+  refine (heq_inv_comp_comp_of_heq_id _ _ ?_ ?_ (σ.cκ_one_κ cp cq h₁)
+      (σ.cκ_one_κ cp cq h₂) _).trans ?_
   · exact (σ.cκ_one_y cp cq h₁).trans (σ.s_congr (σ.cψ_one_y cp h₁) _ _).symm
   · exact (σ.cκ_one_y cp cq h₂).trans (σ.s_congr (σ.cψ_one_y cp h₂) _ _).symm
   exact σ.vmap_heq (σ.cψ_one_y cp h₁) (σ.cψ_one_y cp h₂)
@@ -253,7 +254,8 @@ theorem toTransportC_id : HEq (σ.toTransportC cp cq (𝟙 σ.b)) (PiHom.id σ) 
   have := σ.cvert' cp (𝟙 σ.b) φ h'
   refine (heq_comp_of_heq_id _ ?_ (σ.cκ_one_κ cp cq h') _).trans ?_
   · exact (σ.cκ_one_y cp cq h').trans (σ.s_congr (σ.cψ_one_y cp h') _ _).symm
-  exact σ.vmap_heq rfl (σ.cψ_one_y cp h') (heq_comp_of_heq_id _ (σ.cψ_one_y cp h') (σ.cψ_one_κ cp h') φ)
+  exact σ.vmap_heq rfl (σ.cψ_one_y cp h')
+      (heq_comp_of_heq_id _ (σ.cψ_one_y cp h') (σ.cψ_one_κ cp h') φ)
 
 end PiObj
 
@@ -299,7 +301,8 @@ lemma cκ_res (hsc : ∀ (e : E.obj (op y)) he he', (X.res hz).obj (σy.s e he) 
     rfl _
     ((eqToHom_comp_heq _ _).trans (H.trans (heq_map_eqToHom_comp (E.res hz) _ _).symm))
 
-variable (hsc : ∀ (e : E.obj (op y)) he he', (X.res hz).obj (σy.s e he) = σz.s ((E.res hz).obj e) he')
+variable (hsc : ∀ (e : E.obj (op y)) he he',
+    (X.res hz).obj (σy.s e he) = σz.s ((E.res hz).obj e) he')
   (hvc : ∀ {e e' : E.obj (op y)} (u : e ⟶ e') (hu : (p.app (op y)).IsHomLift (𝟙 σy.b) u)
     (hu' : (p.app (op z)).IsHomLift (𝟙 σz.b) ((E.res hz).map u)),
     HEq ((X.res hz).map (σy.vm u hu)) (σz.vm ((E.res hz).map u) hu'))
@@ -321,9 +324,11 @@ lemma transportC_vc {e₁ e₂ : E.obj (op y)} (u : e₁ ⟶ e₂)
   have kκ₂ := cκ_res sp sq hz σy σz hbc βy βz hb hβ hsc e₂ h₂
   have hW := σy.cvert (sp.cl y) βy u h₁ h₂
   have hW' := vert_res p hz hbc _ hW
-  have eq₁ := (hsc _ (σy.cψ_src (sp.cl y) βy h₁) ((fib_res p hz (σy.cψ_src (sp.cl y) βy h₁)).trans hbc)).trans
+  have eq₁ := (hsc _ (σy.cψ_src (sp.cl y) βy h₁)
+      ((fib_res p hz (σy.cψ_src (sp.cl y) βy h₁)).trans hbc)).trans
     (σz.s_congr kψ₁.1 _ (σz.cψ_src (sp.cl z) βz ((fib_res p hz h₁).trans hb)))
-  have eq₂ := (hsc _ (σy.cψ_src (sp.cl y) βy h₂) ((fib_res p hz (σy.cψ_src (sp.cl y) βy h₂)).trans hbc)).trans
+  have eq₂ := (hsc _ (σy.cψ_src (sp.cl y) βy h₂)
+      ((fib_res p hz (σy.cψ_src (sp.cl y) βy h₂)).trans hbc)).trans
     (σz.s_congr kψ₂.1 _ (σz.cψ_src (sp.cl z) βz ((fib_res p hz h₂).trans hb)))
   have HW : HEq ((E.res hz).map (inv (σy.cψ (sp.cl y) βy h₁).κ ≫ u ≫ (σy.cψ (sp.cl y) βy h₂).κ))
       (inv (σz.cψ (sp.cl z) βz ((fib_res p hz h₁).trans hb)).κ ≫ (E.res hz).map u ≫
@@ -351,7 +356,8 @@ lemma toTransportC_θc {e e' : E.obj (op y)} (φ : e ⟶ e') (hφ : (p.app (op y
   have hW := σy.cvert' (sp.cl y) βy φ h'
   have hW' := vert_res p hz hbc _ hW
   have eq₀ := hsc e h₀ ((fib_res p hz h₀).trans hbc)
-  have eq₁ := (hsc _ (σy.cψ_src (sp.cl y) βy h') ((fib_res p hz (σy.cψ_src (sp.cl y) βy h')).trans hbc)).trans
+  have eq₁ := (hsc _ (σy.cψ_src (sp.cl y) βy h')
+      ((fib_res p hz (σy.cψ_src (sp.cl y) βy h')).trans hbc)).trans
     (σz.s_congr kψ.1 _ (σz.cψ_src (sp.cl z) βz ((fib_res p hz h').trans hb)))
   have HW : HEq ((E.res hz).map (φ ≫ (σy.cψ (sp.cl y) βy h').κ))
       ((E.res hz).map φ ≫ (σz.cψ (sp.cl z) βz ((fib_res p hz h').trans hb)).κ) :=
@@ -442,7 +448,7 @@ lemma dLift_isHomLift {x : P} (σ : DPiObj p q x) {b' : B.obj (op x)}
     (β : (σ.σ x le_rfl).b ⟶ b') :
     ((dpiProj p q).app (op x)).IsHomLift β (dLiftHom sp sq σ β) := by
   refine IsHomLift.of_fac' _ _ _ rfl (Functor.congr_obj (B.res_refl x) b') ?_
-  show dβ σ β x le_rfl = _
+  change dβ σ β x le_rfl = _
   have h := Functor.congr_hom (B.res_refl x) β
   rw [dβ, h]
   simp only [Functor.id_map, eqToHom_trans_assoc]
