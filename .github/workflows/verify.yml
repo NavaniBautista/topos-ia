@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Jorge Navani Bautista Serrano.
+# Released under the GNU GPL, version 3 or later, as described in the file LICENSE.
+#
+# Continuous integration: the whole verification of `scripts/verify.sh` (task S3.6 of
+# PLAN_SEMINARIO.md). It runs only once the repository is on GitHub; publishing is the author's
+# decision (D4). Not yet exercised on GitHub's runners: the first push is its first run.
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      mutation:
+        description: "Also run the mutation tests (V6; about two hours)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (the toolchain comes from lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the compiled Mathlib (cache)
+        run: lake exe cache get
+
+      - name: Verify (build with linters, axioms, leanchecker, frozen statements, lint, witnesses, oracle)
+        run: bash scripts/verify.sh
+        env:
+          MUTATION: ${{ inputs.mutation && '1' || '0' }}
