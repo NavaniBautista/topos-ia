@@ -23,20 +23,24 @@ hardness `p > 0`,
   `a ∪ᵖ b = −(1/p) log (e^{−pa} + e^{−pb})`  (disjunction, a smoothed **min**),
 
 and negation is `−` (Def 3.5). The Boolean semantics (Def 3.6) reads an atom `y` as true iff `y ≤
-0`. We work with finite (real) truth values, on the fragment `¬, ∧, ∨` of their Def 3.3.
+0`, and `¬φ` as true iff `⟦φ⟧_∞ ≥ 0`: at `0` a formula and its negation are both true (the paper's
+convention). We work with finite (real) truth values, on the fragment `¬, ∧, ∨` of their Def 3.3.
 
 * `max_le_capP`, `capP_le_max_add`: `max a b ≤ a ∩ᵖ b ≤ max a b + log 2 / p`; dually for `∪ᵖ` and
   `min`.
 * `soundness` (**Flinkow Thm 3.7**, on this fragment): `⟦φ⟧_B ↔ ⟦φ⟧_∞ ≤ 0`, where `⟦·⟧_∞` uses
   `max/min`.
-* `approx` (**new, with explicit rate**): `|⟦φ⟧_p − ⟦φ⟧_∞| ≤ c(φ) · log 2 / p`, where `c(φ)` is the
+* `approx`: `|⟦φ⟧_p − ⟦φ⟧_∞| ≤ c(φ) · log 2 / p`, where `c(φ)` is the
   number of binary connectives. Hence `⟦φ⟧_p → ⟦φ⟧_∞` as `p → ∞` (`tendsto`), and a strictly true
   formula (`⟦φ⟧_∞ < 0`) is strictly true at every hardness `p > c(φ) log 2 / |⟦φ⟧_∞|`
   (`eventually_true`).
 
 The paper states the limit (its Table 1 and §3, and Capucci et al. Thm 4.8 for provability). The
-rate is our addition. Its proof: `∩ᵖ` is within `log 2 / p` of `max`, and `max` is 1-Lipschitz for
-the sup norm (`abs_max_sub_max_le_max`), so the errors add up along the formula.
+rate is not new: it follows from the textbook bound `max ≤ LSE ≤ max + log n / p` for the
+log-sum-exp of `n` terms, because `∩ᵖ` is within `log 2 / p` of `max` and `max` is 1-Lipschitz for
+the sup norm (`abs_max_sub_max_le_max`), so the errors add up along the formula. Nor is it sharp:
+`∩ᵖ` is associative, so a conjunction of `k` atoms is the log-sum-exp of the `k` atoms, within
+`log k / p` of their max, while `approx` gives `(k − 1) log 2 / p`.
 -/
 
 open Real

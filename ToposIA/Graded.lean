@@ -11,16 +11,18 @@ import Mathlib.Tactic.Linarith.Lemmas
 import Mathlib.Tactic.Ring.Basic
 
 /-!
-# Belfiore–Bennequin, Lemma 3.2 with graded truth (Appendix A with `Ω = [0,1]`)
+# BB's Lemma 3.2, the negation step, with graded truth (Appendix A with `Ω = [0,1]`)
 
+Belfiore–Bennequin's Lemma 3.2 (p. 52) says that the sets of theories excluding a proposition form a
+presheaf. The key step of its proof is that pushing forward commutes with negation, `π★¬P = ¬π★P`.
 In the model of Lemma 2.4 (`λ = f(−)`, `τ' = f⁻¹(−)` for the map `f : X' → X` from samples to
-states), Lemma 3.2 for a proposition `P'` ("`λ¬P'` excludes `λP'`") fails as soon as one state
-contains samples of `P'` and of `¬P'`. Here:
+states) the step for a proposition `P'` reads "`λ¬P'` excludes `λP'`", and it holds exactly when no
+state contains samples of both `P'` and `¬P'`. Here:
 
-* **the crisp criterion** (`lemma_3_2_iff`): Lemma 3.2 holds for `P'` iff no state is **mixed**, iff
-  `P'` is saturated (`f⁻¹(f P') = P'`);
+* **the crisp criterion** (`neg_step_iff`): the negation step holds for `P'` iff no state is
+  **mixed**, iff `P'` is saturated (`f⁻¹(f P') = P'`);
 * **the graded defect** `δ(P') = Σ_{x : f x mixed} w x` for a finite weighted sample, and the graded
-  truth `1 − δ/μ ∈ [0,1]` of Lemma 3.2. Then: `δ = 0` iff Lemma 3.2 holds (full support,
+  truth `1 − δ/μ ∈ [0,1]` of the negation step. Then: `δ = 0` iff the step holds (full support,
   `defect_eq_zero_iff`); `δ(¬P') = δ(P')` (`defect_compl`); `δ(P' ∪ Q') ≤ δ(P') + δ(Q')`
   (`defect_union_le`); and coarsening the states can only increase it (`defect_le_comp`): a
   data-processing inequality, so along a map of state spaces decidedness can only be lost. Injective
@@ -38,9 +40,9 @@ variable {X' X Y : Type*} (f : X' → X)
 /-- The states containing samples of `P'` and of `¬P'`. -/
 def mixed (P' : Set X') : Set X := f '' P' ∩ f '' P'ᶜ
 
-/-- **Lemma 3.2 in the model, crisp form**: `λ¬P'` excludes `λP'` iff no state is mixed, iff `P'` is
-saturated. -/
-theorem lemma_3_2_iff (P' : Set X') :
+/-- **The negation step in the model, crisp form**: `λ¬P'` excludes `λP'` iff no state is mixed, iff
+`P'` is saturated. -/
+theorem neg_step_iff (P' : Set X') :
     (f '' P'ᶜ ⊆ (f '' P')ᶜ ↔ mixed f P' = ∅) ∧ (mixed f P' = ∅ ↔ f ⁻¹' (f '' P') = P') := by
   constructor
   · simp only [mixed, Set.eq_empty_iff_forall_notMem, Set.mem_inter_iff, Set.subset_def,
@@ -69,14 +71,15 @@ lemma mixed_comp (g : X → Y) (P' : Set X') : g '' mixed f P' ⊆ mixed (g ∘ 
   exact ⟨⟨a, ha, rfl⟩, ⟨b, hb, by simp [hbs]⟩⟩
 
 lemma mixed_injective (hf : Function.Injective f) (P' : Set X') : mixed f P' = ∅ :=
-  ((lemma_3_2_iff f P').2).2 (Set.preimage_image_eq P' hf)
+  ((neg_step_iff f P').2).2 (Set.preimage_image_eq P' hf)
 
 /-! ## The graded defect -/
 
 variable [Fintype X'] (w : X' → ℝ)
 
 open scoped Classical in
-/-- **The graded defect** of Lemma 3.2 for `P'`: the mass of the samples lying in a mixed state. -/
+/-- **The graded defect** of the negation step for `P'`: the mass of the samples lying in a mixed
+state. -/
 noncomputable def defect (P' : Set X') : ℝ := ∑ x ∈ univ.filter (fun x => f x ∈ mixed f P'), w x
 
 /-- The total mass. -/
@@ -122,11 +125,11 @@ theorem defect_le_comp (hw : ∀ x, 0 ≤ w x) (g : X → Y) (P' : Set X') :
   simp only [mem_filter, mem_univ, true_and] at hx ⊢
   exact mixed_comp f g P' ⟨f x, hx, rfl⟩
 
-/-- **The defect vanishes iff Lemma 3.2 holds** (weights of full support). -/
+/-- **The defect vanishes iff the negation step holds** (weights of full support). -/
 theorem defect_eq_zero_iff (hw : ∀ x, 0 < w x) (P' : Set X') :
     defect f w P' = 0 ↔ f '' P'ᶜ ⊆ (f '' P')ᶜ := by
   classical
-  rw [(lemma_3_2_iff f P').1, defect, sum_eq_zero_iff_of_nonneg fun x _ => (hw x).le]
+  rw [(neg_step_iff f P').1, defect, sum_eq_zero_iff_of_nonneg fun x _ => (hw x).le]
   constructor
   · intro h
     refine Set.eq_empty_iff_forall_notMem.2 fun s hs => ?_
@@ -140,7 +143,7 @@ theorem defect_injective (hf : Function.Injective f) (P' : Set X') : defect f w 
   classical
   simp [defect, mixed_injective f hf]
 
-/-- **The graded truth** of Lemma 3.2 for `P'`, in `Ω = [0,1]`. -/
+/-- **The graded truth** of the negation step for `P'`, in `Ω = [0,1]`. -/
 noncomputable def truth (P' : Set X') : ℝ := 1 - defect f w P' / mass w
 
 /-- The graded truth lies in `[0,1]` (also for zero total mass, where it is `1`). -/
@@ -150,7 +153,7 @@ theorem truth_mem (hw : ∀ x, 0 ≤ w x) (P' : Set X') : truth f P' (w := w) �
   exact ⟨sub_nonneg.2 (div_le_one_of_le₀ h1 (h0.trans h1)),
     sub_le_self _ (div_nonneg h0 (h0.trans h1))⟩
 
-/-- Graded truth `1` is exactly Lemma 3.2 (weights of full support). -/
+/-- Graded truth `1` is exactly the negation step (weights of full support). -/
 theorem truth_eq_one_iff (hw : ∀ x, 0 < w x) (P' : Set X') :
     truth f P' (w := w) = 1 ↔ f '' P'ᶜ ⊆ (f '' P')ᶜ := by
   rw [← defect_eq_zero_iff f hw, truth, sub_eq_self, div_eq_zero_iff]

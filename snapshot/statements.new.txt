@@ -208,6 +208,9 @@ theorem DoubleNeg.exists_isMin_le : ∀ {α : Type u_1} [inst : PartialOrder α]
 theorem DoubleNeg.mem_compl_compl_iff : ∀ {α : Type u_1} [inst : PartialOrder α] [WellFoundedLT α] (U : LowerSet α) (x : α), x ∈ Uᶜᶜ ↔ ∀ m ≤ x, IsMin m → m ∈ U
 theorem DoubleNeg.mem_compl_compl_iff' : ∀ {α : Type u_1} [inst : PartialOrder α] (U : LowerSet α) (x : α), x ∈ Uᶜᶜ ↔ ∀ y ≤ x, ∃ z ≤ y, z ∈ U
 theorem DoubleNeg.mem_compl_iff : ∀ {α : Type u_1} [inst : PartialOrder α] (U : LowerSet α) (x : α), x ∈ Uᶜ ↔ ∀ y ≤ x, y ∉ U
+theorem DoubleNeg.mem_sup_compl_iff : ∀ {α : Type u_1} [inst : PartialOrder α] (U : LowerSet α) (y : α), y ∈ U ⊔ Uᶜ ↔ y ∈ U ∨ ∀ x ≤ y, x ∉ U
+theorem DoubleNeg.notMem_sup_compl : ∀ {α : Type u_1} [inst : PartialOrder α] {U : LowerSet α} {x y : α}, x ≤ y → x ∈ U → y ∉ U → y ∉ U ⊔ Uᶜ
+theorem DoubleNeg.notMem_sup_compl_Iic : ∀ {α : Type u_1} [inst : PartialOrder α] {x y : α}, x < y → y ∉ LowerSet.Iic x ⊔ (LowerSet.Iic x)ᶜ
 theorem Entropy.H.congr_simp : ∀ {Ω : Type u_1} {α : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype α] {inst_2 : DecidableEq α}   [inst_3 : DecidableEq α] (p p_1 : Ω → ℝ), p = p_1 → ∀ (X X_1 : Ω → α), X = X_1 → Entropy.H p X = Entropy.H p_1 X_1
 theorem Entropy.H_const : ∀ {Ω : Type u_1} {α : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype α] [inst_2 : DecidableEq α] {p : Ω → ℝ},   ∑ ω, p ω = 1 → ∀ (c : α), (Entropy.H p fun x => c) = 0
 theorem Entropy.H_nonneg : ∀ {Ω : Type u_1} {α : Type u_2} [inst : Fintype Ω] [inst_1 : Fintype α] [inst_2 : DecidableEq α] {p : Ω → ℝ},   (∀ (ω : Ω), 0 ≤ p ω) → ∑ ω, p ω = 1 → ∀ (X : Ω → α), 0 ≤ Entropy.H p X
@@ -242,11 +245,11 @@ theorem Graded.defect_le_comp : ∀ {X' : Type u_1} {X : Type u_2} {Y : Type u_3
 theorem Graded.defect_le_mass : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) [inst : Fintype X'] {w : X' → ℝ},   (∀ (x : X'), 0 ≤ w x) → ∀ (P' : Set X'), Graded.defect f w P' ≤ Graded.mass w
 theorem Graded.defect_nonneg : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) [inst : Fintype X'] {w : X' → ℝ},   (∀ (x : X'), 0 ≤ w x) → ∀ (P' : Set X'), 0 ≤ Graded.defect f w P'
 theorem Graded.defect_union_le : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) [inst : Fintype X'] {w : X' → ℝ},   (∀ (x : X'), 0 ≤ w x) → ∀ (P' Q' : Set X'), Graded.defect f w (P' ∪ Q') ≤ Graded.defect f w P' + Graded.defect f w Q'
-theorem Graded.lemma_3_2_iff : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) (P' : Set X'),   (f '' P'ᶜ ⊆ (f '' P')ᶜ ↔ Graded.mixed f P' = ∅) ∧ (Graded.mixed f P' = ∅ ↔ f ⁻¹' f '' P' = P')
 theorem Graded.mixed_comp : ∀ {X' : Type u_1} {X : Type u_2} {Y : Type u_3} (f : X' → X) (g : X → Y) (P' : Set X'),   g '' Graded.mixed f P' ⊆ Graded.mixed (g ∘ f) P'
 theorem Graded.mixed_compl : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) (P' : Set X'), Graded.mixed f P'ᶜ = Graded.mixed f P'
 theorem Graded.mixed_injective : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X), Function.Injective f → ∀ (P' : Set X'), Graded.mixed f P' = ∅
 theorem Graded.mixed_union : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) (P' Q' : Set X'),   Graded.mixed f (P' ∪ Q') ⊆ Graded.mixed f P' ∪ Graded.mixed f Q'
+theorem Graded.neg_step_iff : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) (P' : Set X'),   (f '' P'ᶜ ⊆ (f '' P')ᶜ ↔ Graded.mixed f P' = ∅) ∧ (Graded.mixed f P' = ∅ ↔ f ⁻¹' f '' P' = P')
 theorem Graded.truth_eq_one_iff : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) [inst : Fintype X'] {w : X' → ℝ},   (∀ (x : X'), 0 < w x) → ∀ (P' : Set X'), Graded.truth f P' = 1 ↔ f '' P'ᶜ ⊆ (f '' P')ᶜ
 theorem Graded.truth_mem : ∀ {X' : Type u_1} {X : Type u_2} (f : X' → X) [inst : Fintype X'] {w : X' → ℝ},   (∀ (x : X'), 0 ≤ w x) → ∀ (P' : Set X'), Graded.truth f P' ∈ Set.Icc 0 1
 theorem Invariance.finrank_invWeights : ∀ (G : Type u_1) [inst : Group G] (X : Type u_2) [inst_1 : MulAction G X] (Y : Type u_3) [inst_2 : MulAction G Y]   {K : Type u_5} [inst_3 : Field K] [Finite X] [Finite Y],   Module.finrank K ↥Invariance.invWeights = Nat.card (MulAction.orbitRel.Quotient G (Y × X))
@@ -359,16 +362,16 @@ theorem Γ.XorNet.Hs_label : ∀ (q : Bool × Bool → ℝ), VigneauxSite.Hs q (
 theorem Γ.XorNet.avg_xor_data : (Entropy.avg Γ.XorNet.unif (fun ω => ω.1 ^^ ω.2) fun q => Entropy.H q fun ω => ω.1) = Real.log 2
 theorem Γ.XorNet.conv_two : Γ.Conv 2
 theorem Γ.XorNet.decided_data : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.P
-theorem Γ.XorNet.decided_tang : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P
+theorem Γ.XorNet.decided_tang : ∀ (Q : Set (Bool × Bool)), Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Q
 theorem Γ.XorNet.entropy_P : VigneauxSite.Hs Γ.XorNet.unif (Γ.labelOf Γ.XorNet.P) = Real.log 2
 theorem Γ.XorNet.excluded_middle_fails : Γ.tang Γ.XorNet.conv_two ∉   Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ⊔     (Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P)ᶜ
 theorem Γ.XorNet.excluded_middle_ne_top : Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P ⊔     (Γ.undecided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε Γ.XorNet.P)ᶜ ≠   ⊤
-theorem Γ.XorNet.information_lost_and_recovered : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0 ∧     Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two))           (Γ.labelOf Γ.XorNet.P) =         Real.log 2 ∧       0 < Real.log 2
 theorem Γ.XorNet.isLaw_unif : VigneauxSite.IsLaw Γ.XorNet.unif
 theorem Γ.XorNet.label_iff : ∀ (ω ω' : Bool × Bool), ⟦ω'⟧ = ⟦ω⟧ ↔ ω'.1 = ω.1
 theorem Γ.XorNet.le_one : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 1 → b = 1
 theorem Γ.XorNet.le_two : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → b = 2
 theorem Γ.XorNet.le_zero : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 0 → b = 0 ∨ b = 3
+theorem Γ.XorNet.merge_destroys_information : Γ.lpt 2 ≤ Γ.tang Γ.XorNet.conv_two ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =       Real.log 2 ∧     Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two))           (Γ.labelOf Γ.XorNet.P) =         Real.log 2 ∧       Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0 ∧         0 < Real.log 2
 theorem Γ.XorNet.mutualInfo_data_tang : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) =     Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two))       (Γ.labelOf Γ.XorNet.P) =     Real.log 2
 theorem Γ.XorNet.mutualInfo_xor : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0
 theorem Γ.XorNet.nonvacuous : Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 0) Γ.XorNet.P ∧   ¬Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.lpt 2) Γ.XorNet.P ∧     Γ.Decided Γ.XorNet.f (fun x => ()) Γ.XorNet.ε (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P
@@ -394,9 +397,9 @@ theorem Γ.cov_top : ∀ {G : Γ} (U : G.Fork), Γ.Cov U ⊤
 theorem Γ.cycle : ∀ {G : Γ} {a b : G.V}, G.adj a b → Relation.ReflTransGen G.adj b a → False
 theorem Γ.decided_compl : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) {y : G.X} {P : Set Ω}, Γ.Decided f w ε y P → Γ.Decided f w ε y Pᶜ
 theorem Γ.decided_iff_le_label : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω),   Γ.Decided f w ε y P ↔ Γ.states f w ε y ≤ Γ.labelOf P
-theorem Γ.decided_iff_lemma_3_2 : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω),   Γ.Decided f w ε y P ↔ Γ.obs f w ε y '' Pᶜ ⊆ (Γ.obs f w ε y '' P)ᶜ
 theorem Γ.decided_iff_mixing : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω),   Γ.Decided f w ε y P ↔ ∀ (c : Γ.St f w ε y), Γ.mixing f w ε y P c ≤ 0
 theorem Γ.decided_iff_mutualInfo : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) {p : Ω → ℝ},   VigneauxSite.IsLaw p →     (∀ (ω : Ω), 0 < p ω) →       ∀ (y : G.X) (P : Set Ω),         Γ.Decided f w ε y P ↔ Γ.mutualInfo p (Γ.states f w ε y) (Γ.labelOf P) = VigneauxSite.Hs p (Γ.labelOf P)
+theorem Γ.decided_iff_neg_step : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω),   Γ.Decided f w ε y P ↔ Γ.obs f w ε y '' Pᶜ ⊆ (Γ.obs f w ε y '' P)ᶜ
 theorem Γ.decided_iff_saturated : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω),   Γ.Decided f w ε y P ↔ Γ.obs f w ε y ⁻¹' Γ.obs f w ε y '' P = P
 theorem Γ.decided_iff_semB : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω)   (i : Fin (Fintype.card (Γ.St f w ε y))),   Γ.Decided f w ε y P ↔ QLL.semB (Γ.atoms f w ε y P) (Γ.decidedFormula f w ε y i)
 theorem Γ.decided_iff_semInf : ∀ {G : Γ} {E W : G.V → Type} (f : (b : G.V) → W b → ((b' : { b' // G.adj b' b }) → E ↑b') → E b) (w : (b : G.V) → W b)   {Ω : Type u_1} [inst : Fintype Ω] (ε : Ω → (b : G.V) → Γ.Input b → E b) (y : G.X) (P : Set Ω)   (i : Fin (Fintype.card (Γ.St f w ε y))),   Γ.Decided f w ε y P ↔ QLL.semInf (Γ.atoms f w ε y P) (Γ.decidedFormula f w ε y i) ≤ 0

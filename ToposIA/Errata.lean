@@ -6,7 +6,7 @@ Authors: Jorge Navani Bautista Serrano
 import ToposIA.Site
 
 /-!
-# Errata of Belfiore–Bennequin §1
+# Errata of Belfiore–Bennequin §1: imprecisions, and the reading that fixes them
 
 On the residual block `res` of `ToposIA.Site` (`0 → 1 → 2 → 3` with the skip connection `1 → 3`;
 layer `3` is convergent, with tips `1` and `2`):

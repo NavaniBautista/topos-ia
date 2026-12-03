@@ -85,7 +85,7 @@ de un solo uso).
 *Corrección:*
 * reescribir el relato como "disponible antes de la fusión, destruido por ella";
 * añadir el teorema honesto (la tang de `xn` decide todo);
-* renombrar `information_lost_and_recovered`.
+* renombrar information_lost_and_recovered.
 
 **H-03 (MAYOR) El tercero excluido falla por el poset, no por los datos.** En el topos de pregavillas de cualquier
 poset con `x < y`, el abierto `U = ↓x` no cumple `U ∨ ¬U` en `y` (sonda 3, sin datos). `excluded_middle_fails` es
@@ -227,7 +227,7 @@ advertirlo, y la corrección de H-09 lo evita.
 
 **H-16 (MAYOR) Lo que aquí se llama "Lema 3.2" no es el Lema 3.2 de BB.**
 * El Lema 3.2 de BB (p. 52) dice que los conjuntos Θ de teorías que excluyen `P` forman una pregavilla sobre Ã.
-* Lo que formalizan `lemma_3_2_iff` y `decided_iff_lemma_3_2` es el **paso clave de su prueba**, `π★¬P = ¬π★P`,
+* Lo que formalizan lemma_3_2_iff y decided_iff_lemma_3_2 (hoy `Graded.neg_step_iff` y `decided_iff_neg_step`) es el **paso clave de su prueba**, `π★¬P = ¬π★P`,
   leído en el modelo de imagen y preimagen.
 * Escribir que "el Lema 3.2 falla" (`ToposIA/Graded.lean:20-23`) es injusto con el artículo.
 

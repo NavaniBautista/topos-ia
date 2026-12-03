@@ -12,13 +12,15 @@ import Mathlib.Tactic.Linarith
 # The logic of a network on data
 
 A proposition about the data is a set of samples `P : Set Ω`. A point `y` of the site **decides**
-`P` when no state of `y` contains samples of `P` and of its negation (`Decided`). This is
-Belfiore–Bennequin's Lemma 3.2 read in the network: the image of `¬P` excludes the image of `P`
-(`decided_iff_lemma_3_2`).
+`P` when no state of `y` contains samples of `P` and of its negation (`Decided`). In probabilistic
+terms, `P` is **measurable** for the partition of the samples into states of `y`
+(`decided_iff_saturated`); "decide" has nothing to do with computability here. It is also the
+negation step `π★¬P = ¬π★P` of the proof of Belfiore–Bennequin's Lemma 3.2, read in the network: the
+image of `¬P` excludes the image of `P` (`decided_iff_neg_step`).
 
 Main results.
 
-* `decided_iff_saturated`, `decided_iff_lemma_3_2`: three equivalent readings of "the layer knows
+* `decided_iff_saturated`, `decided_iff_neg_step`: three equivalent readings of "the layer knows
   `P`";
 * `decided_mono`: decided propositions propagate **up** the site: if `x ≤ y` decides `P`, so does
   `y`;
@@ -27,11 +29,12 @@ Main results.
 * `decided_of_coarsening`: states obtained by clustering what a point sees can only decide less;
 * `decided_compl`, `decided_union`, `decided_inter`, `decided_univ`: at each point the decided
   propositions form a Boolean algebra (the truth of a layer is classical on what it decides);
-* `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of Lemma 3.2 can only grow up the
-  site;
+* `defect_antitone`, `truth_monotone`: the graded truth `1 − δ/μ` of the negation step can only grow
+  up the site;
 * `classicalShadow`: the truth values of the topos `Sh(X)` (lower sets) are intuitionistic; their
   regular part is the Boolean algebra of subsets of the minimal points, which are the outputs and
-  the tips (Thm 1.2).
+  the tips (Thm 1.2). They fail excluded middle as soon as `X` has two comparable points
+  (`DoubleNeg.notMem_sup_compl_Iic`), whatever the data.
 -/
 
 open CategoryTheory Opposite
@@ -59,13 +62,13 @@ theorem decided_iff_separates (y : X G) (P : Set Ω) :
 /-- `y` decides `P` iff `P` is a union of states of `y` (a function of what `y` sees). -/
 theorem decided_iff_saturated (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ obs f w ε y ⁻¹' (obs f w ε y '' P) = P :=
-  (Graded.lemma_3_2_iff _ P).2
+  (Graded.neg_step_iff _ P).2
 
-/-- **Lemma 3.2 of Belfiore–Bennequin in the network**: `y` decides `P` iff the image of `¬P`
+/-- **The negation step of BB's Lemma 3.2, in the network**: `y` decides `P` iff the image of `¬P`
 excludes the image of `P`. -/
-theorem decided_iff_lemma_3_2 (y : X G) (P : Set Ω) :
+theorem decided_iff_neg_step (y : X G) (P : Set Ω) :
     Decided f w ε y P ↔ obs f w ε y '' Pᶜ ⊆ (obs f w ε y '' P)ᶜ :=
-  (Graded.lemma_3_2_iff _ P).1.symm
+  (Graded.neg_step_iff _ P).1.symm
 
 /-- **Decided propositions propagate up the site.** -/
 theorem decided_mono {x y : X G} (h : x ≤ y) {P : Set Ω} (hx : Decided f w ε x P) :
@@ -118,13 +121,13 @@ section Graded
 
 variable [Fintype Ω] (μ : Ω → ℝ)
 
-/-- **The defect of Lemma 3.2 can only decrease up the site.** -/
+/-- **The defect of the negation step can only decrease up the site.** -/
 theorem defect_antitone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P : Set Ω) :
     Graded.defect (obs f w ε y) μ P ≤ Graded.defect (obs f w ε x) μ P := by
   rw [obs_comp f w ε h]
   exact Graded.defect_le_comp _ hμ (Loc.res h) P
 
-/-- **The graded truth of Lemma 3.2 can only increase up the site.** -/
+/-- **The graded truth of the negation step can only increase up the site.** -/
 theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P : Set Ω) :
     Graded.truth (obs f w ε x) (w := μ) P ≤ Graded.truth (obs f w ε y) (w := μ) P := by
   unfold Graded.truth
@@ -135,7 +138,7 @@ theorem truth_monotone (hμ : ∀ ω, 0 ≤ μ ω) {x y : X G} (h : x ≤ y) (P 
 /-- With positive weights, graded truth `1` at `y` is exactly "`y` decides `P`". -/
 theorem truth_eq_one_iff (hμ : ∀ ω, 0 < μ ω) (y : X G) (P : Set Ω) :
     Graded.truth (obs f w ε y) (w := μ) P = 1 ↔ Decided f w ε y P := by
-  rw [Graded.truth_eq_one_iff _ hμ, decided_iff_lemma_3_2]
+  rw [Graded.truth_eq_one_iff _ hμ, decided_iff_neg_step]
 
 end Graded
 

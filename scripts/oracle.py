@@ -124,10 +124,12 @@ Q = [d != n for d, n in Om]
 ob = {y: [xn.obs(y, v) for v in runs] for y in xn.X}
 o0, o1, o2, t2 = ('o', 0), ('o', 1), ('o', 2), ('t', 2)
 check(decided(ob[o0], P) and not decided(ob[o2], P) and decided(ob[t2], P), "XorNet.nonvacuous")
+check(all(decided(ob[t2], [bool(m >> i & 1) for i in range(4)]) for m in range(16)),
+      "XorNet.decided_tang (every Q)")
 check(not decided(ob[o0], Q) and not decided(ob[o1], Q) and decided(ob[t2], Q), "XorNet.synergy")
 I = {y: H(p, partition(P)) - condH(p, P, partition(ob[y])) for y in (o0, o2, t2)}
 check(abs(I[o0] - math.log(2)) < 1e-12 and abs(I[o2]) < 1e-12 and abs(I[t2] - math.log(2)) < 1e-12,
-      f"XorNet.information_lost_and_recovered {I}")
+      f"XorNet.merge_destroys_information {I}")
 U = {y for y in xn.X if not decided(ob[y], P)}
 check(t2 not in U and any(xn.le(x, t2) and x in U for x in xn.X), "XorNet.excluded_middle_fails")
 

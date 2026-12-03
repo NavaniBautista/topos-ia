@@ -39,6 +39,7 @@ import ToposIA
 #print axioms Γ.loss_contDiff
 #print axioms Γ.softAtoms_hard
 #print axioms Γ.XorNet.nonvacuous
+#print axioms Γ.XorNet.decided_tang
 #print axioms Γ.XorNet.undecided_nontrivial
 #print axioms Γ.product_not_functorial_bool
 #print axioms Γ.not_thin
@@ -52,6 +53,7 @@ import ToposIA
 #print axioms Γ.states_layer
 #print axioms Γ.TipNet.tang_not_limit
 #print axioms Γ.XorNet.excluded_middle_fails
+#print axioms DoubleNeg.notMem_sup_compl_Iic
 #print axioms Γ.XorNet.excluded_middle_ne_top
 #print axioms Γ.decided_iff_le_label
 #print axioms Γ.mutualInfo_of_decided
@@ -60,7 +62,7 @@ import ToposIA
 #print axioms Γ.le_of_condEnt_eq_zero
 #print axioms Γ.decided_iff_mutualInfo
 #print axioms Γ.same_block_of_Hs_eq_zero
-#print axioms Γ.XorNet.information_lost_and_recovered
+#print axioms Γ.XorNet.merge_destroys_information
 #print axioms Γ.XorNet.mutualInfo_xor
 #print axioms Γ.sheaf_star
 #print axioms Γ.sheaf_star_ext

@@ -17,6 +17,9 @@ de los haces de estructuras*, 1995, Thm 3.2) reads double negation geometrically
 `φ` is forced on a dense set around `x`. On a finite poset this becomes:
 
 * `mem_compl_iff`: `x ∈ ¬U` iff no point below `x` lies in `U`.
+* `mem_sup_compl_iff`, `notMem_sup_compl_Iic`: `U ∨ ¬U` fails at `y` as soon as `U` contains a point
+  below `y` but not `y` itself. So excluded middle fails in the truth values of **every** poset with
+  two comparable points, whatever the data.
 * `mem_compl_compl_iff` (finite, or well-founded, posets): `x ∈ ¬¬U` iff **every minimal point below
   `x` lies in `U`**.
 * `dense_iff`: `¬¬U = ⊤` (`U` is dense) iff `U` contains all the minimal points.
@@ -39,6 +42,20 @@ lemma mem_compl_iff (U : LowerSet α) (x : α) : x ∈ Uᶜ ↔ ∀ y ≤ x, y �
   rw [← LowerSet.Iic_le, le_compl_iff_disjoint_right, disjoint_iff, ← SetLike.coe_set_eq,
     LowerSet.coe_inf, LowerSet.coe_bot, Set.eq_empty_iff_forall_notMem]
   simp only [LowerSet.coe_Iic, Set.mem_inter_iff, Set.mem_Iic, SetLike.mem_coe, not_and]
+
+/-- **Excluded middle, pointwise**: `y ∈ U ∨ ¬U` iff `y ∈ U` or no point below `y` lies in `U`. -/
+lemma mem_sup_compl_iff (U : LowerSet α) (y : α) : y ∈ U ⊔ Uᶜ ↔ y ∈ U ∨ ∀ x ≤ y, x ∉ U :=
+  LowerSet.mem_sup_iff.trans (or_congr_right (mem_compl_iff U y))
+
+/-- `U ∨ ¬U` fails at `y` when `U` contains a point below `y` but not `y` itself. -/
+lemma notMem_sup_compl {U : LowerSet α} {x y : α} (hxy : x ≤ y) (hx : x ∈ U) (hy : y ∉ U) :
+    y ∉ U ⊔ Uᶜ :=
+  fun h => ((mem_sup_compl_iff U y).1 h).elim hy fun hc => hc x hxy hx
+
+/-- **Excluded middle fails in every poset with two comparable points**, with no data at all: for
+`x < y`, the truth value `↓x` does not satisfy `↓x ∨ ¬↓x` at `y`. -/
+theorem notMem_sup_compl_Iic {x y : α} (h : x < y) : y ∉ LowerSet.Iic x ⊔ (LowerSet.Iic x)ᶜ :=
+  notMem_sup_compl h.le le_rfl h.not_ge
 
 lemma mem_compl_compl_iff' (U : LowerSet α) (x : α) : x ∈ Uᶜᶜ ↔ ∀ y ≤ x, ∃ z ≤ y, z ∈ U := by
   simp_all [mem_compl_iff]

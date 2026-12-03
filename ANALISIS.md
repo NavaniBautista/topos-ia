@@ -22,7 +22,7 @@ un teorema de Lean demostrado sin `sorry`; lo que no está demostrado se dice ex
    * una pérdida `C^n`.
 4. **v3 (este documento).** Revisión hostil 2 (§5) y sus correcciones.
 
-## 2. Errores en la fuente (Belfiore–Bennequin, §1), demostrados
+## 2. Imprecisiones en la fuente (Belfiore–Bennequin, §1), con demostración
 
 La red de prueba es el bloque residual `res`: `0 → 1 → 2 → 3` con el atajo `1 → 3`. La capa 3 es convergente, con
 puntas 1 y 2.
@@ -75,14 +75,20 @@ datos.
 
 ### Ejemplos (`ToposIA/Examples.lean`): no vacuidad y huecos reales
 
-**Red `xn`.** Datos `d` (capa 0), **ruido** `n` (capa 1), `2 = d xor n` y `3 = d`.
+**Red `xn`.** Datos `d` (capa 0), **ruido** `n` (capa 1), `2 = d xor n` y `3 = d`. En el orden de `X`, la tang de
+`2` está **arriba** de sus puntas (las dos entradas) y de la capa `2`.
 
-* `nonvacuous`: `P = "d"` se decide en los datos, se pierde en `d xor n` y se recupera en la tang por pegado.
-* `information_lost_and_recovered`: **en números**, con la ley uniforme, la información sobre el dato es `log 2`
-  en la capa de datos, **`0`** en `d xor n` (cifrado de un solo uso) y `log 2` otra vez en la tang.
-* `synergy`: `Q = "d xor n"` no lo decide ninguna rama, pero sí la tang.
-* `excluded_middle_fails`: para `U = "P no está decidido"`, `U ∨ ¬U` es falso en la tang. **La lógica interna no es
-  booleana sobre estos datos.**
+* `decided_tang`: la tang decide **toda** proposición, porque sus puntas son las dos entradas.
+* `nonvacuous`: `P = "d"` se decide en los datos y en la tang, y **no** en `d xor n`, que está debajo de la tang.
+* `merge_destroys_information`: **en números**, con la ley uniforme, la información sobre el dato es `log 2` en la
+  capa de datos y en la tang, y **`0`** en `d xor n` (cifrado de un solo uso). **La función de fusión destruye lo
+  que la tang sabía.** Nada se pierde para luego recuperarse: la información sólo crece hacia arriba
+  (`mutualInfo_monotone`).
+* `synergy`: `Q = "d xor n"` no lo decide ninguna punta, pero sí la tang. Es el ejemplo canónico de sinergia de
+  Williams–Beer (2010), no un hallazgo.
+* `excluded_middle_fails`: para `U = "P no está decidido"`, `U ∨ ¬U` es falso en la tang. Es una instancia de
+  `DoubleNeg.notMem_sup_compl`: el tercero excluido falla en todo poset con dos puntos comparables, sin importar los
+  datos.
 
 **Red `tn`.** `tang_not_limit`: la tang no es el límite de sus puntas.
 
@@ -93,7 +99,7 @@ datos.
 | "En la tang está el límite de las puntas" (afirmado en `Functioning`, `Errata`, `Main` y la v2 de este análisis) | **falso** | contraejemplo formal `tang_not_limit`; se demostró la parte verdadera (`Loc.ext_tang`, inyectividad); se corrigieron los cuatro textos |
 | "Ninguno de estos resultados vale para un punto arbitrario" (`Gluing`) | sin demostrar | se reemplazó por el contraste demostrado: la capa convergente pierde `P` y su tang no |
 | "¿Qué es un estado?" | no estaba caracterizado | `states_layer`: el estado de una capa es su actividad |
-| "La lógica interna es intuicionista" sin ejemplo | sin evidencia | `excluded_middle_fails` en datos concretos |
+| "La lógica interna es intuicionista" sin ejemplo | sin evidencia | `excluded_middle_fails` en datos concretos (después se vio que no depende de los datos: `DoubleNeg.notMem_sup_compl_Iic`) |
 | "Lógica e información sólo comparten `obs`" | cierto | puente: decidir ⇒ información completa (`mutualInfo_of_decided`) |
 | "Lógica e información son equivalentes sólo en una dirección" | cierto en v3 | recíproco demostrado: `decided_iff_mutualInfo` |
 | "`Backprop` tiene su propio paso hacia adelante, sin relación con `X^w`" | cierto | `fwd_section`: es una sección global de `X^w` |
@@ -105,7 +111,7 @@ datos.
 | Revisor | Ataque | Veredicto | Acción |
 |---|---|---|---|
 | auditor de Lean | ¿todo nombre citado en la documentación existe? (script con `#check` de cada identificador) | 2 referencias rotas (Errata.product_not_functorial y lemma_3_2_model_false, nombres que no existían) | corregidas |
-| auditor de Lean | pruebas de mutación: `Decided := True`, sin ecuaciones de capa, `states := ⊤`, `Hs := 0`, `J` trivial en `A★`, `mixing := 0`, sin la arista tang → capa | los 7 mutantes rompen la compilación | ninguna. Matiz: rompen en la primera prueba que los usa; la garantía semántica la dan los ejemplos con números (`nonvacuous`, `information_lost_and_recovered`, `tang_not_limit`), que serían falsos bajo cada mutante |
+| auditor de Lean | pruebas de mutación: `Decided := True`, sin ecuaciones de capa, `states := ⊤`, `Hs := 0`, `J` trivial en `A★`, `mixing := 0`, sin la arista tang → capa | los 7 mutantes rompen la compilación | ninguna. Matiz: rompen en la primera prueba que los usa; la garantía semántica la dan los ejemplos con números (`nonvacuous`, `merge_destroys_information`, entonces information_lost_and_recovered, `tang_not_limit`), que serían falsos bajo cada mutante |
 | ingeniero | ¿compila un clon limpio con sólo lo versionado? | sí: `./build.sh` pasa en el clon | ninguna; falta `LICENSE` (decisión del autor) |
 | practicante de ML | `Trainable` usa `fwd (F ω)` (datos absorbidos en las capas), sin relación demostrada con `run` y los estados | cierto | `run_eq_fwd`, `states_layer_fwd`: el paso absorbido es la corrida de la pregavilla y los estados son su núcleo |
 | practicante de ML | ReLU no es `C^1` | cierto | documentado: con ReLU, `m = 0` (pérdida continua, no diferenciable) |
@@ -157,7 +163,7 @@ imports sin sentido de `Conditioning` corregidos.
   dependen de la lectura humana (así se hallaron las cuatro de arriba).
 * B8 (sección `NetworkData` compartida) no se hizo: exigiría cambiar los 522 enunciados.
 
-## 6. Lo que **no** está demostrado
+## 6. Huecos señalados: resueltos y abiertos
 
 1. **La gavilla en `A★`: resuelto** (`ToposIA/Star.lean`). Para toda gavilla en `(C, J)`, una sección en `A★` es
    una familia compatible de secciones en las puntas, con pegado único (`sheaf_star`). En la gavilla de actividad,
@@ -166,7 +172,9 @@ imports sin sentido de `Conditioning` corregidos.
 2. **Recíproco del puente: demostrado** (`decided_iff_mutualInfo`, con ley de soporte completo). La hipótesis es
    necesaria en la prueba: una muestra de masa cero puede compartir estado con muestras del otro lado sin costo de
    información (ejemplo no formalizado).
-3. **Números: resuelto** (`information_lost_and_recovered`): `log 2 → 0 → log 2` a lo largo de la red `xn`.
+3. **Números: resuelto** (`merge_destroys_information`): `log 2` en la tang y en los datos, `0` en `d xor n`, que está
+   debajo de la tang. La lectura anterior, "`log 2 → 0 → log 2` a lo largo de la red", era falsa (AUDITORIA_FINAL,
+   H-02).
 4. **Sin ruido es vacío.** Con capas inyectivas, sin ruido ni cuantización, toda capa separa todas las muestras. Es
    un hecho, no un defecto.
 5. **Agrupamientos.** La monotonía no vale para agrupamientos arbitrarios hechos en cada capa por separado; sí vale

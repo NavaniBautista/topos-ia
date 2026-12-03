@@ -2,24 +2,26 @@
 
 Jorge Navani Bautista Serrano, investigador independiente.
 
-Una red neuronal es un grafo acíclico de capas. Siguiendo a Belfiore–Bennequin (con sus errores del §1 corregidos y
-demostrados), el grafo define un **sitio** y un **topos**. La red con sus pesos **funciona** como una pregavilla
-sobre ese sitio, y los datos que la recorren forman un cono sobre ella. De ese único objeto se demuestra lo
-siguiente:
+Una red neuronal es un grafo acíclico de capas. Siguiendo a Belfiore–Bennequin, con una lectura que corrige (con
+demostración) las imprecisiones de su §1, el grafo define un **sitio** y un **topos**. La red con sus pesos
+**funciona** como una pregavilla sobre ese sitio, y los datos que la recorren forman un cono sobre ella. De ese único
+objeto se demuestra lo siguiente:
 
 * **pegado:** en cada fusión, lo que sabe la tang es lo que saben sus puntas juntas;
-* **el estado de una capa es su actividad**, y la retropropagación deriva una sección global;
+* **el estado de una capa es su actividad**, y la derivada de la salida respecto a un peso es una suma sobre caminos
+  (Lema 1.1 de BB, en modo directo);
 * **lógica interna:** "existe un estado mezclado" es un subobjeto, y su valor de verdad es el conjunto de capas que
   no deciden;
 * **lógica e información** a lo largo de la red;
 * **simetría** en redes equivariantes;
-* **una pérdida suave** cuyo límite es "la capa decide `P`".
+* **una pérdida suave** cuyo límite, al endurecerla, vale `0` exactamente cuando la capa decide `P`.
 
 Un ejemplo concreto, con ruido como entrada, muestra que estos teoremas no son vacíos. El teorema que reúne todo es
 `Γ.topos_ia` (`ToposIA/Main.lean`).
 
-Ver [ANALISIS.md](ANALISIS.md) para tres cosas: los errores corregidos, la tabla de resultados y lo que **no** está
-demostrado. El plan está en [PLAN.md](PLAN.md).
+Ver [ANALISIS.md](ANALISIS.md) para tres cosas: las imprecisiones corregidas, la tabla de resultados y los huecos
+(resueltos y abiertos). La auditoría más reciente está en [AUDITORIA_FINAL.md](AUDITORIA_FINAL.md) y el plan vigente
+en [PLAN_SEMINARIO.md](PLAN_SEMINARIO.md).
 
 ## Compilar y verificar
 
@@ -37,7 +39,7 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 
 | Módulo | Contenido |
 |---|---|
-| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; errores de BB §1 (incluido el producto en la tang) |
+| `Site`, `Errata` | sitio `(C, J)`, `Sh(C,J) ≃ Sh(X)`, Thm 1.2; imprecisiones de BB §1 (incluido el producto en la tang) |
 | `Generation`, `NetGeneration` | `J` es la topología generada por las bifurcaciones |
 | `Backprop`, `Functioning` | pregavilla de funcionamiento `X^w`; secciones globales = pasos hacia adelante |
 | `Data` | observables (cono sobre `X^w`) y estados |
@@ -45,10 +47,10 @@ Requiere Lean 4.33.1 (elan) y Mathlib `0df444a3`.
 | `Graded`, `DoubleNeg`, `Logic`, `Internal` | decidir, verdad graduada, subobjetos y valores de verdad del topos |
 | `Entropy`, `VigneauxSite`, `Conditioning`, `Information` | entropía, información mutua, regla de la cadena |
 | `Bridge` | lógica ↔ información: decidir `P` ⇒ información completa sobre `P` |
-| `Invariance`, `Symmetry` | redes equivariantes |
+| `Invariance`, `Symmetry` | redes equivariantes (sólo el caso de grupos; los stacks de BB §2–3 quedan fuera) |
 | `QLL`, `Learning`, `Trainable` | lógica cuantitativa, átomos suaves; pérdida `C^m` en los pesos de la red |
 | `Star` | la gavilla de actividad en `A★`: pegado explícito de las puntas; `S(A) → S(A★)` inyectiva, no sobreyectiva |
-| `Examples` | red `dato xor ruido` (decidido, perdido, recuperado; sinergia; falla el tercero excluido) y red `tn` (la tang no es el límite) |
+| `Examples` | red `dato xor ruido` (la tang decide todo; la fusión destruye la información del dato; sinergia de Williams–Beer) y red `tn` (la tang no es el límite) |
 | `Main` | el teorema `topos_ia` |
 
 ## Licencia

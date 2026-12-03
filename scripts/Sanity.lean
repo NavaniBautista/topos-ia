@@ -36,6 +36,31 @@ weight, scores = the activity itself): its hypotheses hold. -/
 example := network_loss_contDiff (G := xn) (E := fun _ => ℝ) (W := fun _ => ℝ) (m := ⊤) (Ω := Bool) (K := 2)
   (fun _ _ v _ => v) (fun _ _ => contDiff_fst) 2 (fun _ x => x) (fun _ => contDiff_id) {true} 1 (.atom 0)
 
+/-- Flipping both bits (any permutation of `Bool`, acting on both coordinates) preserves `d xor n`. -/
+lemma xor_perm (h : Equiv.Perm Bool) (a b : Bool) : xor (h a) (h b) = xor a b := by
+  have hi := h.injective
+  cases a <;> cases b <;> cases ha : h true <;> cases hb : h false <;> simp_all
+
+/-- The merge `2` decides `Q = "d xor n"`. -/
+lemma decided_merge_Q : Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) Q := by
+  rw [decided_iff_separates]
+  intro ω ω' hω hω' e
+  have h2 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 2 le_rfl
+  rw [run_2, run_2] at h2
+  exact hω' (show xor ω'.1 ω'.2 = true by rw [← h2]; exact hω)
+
+/-- **The hypotheses of `decided_invariant`** (S1.7): the permutations of `Bool`, acting on both bits
+of a sample, do not change the state of the merge `2`, and the merge decides `Q`; so `Q` is
+invariant. -/
+example : Q ∈ Invariance.invariantSets (Equiv.Perm Bool) (Bool × Bool) :=
+  decided_invariant (G := xn) f (fun _ => ()) ε (H := Equiv.Perm Bool) (y := lpt (G := xn) 2)
+    (fun h ω => (obs_eq_iff _ _ _ _ _).2 fun b hb => by
+      obtain rfl := le_two hb
+      rw [run_2, run_2]
+      simp only [Prod.smul_fst, Prod.smul_snd, Equiv.Perm.smul_def]
+      exact xor_perm h ω.1 ω.2)
+    decided_merge_Q
+
 namespace Chain
 
 /-- The network `0 → 1`. -/
@@ -59,5 +84,21 @@ lemma g_equivariant : ∀ b, ¬ Input (G := ch) b → ∀ (h : Equiv.Perm Bool) 
 /-- … so `run_smul` applies: the run of `h • ω` is `h` applied to the run of `ω`. -/
 example := run_smul (G := ch) (E := fun _ => Bool) g (fun _ => ()) (fun ω _ _ => ω) (H := Equiv.Perm Bool)
   g_equivariant (fun _ _ _ _ => rfl)
+
+/-- A real layer that reads its inputs: `f b v ins = v * (1 + ∑ ins)`. -/
+noncomputable def realLayer (b : Fin 2) (v : ℝ) (ins : {b' // ch.adj b' b} → ℝ) : ℝ :=
+  v * (1 + ∑ b', ins b')
+
+/-- **The differentiability hypothesis of `lemma_1_1` and `backprop`** (S1.7) holds for `realLayer`. -/
+lemma realLayer_differentiable (b : Fin 2) :
+    Differentiable ℝ fun p : ℝ × ({b' // ch.adj b' b} → ℝ) => realLayer b p.1 p.2 := by
+  unfold realLayer; fun_prop
+
+/-- … so `lemma_1_1` and `backprop` apply, from the weight of layer `0` to the output `1`. -/
+example := lemma_1_1 (G := ch) (E := fun _ => ℝ) (W := fun _ => ℝ) (f := realLayer) (fun _ => 1)
+  realLayer_differentiable 0 1
+
+example := backprop (G := ch) (E := fun _ => ℝ) (W := fun _ => ℝ) (f := realLayer) (fun _ => 1)
+  realLayer_differentiable 0 1 (F := id) differentiableAt_id
 
 end Chain

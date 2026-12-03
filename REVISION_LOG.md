@@ -64,10 +64,22 @@ construcción no puede ver; los cuatro teoremas son ahora más fuertes.
 
 ## Métricas
 
-| Métrica | Línea base (`1236b9b`) | Ahora |
-|---|---|---|
-| Líneas de `ToposIA/` | 4,179 | 4,115 |
-| Advertencias (linters de Mathlib + `#lint`) | 0 | 0 |
-| Enunciados cambiados sin registrar | — | 0 |
-| Hipótesis deducibles (V5) | ? | 0 |
-| Teoremas fortalecidos | — | 4 |
+Las metas son las de `PLAN_REVISION.md` ("Métricas de éxito"). La columna "¿Cumplida?" se añadió después, en la
+tarea S1.7 de `PLAN_SEMINARIO.md`: la auditoría final (H-20) señaló que esta bitácora no marcaba sus metas
+incumplidas.
+
+| Métrica | Meta | Línea base (`1236b9b`) | Al cerrar R5 (`2d59f0b`) | ¿Cumplida? |
+|---|---|---|---|---|
+| Líneas de `ToposIA/` | ≤ 3,500 (−15 %) | 4,179 | 4,115 | **no**: −64 líneas (−1.5 %) de las −679 previstas |
+| Advertencias (linters de Mathlib + `#lint`) | 0 | 0 | 0 | sí |
+| Enunciados cambiados sin registrar | 0 | — | 0 | sí |
+| Hipótesis deducibles (V5) | 0 | ? | 0 | sí |
+| Mutantes muertos (V6) | ≥ 95 % de ≥ 40 | 7/7 | 49/49 | sí |
+| Teoremas principales con testigo (V7) | todos | 3 | todos salvo `lemma_1_1`, `backprop` (diferenciabilidad) y `decided_invariant` | **no**; los tres testigos se añadieron en S1.7 (`scripts/Sanity.lean`) |
+| Cifras de ejemplos cotejadas con Python (V8) | todas | 0 | todas | sí |
+| Teoremas fortalecidos | — | — | 4 | — |
+
+**Por qué no se alcanzó la meta de líneas.** Se golfeó prueba por prueba (B5, B6) y se fusionaron casos repetidos,
+pero las pruebas más largas lo son por razones de fondo (casos de `decide` sobre redes concretas, inducciones
+"debajo de una capa"). El recorte grande exige empaquetar `f, w, ε` en una estructura (decisión D6 de
+`PLAN_SEMINARIO.md`, tarea S3.4), que en R4 se descartó (B8) por cambiar los 522 enunciados.

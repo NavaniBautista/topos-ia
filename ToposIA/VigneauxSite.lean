@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.SplitIfs
 
 /-!
-# Shannon entropy is a non-trivial class: locally a coboundary, globally not
+# Shannon entropy: locally a coboundary; globally not, because coboundaries vanish
 
 Vigneaux, *Information structures and their cohomology* (TAC 35, 2020), §1.3, in the **concrete
 classical** case (his Ex. 2.1.1: observables are partitions of a finite set `Ω`) with **all** laws
@@ -30,11 +30,14 @@ is a **cocycle** (`cocycle`, Shannon's chain rule). The two halves of the dichot
 * **Locally trivial** (`local_coboundary`): for each fixed `X`, `H = δψ_X` on the monoid `S_X`, with
   `ψ_X = −H(X; ·)`. This is the contracting homotopy (3.37) with the absorbing element `X`, i.e.
   BB15's pattern `H = −δS`.
-* **Globally non-trivial** (`coboundary_eq_zero`, `entropy_class_ne_zero`): a 0-cochain that is
+* **Globally, the easy half** (`coboundary_eq_zero`, `entropy_class_ne_zero`): a 0-cochain that is
   natural (`g_X = g_Y` along `X ≤ Y`) and local (`g_Y(P)` depends only on the law of `Y`) is
   constant on laws, because `⊤ ∈ S`. Its coboundary therefore vanishes, and `H`, which is not
   identically zero, is not a coboundary: `[H] ≠ 0` in `H¹`. The local primitives `ψ_X` cannot be
   glued, because the absorbing element `X` of `S_X` is not the absorbing element of `S_Y`.
+
+What is **not** here: Vigneaux's computation that `H¹` is spanned by `H` (the characterization of
+entropy by cohomology). With `⊤ ∈ S` every coboundary vanishes, so `[H] ≠ 0` only says `H ≠ 0`.
 -/
 
 open Finset Real
@@ -178,10 +181,10 @@ theorem coboundary_eq_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {g : Setoid 
     act p Y (g X) - g X p = 0 := by
   rw [act_const hp Y (cochain0_const htop hg hp hX), cochain0_const htop hg hp hX p hp, sub_self]
 
-/-- **Shannon entropy is a non-trivial class.** If some observable `Y ∈ S` has non-zero entropy for
-some law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local 0-cochain:
-`[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This is the easy
-half of Vigneaux's computation of `H¹`; that `H¹` is spanned by `H` is not proved here. -/
+/-- **Shannon entropy is not a coboundary (the easy half).** If some observable `Y ∈ S` has non-zero
+entropy for some law, then the cocycle `f_X[Y] = H(Y)` is not the coboundary of any natural, local
+0-cochain: `[H] ≠ 0` in `H¹(S, F₁)`. Contrast with `local_coboundary` (trivial on each `S_X`). This
+is the easy half of Vigneaux's computation of `H¹`; that `H¹` is spanned by `H` is not proved. -/
 theorem entropy_class_ne_zero {S : Set (Setoid Ω)} (htop : ⊤ ∈ S) {Y : Setoid Ω} (hY : Y ∈ S)
     {p : Ω → ℝ} (hp : IsLaw p) (hH : Hs p Y ≠ 0) :
     ¬ ∃ g, Cochain0 S g ∧

@@ -30,11 +30,11 @@ Read on the data:
   of the tang is `H(t₁) + H(t₂ | t₁)` (Shannon's chain rule on the two branches), and its
   information about any label is the information of the two branches *jointly*. This is where
   synergy lives: it can exceed both branches (`XorNet.synergy`: a label decided by the tang and by
-  neither tip).
+  neither tip, the canonical example of Williams–Beer 2010).
 
-The convergent layer `a` itself does not have this property: it can lose what its tips knew
-together, while its tang keeps it (`XorNet.nonvacuous`: `P` is decided at the tang, not at `a = d
-xor n`).
+The convergent layer `a`, below its tang, does not have this property: the merge function can
+destroy what the tips knew together (`XorNet.nonvacuous`: `P` is decided at the tang, not at `a = d
+xor n`, a one-time pad).
 -/
 
 open CategoryTheory Opposite

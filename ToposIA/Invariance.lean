@@ -14,7 +14,8 @@ import Mathlib.Tactic.ByContra
 /-!
 # Belfiore–Bennequin §2.1–2.2: invariance, in the case of groups
 
-A layer with a symmetry is a `G`-set; the topos of `G`-sets is the "fibre" of the stack of §2.
+A layer with a symmetry is a `G`-set; the topos of `G`-sets is the "fibre" of the stack of §2. The
+stacks of BB §2–3 themselves are out of scope: only the group case is formalized.
 
 * `invariantSets`: the subobjects of a `G`-set `X` (the `G`-invariant subsets) form a **Boolean
   algebra**. This is the paper's "the presheaves on a groupoid form a Boolean topos". Its atoms are
@@ -89,9 +90,10 @@ subalgebras of `Set X`, so restriction is a morphism of Boolean algebras. -/
 theorem invariantSets_le {G' : Type*} [Group G'] (φ : G' →* G) :
     invariantSets G X ≤ invariantSetsVia G φ X := fun _ hS g x hx => hS (φ g) x hx
 
-/-- **Thm 2.1, group case**: when `φ : G' →* G` is surjective, restriction is an isomorphism of
-logics: a set is `G'`-invariant iff it is `G`-invariant, so propositions propagate both ways
-(`λ_α ∘ τ'_α = Id`, eq. (2.30)). -/
+/-- **Restriction along a surjective morphism is an isomorphism of logics**: when `φ : G' →* G` is
+surjective, a set is `G'`-invariant iff it is `G`-invariant, so propositions propagate both ways. A
+three-line lemma about groups; it illustrates the propagation of BB's Thm 2.1 (`λ_α ∘ τ'_α = Id`,
+eq. (2.30)) in the group case and is not that theorem, which is about stacks (not formalized). -/
 theorem invariantSets_eq_of_surjective {G' : Type*} [Group G'] {φ : G' →* G}
     (hφ : Function.Surjective φ) : invariantSetsVia G φ X = invariantSets G X :=
   le_antisymm (fun S hS g x hx => by obtain ⟨g', rfl⟩ := hφ g; exact hS g' x hx)

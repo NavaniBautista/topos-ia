@@ -39,7 +39,7 @@ AUDITORIA_FINAL.md.
 
 | # | Tarea | Hallazgo | Criterio de terminado |
 |---|---|---|---|
-| S1.1 | Reescribir "decidido, perdido y recuperado" como "la fusión destruye lo que la tang (antes de la fusión) sabía". Añadir el teorema "la tang de `xn` decide toda proposición" (la sonda 1) y renombrar `information_lost_and_recovered` | H-02 | ningún texto contradice `mutualInfo_monotone`; README, ANALISIS y `Main` alineados |
+| S1.1 | Reescribir "decidido, perdido y recuperado" como "la fusión destruye lo que la tang (antes de la fusión) sabía". Añadir el teorema "la tang de `xn` decide toda proposición" (la sonda 1) y renombrar information_lost_and_recovered | H-02 | ningún texto contradice `mutualInfo_monotone`; README, ANALISIS y `Main` alineados |
 | S1.2 | Demostrar en `DoubleNeg` el tercero excluido para cualquier poset con `x < y` (la sonda 3); `xn` queda como ilustración | H-03 | lema general y docstring corregido |
 | S1.3 | Dar a `network_entropy_class_ne_zero` un titular honesto: "la mitad fácil, los cobordes se anulan" | H-12 | ningún titular sin calificar |
 | S1.4 | Escribir "paso de negación de la prueba del Lema 3.2" en lugar de "Lema 3.2" (docstrings; también los nombres si D6) | H-16 | cotejado con BB p. 52 |

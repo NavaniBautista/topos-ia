@@ -28,23 +28,33 @@ The network `xn` (all activities in `Bool`):
   1 (noise n) ┘
 ```
 
-For `P = "d = true"`:
-* `decided_data`: the data layer decides `P`;
-* `not_decided_xor`: the layer `2 = d xor n` does **not** decide `P` (one-time pad);
-* `decided_tang`: the tang of `2`, which glues the two tips (`ToposIA.Gluing`), decides `P` again.
+**Where the tang sits.** In the poset `X xn` the tang of `2` lies *above* its two tips `0`, `1` and
+above the merge layer `2`: BB's fork `a′ → A★ → A ← a` has its arrows going up in `X`
+(`tip_le_tang`, `lpt_le_tang`). The state of the tang is the pair `(d, n)` with everything computed
+from it; the merge function then turns the pair into `d xor n`. Deciding only goes up
+(`decided_mono`) and information only grows up (`mutualInfo_monotone`).
 
-In numbers (`information_lost_and_recovered`, uniform law): `I(data layer ; d) = log 2`, `I(d xor n
-; d) = 0`, `I(tang ; d) = log 2`.
+* `decided_tang`: the tang decides **every** proposition: its tips are both inputs. This does not
+  depend on the merge function.
+* For `P = "d = true"`: the data layer decides `P` (`decided_data`); the merge `2 = d xor n`, below
+  the tang, does **not** (`not_decided_xor`, one-time pad).
+* In numbers (`merge_destroys_information`, uniform law): `I(tang ; d) = I(data ; d) = log 2`,
+  `I(d xor n ; d) = 0`.
 
-And for `Q = "d xor n"` (`synergy`): neither branch (data, noise) decides `Q`, the tang that glues
-them does.
+So **the merge function destroys what the tang knew**. Nothing is lost and then recovered: the data
+layer and the merge are incomparable, and the tang lies above both.
 
-`excluded_middle_fails`: for `U = "P is undecided"`, `U ∨ ¬U` is false at the tang, so the internal
-logic is not Boolean on these data. `TipNet.tang_not_limit` (below) shows that the tang is not the
-limit of its tips.
+For `Q = "d xor n"` (`synergy`): neither tip decides `Q`, a property of the pair; the tang does.
+This is the canonical example of synergy in the partial information decomposition of Williams–Beer
+(*Nonnegative decomposition of multivariate information*, arXiv:1004.2515, 2010), not a new
+phenomenon.
 
-So along the network the same proposition is decided, lost, and recovered by gluing. This is what
-the topos is about: the convergent layer alone has lost `P`, its tang has not.
+`excluded_middle_fails`: for `U = "P is undecided"`, `U ∨ ¬U` is false at the tang. This is an
+instance of `DoubleNeg.notMem_sup_compl`: excluded middle fails in the truth values of every poset
+with two comparable points, so it shows only that `U` is neither `⊥` nor `⊤`
+(`undecided_nontrivial`).
+
+`TipNet.tang_not_limit` (below) shows that the tang is not the limit of its tips.
 -/
 
 open CategoryTheory
@@ -103,39 +113,49 @@ theorem not_decided_xor : ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn)
   obtain rfl := le_two hb
   rw [run_2, run_2]; rfl
 
-/-- The tang of `2` lies above the data layer `0`, so it decides `P` (`decided_mono`). -/
-theorem decided_tang : Decided (G := xn) f (fun _ => ()) ε (tang conv_two) P :=
-  decided_mono _ _ _ (tip_le_tang conv_two (by decide)) decided_data
+/-- **The tang of `2` decides every proposition.** Its tips are the two inputs, so two samples with
+the same state at the tang are equal. The merge function `f 2` plays no role. -/
+theorem decided_tang (Q : Set (Bool × Bool)) :
+    Decided (G := xn) f (fun _ => ()) ε (tang conv_two) Q := by
+  rw [decided_iff_separates]
+  intro ω ω' hω hω' e
+  have h0 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang conv_two (by decide))
+  have h1 := (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 1 (tip_le_tang conv_two (by decide))
+  rw [run_0, run_0] at h0
+  rw [run_1, run_1] at h1
+  exact hω' (Prod.ext h0 h1 ▸ hω)
 
-/-- **Decided, lost, recovered by gluing.** -/
+/-- **Not vacuous.** `P` is decided at the data layer and at the tang, not at the merge `d xor n`
+below the tang. Nothing is lost and then recovered: deciding only goes up (`decided_mono`), the data
+layer and the merge are incomparable, and the merge function destroys what the tang knew. -/
 theorem nonvacuous :
     Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) P ∧
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2) P ∧
     Decided (G := xn) f (fun _ => ()) ε (tang conv_two) P :=
-  ⟨decided_data, not_decided_xor, decided_tang⟩
+  ⟨decided_data, not_decided_xor, decided_tang P⟩
 
 /-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the
 topos. -/
 theorem undecided_nontrivial :
     lpt (G := xn) 2 ∈ undecided (G := xn) f (fun _ => ()) ε P ∧
       tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P :=
-  ⟨not_decided_xor, fun h => h decided_tang⟩
+  ⟨not_decided_xor, fun h => h (decided_tang P)⟩
 
-/-- **The logic of the topos is not Boolean on these data.** For the truth value `U = "P is
-undecided"`, the excluded middle `U ∨ ¬U` fails at the tang of `2`: the tang decides `P` (so `U` is
-false there), but a point below it (the layer `d xor n`) does not (so `¬U` is false there too). -/
+/-- **Excluded middle fails at the tang** for the truth value `U = "P is undecided"`: `U` contains
+the merge `2`, which lies below the tang, but not the tang. An instance of
+`DoubleNeg.notMem_sup_compl`: excluded middle fails in the truth values of every poset with two
+comparable points (`DoubleNeg.notMem_sup_compl_Iic`), so this says nothing about the data beyond
+`undecided_nontrivial`. -/
 theorem excluded_middle_fails :
     tang conv_two ∉ undecided (G := xn) f (fun _ => ()) ε P ⊔
-      (undecided (G := xn) f (fun _ => ()) ε P)ᶜ := by
-  rintro (h | h)
-  · exact h decided_tang
-  · exact (DoubleNeg.mem_compl_iff _ _).1 h (lpt (G := xn) 2) (lpt_le_tang conv_two) not_decided_xor
+      (undecided (G := xn) f (fun _ => ()) ε P)ᶜ :=
+  DoubleNeg.notMem_sup_compl (lpt_le_tang conv_two) not_decided_xor fun h => h (decided_tang P)
 
 theorem excluded_middle_ne_top :
     undecided (G := xn) f (fun _ => ()) ε P ⊔ (undecided (G := xn) f (fun _ => ()) ε P)ᶜ ≠ ⊤ :=
   fun h => excluded_middle_fails (h ▸ LowerSet.mem_top)
 
-/-! ## Numbers: information lost and recovered -/
+/-! ## Numbers: the merge destroys information -/
 
 section Numbers
 
@@ -205,21 +225,26 @@ theorem mutualInfo_data_tang :
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 := by
   rw [mutualInfo_of_decided _ _ _ isLaw_unif decided_data,
-      mutualInfo_of_decided _ _ _ isLaw_unif decided_tang,
+      mutualInfo_of_decided _ _ _ isLaw_unif (decided_tang P),
     entropy_P]
   exact ⟨rfl, rfl⟩
 
-/-- **In numbers: `log 2` bits of the data, then `0`, then `log 2` again after gluing.** -/
-theorem information_lost_and_recovered :
+/-- **The merge destroys what the tang knew.** The merge layer `2` lies below the tang. The tang
+and the data layer carry `log 2` of information about the data bit; the merge `d xor n` carries none
+(one-time pad). This agrees with `mutualInfo_monotone`: information only grows up the site, and here
+it drops from the tang down to the merge. -/
+theorem merge_destroys_information :
+    lpt (G := xn) 2 ≤ tang conv_two ∧
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 ∧
     mutualInfo unif (states (G := xn) f (fun _ => ()) ε (tang conv_two)) (labelOf P) = log 2 ∧
+    mutualInfo unif (states (G := xn) f (fun _ => ()) ε (lpt (G := xn) 2)) (labelOf P) = 0 ∧
     0 < log (2 : ℝ) :=
-  ⟨mutualInfo_data_tang.1, mutualInfo_xor, mutualInfo_data_tang.2, log_pos one_lt_two⟩
+  ⟨lpt_le_tang conv_two, mutualInfo_data_tang.1, mutualInfo_data_tang.2, mutualInfo_xor,
+    log_pos one_lt_two⟩
 
 end Numbers
 
-/-! ## Synergy: a label that only the gluing knows -/
+/-! ## Synergy: a label of the pair, not of either input -/
 
 /-- `Q = "d xor n = true"`. -/
 def Q : Set (Bool × Bool) := {ω | xor ω.1 ω.2 = true}
@@ -243,12 +268,14 @@ lemma run_3 (ω : Bool × Bool) : val (run (G := xn) f (fun _ => ()) ε ω) 3 = 
   rw [← run_0 ω]
   rfl
 
-/-- **Synergy at a merge.** Neither branch decides `d xor n`, the tang that glues them does. -/
+/-- **Synergy at a merge** (the canonical example of Williams–Beer, arXiv:1004.2515). Neither tip
+decides `d xor n`, a property of the pair; the tang, whose tips are both inputs, decides it
+(`decided_tang`). -/
 theorem synergy :
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 0) Q ∧
     ¬ Decided (G := xn) f (fun _ => ()) ε (lpt (G := xn) 1) Q ∧
     Decided (G := xn) f (fun _ => ()) ε (tang conv_two) Q := by
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, decided_tang Q⟩
   · rw [decided_iff_separates]
     intro h
     refine h (true, false) (true, true) rfl (by simp [Q]) ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
@@ -261,15 +288,6 @@ theorem synergy :
       ((obs_eq_iff _ _ _ _ _).2 fun b hb => ?_)
     obtain rfl := le_one hb
     rw [run_1, run_1]
-  · rw [decided_iff_separates]
-    intro ω ω' hω hω' e
-    have h0 :=
-      (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 0 (tip_le_tang conv_two (by decide))
-    have h1 :=
-      (obs_eq_iff (G := xn) f (fun _ => ()) ε ω ω').1 e 1 (tip_le_tang conv_two (by decide))
-    rw [run_0, run_0] at h0
-    rw [run_1, run_1] at h1
-    exact hω' (show xor ω'.1 ω'.2 = true by rw [← h0, ← h1]; exact hω)
 
 end XorNet
 
