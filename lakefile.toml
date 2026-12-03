@@ -20,3 +20,9 @@ name = "ToposIA"
 # exercises and accepts no warning other than their `sorry`s.
 [[lean_lib]]
 name = "Seminario"
+
+# The rest of Belfiore–Bennequin (BB): stacks, classifiers, model categories, Martin-Löf types, the
+# homological models of chapter 3, LSTM cells and the appendices. Ported from the earlier working
+# repository; `BB/Paper.lean` indexes it by the numbering of the paper.
+[[lean_lib]]
+name = "BB"
