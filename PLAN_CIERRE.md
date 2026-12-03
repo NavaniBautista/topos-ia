@@ -31,7 +31,7 @@ Las correcciones C1–C9 de esa versión están hechas.
 | L2 | BB ya dicen dónde vive el caso interesante: en sus experimentos, el cociente sale de neuronas que saturan en pocos valores (p. 34). Es nuestro régimen intermedio | el MAPA lo cita; la GUÍA 1.5 y la sesión 5 citarán la página |
 | L3 | BB verificaron la coherencia entre la transmisión lógica y la neuronal «sólo aproximadamente, con alta probabilidad» (p. 58) | es la verdad graduada de la biblioteca; F3 hace explícito el vínculo |
 | L4 | En el caso booleano, la información semántica de BB es la de Carnap y Bar-Hillel (p. 67) | F3: promediada sobre los datos, la información de Carnap y Bar-Hillel de lo que expresa una capa es la entropía de Shannon de sus estados. Lo comprobé por fuerza bruta en 3 000 casos al azar, sin fallas; falta la demostración en Lean |
-| L5 | **Una imprecisión nueva.** Ninguna función cumple la concavidad estricta de (3.61), porque con `Q = ⊤` la doble diferencia es 0. Así, «el logaritmo da una función estrictamente cóncava» (pp. 67 y 130) no puede valer tal como está escrito. Sí vale la concavidad simple (3.62) | F3, con demostración |
+| L5 | **Una imprecisión nueva.** BB notan que la doble diferencia (3.61) del contenido es 0 cuando `T′ ∧ ¬Q ≤ T`, y proponen el logaritmo para obtener una función estrictamente cóncava (pp. 67 y 130). No basta: si `¬Q ≤ T`, por ejemplo con `Q = ⊤`, condicionar no cambia ni `T` ni `T′`, y la doble diferencia es 0 para cualquier función. Así, ninguna función es estrictamente cóncava en ese sentido, y la distancia semántica de la p. 77 descansa en esa hipótesis. Sí vale la concavidad simple (3.62) | F3, con demostración |
 | L6 | BB enumeran sus resultados principales (p. 5): los Thms 1.1–1.2, 2.1 y 2.2–2.3, la información semántica de §3.4–3.5 y el Thm 4.1. La biblioteca sólo tiene los del capítulo 1 y casos particulares del 2.1 | F5 y F9 traen lo ya demostrado; el README y el RELATO dicen ahora con precisión qué hay |
 
 ## 3. Definición de terminado
@@ -110,7 +110,8 @@ Cada sesión lleva notas de 5 a 8 páginas con el formato de la sesión 1, un `D
    contraejemplos.
 3. **Qué se trae.** Las 10 erratas (X) que todavía no están en esta biblioteca, las 9 hipótesis faltantes (G), las
    2 versiones corregidas (C) y la observación crítica sobre §3.4 (K). Cada enunciado se vuelve a comparar con la
-   página impresa de BB antes de entrar.
+   página impresa de BB antes de entrar. Hace falta: al cotejar el MAPA encontré que el índice del archivo pone la
+   Prop C.2 en la p. 127, cuando está en la 128, y que llama «§3.5» a una observación sobre la Prop 3.5.
 4. **`docs/FIDELIDAD.md`.** Una fila por entrada, con el enunciado de BB, su página, su letra y su nombre en Lean.
    Lo genera un script, que `verify.sh` comprueba.
 
