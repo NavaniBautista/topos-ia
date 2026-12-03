@@ -29,7 +29,7 @@ Seguimos el uso mexicano: *gavilla* = sheaf, *pregavilla* = presheaf.
 | X como espacio topológico (abiertos = conjuntos inferiores) | topología de Alexandrov | X con la topología de Alexandrov inferior | `XTop G` |
 | una red dada por su lista de aristas | — | — | `ofEdges` |
 
-**El fork en BB (p. 11).** En una capa convergente `a` con puntas `a′, a″, …`, BB insertan dos objetos `A★` y `A`
+**El fork en BB (p. 10).** En una capa convergente `a` con puntas `a′, a″, …`, BB insertan dos objetos `A★` y `A`
 con flechas `a′ → A★`, `a″ → A★`, …, `A★ → A` y `a → A`. Llaman *tines* (dientes) a las flechas `a′ → A★`,
 *tang* (o *socket*) a la flecha `A★ → A`, y *handle* (mango) a la flecha `a → A`. En la p. 16 llaman *tang* al
 punto `A`. Aquí *tang* es siempre el punto `A`. En cuchillería, la palabra española para *tang* es *espiga*;
@@ -104,7 +104,7 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | Ω | el clasificador de subobjetos; `Ω_a` son caminos | el espacio de muestras |
 | X | `X_b` son actividades y `X^w` la pregavilla | el poset X. Las actividades son `E_b`; `X^w` se conserva |
 | G | el grupo `Gₐ` | la red `G : Γ`. El grupo es `K` |
-| tang | en rigor, la flecha `A★ → A` (p. 11) | el punto `A`, como en BB p. 16 |
+| tang | en rigor, la flecha `A★ → A` (p. 10) | el punto `A`, como en BB p. 16 |
 | decidir | — | medibilidad: `P` es función de lo que ve `y`. No tiene que ver con computabilidad. En aprendizaje automático, una sonda sin restricciones y sin error |
 | estado | un valor de actividad («spaces of states of activity», p. 19) | una clase de muestras que el punto no distingue; en una capa equivale a su actividad (`states_layer`). En aprendizaje por refuerzo, «estado» es otra cosa: el resumen que guarda el agente |
 | `r ≤ s` entre particiones | — | `r` es **más fina** que `s` (convención de Mathlib para `Setoid`) |
@@ -178,6 +178,28 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
 | plano de información | information plane |
 | separar con margen | separate with a margin |
 | estimador por cubetas | binning estimator |
+| pila | stack |
+| fibración (de Grothendieck) | (Grothendieck) fibration |
+| fibración escindida | split fibration |
+| grupoide | groupoid |
+| categoría de modelos | model category |
+| objeto fibrante | fibrant object |
+| cofibración | cofibration |
+| producto fibrado | pullback, fibered product |
+| mónada | monad |
+| cogavilla | cosheaf |
+| complejo bar | bar complex |
+| topos locálico | localic topos |
+| marco | frame |
+| espacio sobrio | sober space |
+| Ω-conjunto, identidad difusa | Ω-set, fuzzy identity |
+| espectro primo | prime spectrum |
+| anillo local | local ring |
+| despliegue universal | universal unfolding |
+| cúspide, pliegue | cusp, fold |
+| grupo de trenzas | braid group |
+| lógica lineal | linear logic |
+| negación tensorial | tensorial negation |
 
 ## Lecturas en español
 
@@ -195,5 +217,5 @@ con `y` no convergente se conserva. Así, `x ≤ y` quiere decir que lo que ve `
   ejercicios de demostración con Lean 4 y Mathlib, en español, con varias soluciones cada uno. Sirve para practicar
   Lean antes y durante el seminario.
 * O. Antolín Camarena (Instituto de Matemáticas, UNAM), *A whirlwind tour of the world of (∞,1)-categories*,
-  Contemp. Math. 657, AMS, pp. 15–61; arXiv:1303.4669. En inglés; es el contexto de categorías superiores para los
-  *stacks* de BB §2–3, que aquí quedan fuera.
+  Contemp. Math. 657, AMS, pp. 15–61; arXiv:1303.4669. En inglés; es el contexto de categorías superiores para las
+  pilas de BB §2–3 ([bb/cap2.md](bb/cap2.md)).

@@ -2,7 +2,7 @@
 
 [← Capítulo 3](cap3.md) · [Índice](README.md) · [Apéndices →](apendices.md)
 
-## Capítulo 4. Desdoblamientos y memorias: LSTM y GRU (pp. 94–112)
+## Capítulo 4. Despliegues y memorias: LSTM y GRU (pp. 94–112)
 
 Las redes recurrentes con memoria, las LSTM (Hochreiter y Schmidhuber, 1997) y las GRU (Cho y otros, 2014), fueron
 durante años el estándar para la voz y la traducción. Cada celda decide, en cada paso de tiempo, cuánto recordar y
@@ -17,7 +17,7 @@ estructura universal. Es descriptivo, sin enunciados que demostrar.
 
 ### La cúspide (pp. 103–106)
 
-**Qué dicen BB.** En la celda (4.21), cada neurona pasa por el desdoblamiento universal de `z³` (4.25),
+**Qué dicen BB.** En la celda (4.21), cada neurona pasa por el despliegue universal de `z³` (4.25),
 `P_{u,v}(z) = z³ + uz + v`, donde `u` y `v` dependen de la entrada nueva. De ahí leen la dinámica de una neurona (p.
 105):
 
@@ -50,7 +50,7 @@ catástrofe. Además:
 
 **Qué dicen BB.** «El mapa `X^w` no es estructuralmente estable en `H` ni en `H × X`, pero cada coordenada, vista como
 función […], es estable». La estabilidad vive en las neuronas y no en las capas. BB lo justifican con la teoría del
-desdoblamiento universal (Whitney, Thom, Malgrange, Mather), y con una hipótesis suya: en cada neurona puede aparecer
+despliegue universal (Whitney, Thom, Malgrange, Mather), y con una hipótesis suya: en cada neurona puede aparecer
 la degeneración cúbica `z³` (p. 104). El corolario: «cada celda cumple un papel» (p. 105).
 
 **En Lean** (`BB/Stability.lean`), su contenido en una variable:

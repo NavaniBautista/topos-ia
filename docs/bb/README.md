@@ -4,8 +4,8 @@ Jorge Navani Bautista Serrano. Diciembre de 2026.
 
 *Topos and Stacks of Deep Neural Networks*, de Jean-Claude Belfiore y Daniel Bennequin (**BB**, arXiv:2106.14587v3,
 2022), propone leer una red neuronal profunda con las herramientas de la geometría de Grothendieck: un topos para
-cada arquitectura, pilas para las invariancias, teorías y su información semántica. Son 140 páginas con cinco
-capítulos y cinco apéndices.
+cada arquitectura, pilas para las invariancias, teorías y su información semántica. Son 139 páginas, con cinco
+capítulos y cinco apéndices, más la bibliografía.
 
 Este texto las recorre en orden. Para cada parte dice, en lenguaje llano, qué afirman BB, y luego qué hay de ello en
 Lean: el nombre de la declaración que lo demuestra, a veces el enunciado mismo, y qué tan fiel es esa versión. Cuando
@@ -62,7 +62,7 @@ BB enumeran sus resultados principales en la p. 5. Este es su estado:
 | Thms 1.1 y 1.2 | el topos de una red y la forma de su poset | el Thm 1.2, demostrado en su lectura correcta, con dos erratas; el Thm 1.1 no es un enunciado preciso, y está demostrado en una lectura |
 | Thm 2.1 | si los funtores de transición son fibraciones, la lógica circula entre capas | demostrado para los clasificadores de una pila, con dos precisiones sobre su alcance; también sobre datos |
 | Thms 2.2 y 2.3 | los objetos fibrantes de la categoría de modelos de una red; una teoría de tipos de Martin-Löf | el Thm 2.2, demostrado, con dos erratas en su versión relativa; el Thm 2.3, en el modelo de los grupoides |
-| §3.4–3.5 | la información semántica, por homología y por homotopía | la acíclicidad de la cohomología y la ecuación de Shannon, en modelos; una errata, una hipótesis faltante y la imposibilidad de la concavidad estricta |
+| §3.4–3.5 | la información semántica, por homología y por homotopía | la aciclicidad de la cohomología y la ecuación de Shannon, en modelos; una errata, una hipótesis faltante y la imposibilidad de la concavidad estricta |
 | Thm 4.1 | la dinámica de una celda de memoria | su contenido en una variable: la cúspide y el teorema de Whitney |
 
 Además, la idea que el seminario toma de BB, el **funcionamiento semántico** de §2.3, que BB dejan sin teoremas, está
@@ -72,7 +72,10 @@ demostrada sobre datos (capítulos 2 y 3).
 
 * El capítulo 5 y §4.5 son programas de investigación, sin enunciados precisos.
 * La sintaxis de la teoría de tipos y su interpretación en el Thm 2.3.
-* La teoría de los desdoblamientos universales (Whitney, Thom, Malgrange, Mather) que sostiene el Thm 4.1.
+* La teoría de los despliegues universales (Whitney, Thom, Malgrange, Mather) que sostiene el Thm 4.1.
 * La versión de las pilas con `Cat` en lugar de grupoides.
 
 Cada capítulo dice, en su lugar, qué falta y por qué.
+
+Una revisión de todo el texto por especialidad, con lo que encontró y cómo se corrigió, está en
+[historia/REVISION_EXPERTOS.md](../historia/REVISION_EXPERTOS.md).

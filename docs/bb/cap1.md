@@ -7,9 +7,12 @@ actividades de sus capas forman una pregavilla sobre ese grafo; en cada capa don
 hacer una pequeña cirugía; y el resultado es el topos de las gavillas sobre un conjunto ordenado. Al final, BB
 describen la forma de ese orden (Thm 1.2).
 
-Casi todo el capítulo está demostrado en el núcleo, `ToposIA/`. La formalización encontró cuatro frases que, tal
-como están escritas, son falsas. Las cuatro se arreglan leyendo el sitio como un orden y no como una categoría libre,
-que es lo que hace la biblioteca.
+Casi todo el capítulo está demostrado en el núcleo, `ToposIA/`. La formalización encontró cinco frases que, tal
+como están escritas, son falsas. Las cinco fallan por la misma causa, que en el bloque residual dos puntas son
+comparables, pero no se arreglan igual. La Prop 1.1 (i) se vuelve cierta leyendo el sitio como un orden y no como
+una categoría libre, que es lo que hace la biblioteca. En ese orden fallan las dos descripciones de §1.3, y la
+biblioteca pone otros valores en la tang y en la estrella. Las dos frases del Thm 1.2 se resuelven con la explicación
+que dan los propios BB en la p. 19.
 
 **El ejemplo de todo el capítulo** es el bloque residual de ResNet (He, Zhang, Ren y Sun, 2016), la pieza con la que
 se construyen las redes de visión más usadas. En la biblioteca se llama `res`: cuatro capas `0 → 1 → 2 → 3` y un atajo
@@ -19,8 +22,9 @@ se construyen las redes de visión más usadas. En la biblioteca se llama `res`:
 
 **Qué dicen BB.** «Las capas y las conexiones directas entre capas de una red neuronal artificial forman un grafo
 orientado finito Γ, que es dirigido y clásico». *Dirigido* quiere decir que «hay un camino de `a` a `b`» es un orden
-parcial: no hay ciclos orientados. *Clásico* quiere decir que entre dos vértices hay a lo más una arista. Las redes
-recurrentes, que sí tienen ciclos, se despliegan en el tiempo, y el ciclo desaparece (su figura 1.1).
+parcial: no hay ciclos orientados. *Clásico* quiere decir que entre dos vértices hay a lo más una arista y que
+ningún vértice tiene un lazo. Las redes recurrentes, que sí tienen ciclos, se despliegan en el tiempo, y el ciclo
+desaparece (su figura 1.1).
 
 **En Lean.** Una red es un grafo finito sin ciclos orientados; `ofEdges` construye una a partir de su lista de
 aristas. Después de la cirugía de §1.3 el grafo sigue sin ciclos:
@@ -39,19 +43,19 @@ pesos aprendidos. Los pesos también forman un funtor, `W`: en la capa `k`, el p
 adelante. BB adelantan aquí la idea del Thm 1.1: la retropropagación es un flujo de transformaciones naturales de `W`.
 
 **En Lean.** Para una red cualquiera, no sólo una cadena, la pregavilla de actividades es `Xw`. Su valor en un punto
-`y` no es la actividad de una capa sino un **pase local**: las actividades de todas las capas debajo de `y` que
+`y` no es la actividad de una capa sino un **paso local**: las actividades de todas las capas debajo de `y` que
 cumplen la ecuación de cada capa cuyas entradas están todas debajo de `y` (`Loc`). Así la funtorialidad es
 inmediata, y se evita el problema de §1.3.
 
 El hecho que hace de `Xw` un buen modelo del funcionamiento: para cada entrada hay exactamente una sección global,
-el pase hacia adelante.
+el paso hacia adelante.
 
 ```lean
 theorem section_input_unique (ε : ∀ b, Input b → E b) : ∃! s : (Xw f w).sections, inputs s = ε
 ```
 
 Las secciones globales son justamente las familias que cumplen todas las ecuaciones de las capas
-(`sectionsEquiv`), y el pase hacia adelante que deriva el Lema 1.1 es una de ellas (`fwd_section`).
+(`sectionsEquiv`), y el paso hacia adelante que deriva el Lema 1.1 es una de ellas (`fwd_section`).
 
 **Demostrado**, con la corrección de §1.3 en la definición de `Xw`.
 
@@ -62,7 +66,7 @@ no sabe que la capa 3 del bloque residual necesita *a la vez* lo que viene de 1 
 cirugía: entre la capa `a` y las capas `a′, a″, …` que le mandan información insertan dos objetos nuevos, una
 **estrella** `A★` y una **tang** `A`, con flechas `a′ → A★`, `a″ → A★`, `A★ → A` y `a → A`. Es un tenedor: las
 capas `a′, a″, …` son las **puntas**, `A★ → A` es la **tang** y `a → A` es el **mango** (p. 10). La topología de
-Grothendieck sólo tiene una cubierta no trivial: en cada estrella, la que forman las flechas de las puntas (p. 12).
+Grothendieck sólo tiene una cubierta no trivial: en cada estrella, la que forman las flechas de las puntas (pp. 11–12).
 
 **En Lean.** El grafo con tenedores es `Fork.Adj`, y su alcanzabilidad, `Fork.Reach`. La topología es `J`. No está en
 BB, pero la biblioteca demuestra que `J` es la topología generada por los tenedores (`J_eq_gen`), lo que da una fórmula
@@ -76,7 +80,7 @@ son comparables, como en el bloque residual: la capa 2 está debajo de la 1.
   la capa 2: directamente, y pasando por la capa 1. Una pregavilla tiene que dar lo mismo por los dos caminos, y eso
   obliga a que la segunda coordenada del producto sea función de la primera, en *todo* el producto. Con dos neuronas
   booleanas es falso (`product_not_functorial`, `product_not_functorial_bool`). La biblioteca pone en la tang los
-  pases locales; en la tang no son el producto, ni siquiera el límite de las puntas (`Loc.ext_tang`,
+  pasos locales; en la tang no son el producto, ni siquiera el límite de las puntas (`Loc.ext_tang`,
   `TipNet.tang_not_limit`).
 * **La gavillificación** (p. 12): «la gavilla `C★` asociada a una pregavilla constante `C` reemplaza `C` en `A★` por
   un producto `Cⁿ`». El mismo argumento, en la estrella: si un valor en `A★` es el producto de los valores de las
@@ -93,7 +97,7 @@ salida, y cada camino aporta el **producto de las jacobianas** de las capas que 
 derivada de la función de costo `F` sale el gradiente (1.3).
 
 **En Lean.** El modelo es explícito: espacios normados de dimensión finita en lugar de variedades, y los datos de
-entrada fijos. `fwd` es el pase hacia adelante; `Pth a n`, los caminos de `a` a `n`, que son finitos; `jac γ`, el
+entrada fijos. `fwd` es el paso hacia adelante; `Pth a n`, los caminos de `a` a `n`, que son finitos; `jac γ`, el
 producto de las jacobianas a lo largo de `γ`; `Dw`, la derivada respecto del peso.
 
 ```lean
@@ -182,8 +186,11 @@ theorem isMin_cases {x : X G} (hx : IsMin x) : ∃ a, x.1 = .orig a ∧ (Output 
 theorem isMax_cases {x : X G} (hx : IsMax x) : (∃ a, x.1 = .orig a ∧ Input a) ∨ ∃ a h, x.1 = .tang a h
 ```
 
-Los recíprocos son `output_isMin`, `input_isMax` y `tang_isMax`. Las divergencias: si un punto tiene dos cubiertas
-distintas justo arriba, es una punta.
+Los recíprocos valen sólo en parte: toda salida es minimal y toda tang es maximal (`output_isMin`, `tang_isMax`), y
+toda entrada que no es punta es maximal (`input_isMax`). Una entrada que es punta de una fusión queda debajo de su
+tang, y una punta que alimenta también a otra capa no es minimal. En la red `xn` de la sesión 1, la entrada 0 es las
+dos cosas (`XorNet.input_tip_not_extremal`). Las divergencias: si un punto tiene dos cubiertas distintas justo
+arriba, es una punta.
 
 ```lean
 theorem divergence {x y z : X G} (hy : x ⋖ y) (hz : x ⋖ z) : y = z ∨ ∃ a, x.1 = .orig a ∧ Tip a
@@ -221,7 +228,7 @@ Las dos fallan por la misma razón que las erratas de §1.3: el atajo hace compa
 | Prop 1.1 (ii)–(iii) y corolario, p. 16 | el topos es el de las pregavillas sobre `X` | `prop_1_1_iii`, `cor_1` | demostrado |
 | Prop 1.2 y corolario, p. 17 | … y el de las gavillas de Alexandrov | `prop_1_2`, `cor_2` | demostrado |
 | p. 18 | el funcionamiento no ve la lógica Ω | `exists_mixed_eq_undecided` | con datos, sí la ve |
-| Thm 1.2, pp. 18–19 | minimales, maximales y divergencias | `isMin_cases`, `isMax_cases`, `divergence` | demostrado en la lectura de BB |
+| Thm 1.2, pp. 18–19 | minimales, maximales y divergencias | `isMin_cases`, `isMax_cases`, `divergence` | demostrado en la lectura de BB; lo recíproco, sólo en parte (`XorNet.input_tip_not_extremal`) |
 | Thm 1.2, pp. 18–19 | los árboles se juntan en los minimales; puntas y tangs, por una flecha irreducible | `not_joined_minimal`, `not_irreducible` | erratas |
 
 [Índice](README.md) · [Capítulo 2 →](cap2.md)

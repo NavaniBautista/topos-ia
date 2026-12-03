@@ -76,7 +76,7 @@ Thm 3.1 y del Lema 3.4, sobre datos (`sat_cond`).
 | Prop 1.2 y corolario, p. 17 | y es el de las gavillas en X con la topología de Alexandrov | `prop_1_2`, `cor_2` | E |
 | advertencia, p. 18 | el funcionamiento ordinario y la retropropagación no reflejan la complejidad de la lógica Ω | la respuesta, con datos: `exists_mixed_eq_undecided` | — |
 | Thm 1.2, p. 18 | «el poset X de una red está hecho de un número finito de árboles, con raíz en los puntos maximales y unidos en los puntos minimales» | tal como está escrito es falso: dos de esos árboles pueden compartir un punto que no es minimal (`not_joined_minimal`) | X |
-| la explicación del Thm 1.2, pp. 18–19 | los minimales son salidas o puntas; los maximales, entradas o tangs; «las únicas divergencias posibles ocurren en las puntas» | es la lectura correcta del teorema: `isMin_cases`, `isMax_cases`, `output_isMin`, `input_isMax`, `tang_isMax`, `divergence` | E |
+| la explicación del Thm 1.2, pp. 18–19 | los minimales son salidas o puntas; los maximales, entradas o tangs; «las únicas divergencias posibles ocurren en las puntas» | es la lectura correcta del teorema: `isMin_cases`, `isMax_cases`, `output_isMin`, `input_isMax`, `tang_isMax`, `divergence`; lo recíproco vale sólo en parte (`XorNet.input_tip_not_extremal`) | E |
 | p. 19 | «las puntas y las tangs están unidas por una flecha irreducible» | `not_irreducible` | X |
 | no está en BB | la topología J es la generada por los forks (fórmula de Caramello y Lafforgue) | `J_eq_gen` | E |
 
@@ -156,7 +156,7 @@ Thm 3.1 y del Lema 3.4, sobre datos (`sat_cond`).
 
 | Pasaje | Qué dice | Núcleo | `BB/` |
 |---|---|---|---|
-| (3.26)–(3.28), pp. 59–60 | el complejo de barras de las funciones de teorías | — | M |
+| (3.26)–(3.28), pp. 59–60 | el complejo bar de las funciones de teorías | — | M |
 | Prop 3.4, p. 60 | el grado 0 cuenta las proposiciones que vienen de la salida | — | P en una fibra; M en global |
 | (3.30), p. 60 | la ecuación de cociclo de grado 0 | — | X |
 | Props 3.5–3.6, p. 61 | todo cociclo de grado ≥ 1 es un coborde; BB lo llaman una «decepción» (p. 62) | — | P, M, y una observación crítica: es automático en un monoide finito con elemento absorbente |
@@ -179,12 +179,12 @@ Thm 3.1 y del Lema 3.4, sobre datos (`sat_cond`).
 | observación, p. 86 | monotonía de los espacios | — | G |
 | pp. 88–94 | el ejemplo de Carnap y Bar-Hillel con tres personas: 64 estados, el grupo 𝔖₃ × D₄ y tres *Ansätze* | — (son conjeturas) | — |
 
-## Capítulo 4. Desdoblamientos y memorias: LSTM y GRU (pp. 94–112)
+## Capítulo 4. Despliegues y memorias: LSTM y GRU (pp. 94–112)
 
 | Pasaje | Qué dice | Núcleo | `BB/` |
 |---|---|---|---|
 | §4.1–4.3, pp. 94–102 | las celdas LSTM, GRU y MGU como sitios; el grado 3; una hipótesis de estructura universal | — (descriptivo) | — |
-| Thm 4.1, pp. 103–105 | la dinámica de una capa no es estructuralmente estable, pero la de cada neurona sí, al menos en regiones acotadas. Se apoya en la teoría del desdoblamiento universal (Whitney, Thom, Malgrange, Mather) y en una hipótesis de BB: en cada neurona puede aparecer la degeneración cúbica `z³` | — | P: las deformaciones cúbicas, la estabilidad donde `u` no cambia de signo, los pliegues y la cúspide de Whitney |
+| Thm 4.1, pp. 103–105 | la dinámica de una capa no es estructuralmente estable, pero la de cada neurona sí, al menos en regiones acotadas. Se apoya en la teoría del despliegue universal (Whitney, Thom, Malgrange, Mather) y en una hipótesis de BB: en cada neurona puede aparecer la degeneración cúbica `z³` | — | P: las deformaciones cúbicas, la estabilidad donde `u` no cambia de signo, los pliegues y la cúspide de Whitney |
 | corolario, p. 105 | «cada celda cumple un papel» | — (no es un enunciado preciso) | — |
 | pp. 105–106 | la cúspide: raíces, monotonía, biestabilidad y una cota de `3^m` para las inversiones | — | E; además, la cota se alcanza |
 | pp. 106–109 | el grupo de trenzas B₃: relación, centro, cocientes 𝔖₃, SL₂(ℤ) y PSL₂(ℤ) | — | E; una errata en la presentación del cociente (X) y su versión corregida (C) |

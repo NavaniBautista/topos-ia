@@ -7,14 +7,14 @@ Los apéndices de BB dan el fondo de varios capítulos: qué clase de topos es e
 Casi todos sus enunciados son precisos, y casi todos están demostrados. Hay tres erratas: la Prop C.2, la Prop D.1 y
 la definición de negación de la p. 135.
 
-## A. Topos localicos e identidades difusas (pp. 120–125)
+## A. Topos locálicos e identidades difusas (pp. 120–125)
 
 Dos pronósticos del clima pueden coincidir en el norte del país y diferir en el sur: son iguales «en el norte». Una
 identidad difusa mide eso. No dice si dos cosas son iguales, sino dónde lo son.
 
 **Qué dicen BB.** Un **Ω-conjunto** es un conjunto con una identidad difusa `δ(x, y)` que no vale «sí» o «no» sino un
 abierto de Ω, el lugar donde `x` y `y` coinciden. Las fórmulas (18)–(24) (p. 120) dan sus axiomas, sus morfismos y su
-composición. Según Bell, un topos localico, como el de una red, es equivalente a la categoría de los Ω-conjuntos (p.
+composición. Según Bell, un topos locálico, como el de una red, es equivalente a la categoría de los Ω-conjuntos (p.
 121). La Prop A.1 (p. 122) dice que un morfismo de Ω-conjuntos da una transformación natural entre las pregavillas
 asociadas (26). La Prop A.2 (p. 123) dice que así se obtiene una equivalencia entre los Ω-conjuntos y las gavillas
 sobre Ω. Es el teorema de Fourman y Scott (1979).
@@ -172,9 +172,9 @@ información semántica lineal: las proposiciones viven en una categoría monoid
   `A ⊗ ¬¬B → ¬¬(A ⊗ B)` (55);
 * **Prop E.1** (p. 135): el exponencial `!` permite localizar el producto en una proposición;
 * **Prop E.2** (p. 138): `¬` es monoidal si y sólo si, para cada objeto `A`, la unidad `η` en `¬A` es un isomorfismo
-  `¬A → ¬¬¬A`. BB la atribuyen a Hasegawa, citando a Melliès y Tabareau. Su **corolario**, en el caso conmutativo:
-  `¬` da una equivalencia entre los objetos donde `η` es un isomorfismo y su categoría opuesta (BB citan [Bel08,
-  Prop. 1.31]);
+  `¬A → ¬¬¬A`. BB la atribuyen a Hasegawa, citando a Melliès y Tabareau. *Conmutativo*, en BB, es el caso en que `¬`
+  es monoidal: la mónada `¬¬` es conmutativa en el sentido de Kock. Su **corolario**, en ese caso: `¬` da una
+  equivalencia entre los objetos donde `η` es un isomorfismo y su categoría opuesta (BB citan [Bel08, Prop. 1.31]);
 * **Lema E.2** (p. 139): si hay una flecha `P → P ⊗ Q`, condicionar por `Q` manda una teoría que excluye `P` a otra
   que también lo excluye.
 
@@ -198,7 +198,7 @@ información semántica lineal: las proposiciones viven en una categoría monoid
   condiciones valen exactamente cuando `P` tiene a lo más un elemento (`negMonoidal_iff`). BB notan (p. 139) que ya
   para `A = 1` la condición, `P ≈ ((P ⇒ P) ⇒ P)`, no es trivial; con `P = 2` falla (`prop_E_2_set`). El teorema en
   una categoría cualquiera no está formalizado;
-* el corolario, en cualquier categoría monoidal simétrica cerrada y sin la hipótesis de conmutatividad
+* el corolario, en cualquier categoría monoidal simétrica cerrada y sin suponer que `¬` sea monoidal
   (`cor_prop_E_2`).
 
 **Errata en la p. 135.** BB definen una negación como un funtor `¬ : A → Aᵒᵖ` cuyo opuesto es adjunto **izquierdo**
@@ -231,7 +231,7 @@ biyección correcta, la (63) de la p. 138: `Hom(B, ¬A) ≃ Hom(A, ¬B)`.
 | Lema E.1, p. 137 | la doble negación es fuerte | `strength`, `costrength` | demostrado |
 | Prop E.1, p. 135 | localizar con `!` | `prop_E_1`, `exclusionAction` | demostrado |
 | Prop E.2, p. 138 | `¬` monoidal ⟺ `η` iso en los `¬A` | `SetModel.prop_E_2`, `prop_E_2_set` | en los conjuntos |
-| corolario, p. 138 | `¬` da una equivalencia con la opuesta | `cor_prop_E_2` | demostrado, sin conmutatividad |
+| corolario, p. 138 | `¬` da una equivalencia con la opuesta | `cor_prop_E_2` | demostrado, sin suponer `¬` monoidal |
 | Lema E.2, p. 139 | condicionar preserva la exclusión | `lemma_E_2` | demostrado |
 | p. 135 | `Hom(¬A, B) ≃ Hom(¬B, A)`; `¬ᵒᵖ ⊣ ¬` | `erratum_E`, `erratum_E_adj` | errata |
 

@@ -427,6 +427,7 @@ theorem Γ.XorNet.entropy_P : VigneauxSite.Hs Γ.XorNet.unif (Γ.labelOf Γ.XorN
 theorem Γ.XorNet.excluded_middle_fails : Γ.tang Γ.XorNet.conv_two ∉ Γ.undecided Γ.XorNet.net Γ.XorNet.P ⊔ (Γ.undecided Γ.XorNet.net Γ.XorNet.P)ᶜ
 theorem Γ.XorNet.excluded_middle_ne_top : Γ.undecided Γ.XorNet.net Γ.XorNet.P ⊔ (Γ.undecided Γ.XorNet.net Γ.XorNet.P)ᶜ ≠ ⊤
 theorem Γ.XorNet.hardness_ten : 2 * Real.log ↑(Fintype.card (Bool × Bool)) < 10
+theorem Γ.XorNet.input_tip_not_extremal : Γ.Input 0 ∧ Γ.Tip 0 ∧ ¬IsMax (Γ.lpt 0) ∧ ¬IsMin (Γ.lpt 0)
 theorem Γ.XorNet.isLaw_unif : VigneauxSite.IsLaw Γ.XorNet.unif
 theorem Γ.XorNet.label_iff : ∀ (ω ω' : Bool × Bool), ⟦ω'⟧ = ⟦ω⟧ ↔ ω'.1 = ω.1
 theorem Γ.XorNet.le_one : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 1 → b = 1

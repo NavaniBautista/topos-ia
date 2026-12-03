@@ -208,8 +208,9 @@ theorem crudeInfo_eq_one_iff (hμ : ∀ ω, 0 < μ ω) (h1 : ∑ ω, μ ω = 1) 
 ```
 
 **El aprendizaje semántico** (p. 35): «un flujo de transformaciones naturales entre objetos dinámicos `X^{w_t}` que
-aumenta la información semántica». La versión nítida es una pérdida que se puede entrenar y cuyo signo dice si la capa
-decide (`decidedLoss_neg_iff_of_card`; [GUIA.md](../GUIA.md), sesión 9).
+aumenta la información semántica». Ese flujo no está formalizado. Lo que hay es una pérdida que se puede entrenar y
+cuyo signo dice si la capa decide (`decidedLoss_neg_iff_of_card`; [GUIA.md](../GUIA.md), sesión 9); que entrenar con
+ella aumente la información semántica no está demostrado.
 
 Es la sesión 5 del seminario (§5.6–5.8). **Demostrado sobre datos**: la definición de BB y su información cruda.
 
@@ -229,6 +230,11 @@ triviales las inclusiones capa por capa, y eso es lo que se formaliza.
 sobreyectivos `F₀ → F₁` con `F₀` no vacío (Lema 2.5); en una confluencia, los pares cuyo mapa producto es sobreyectivo
 (Lema 2.6); en una divergencia, los pares de mapas sobreyectivos (Lema 2.7). En una red de dos capas, ser fibrante
 quiere decir que toda actividad de la capa de abajo viene de alguna de la capa de arriba.
+
+Los nombres son los de la categoría de BB, que es el orden de la red con una flecha `x → y` cuando `x ≤ y`. En la
+confluencia hay dos puntos debajo de uno, como una capa que alimenta a dos capas que no son fusiones; en la
+divergencia, un punto debajo de dos, como una punta, que está debajo de su tang y de la capa que la calcula. Para
+quien piensa en el flujo de los datos, los nombres van al revés.
 
 **En Lean** (`BB/Lurie.lean`):
 
@@ -292,9 +298,9 @@ El Thm 2.3 está en el **modelo de los grupoides** (Hofmann y Streicher), donde 
 (`isIsofibration_iff_isPreFibered`):
 
 * **sobre un punto** (`grpdML`): los tipos se componen (`Σ`) y son estables bajo sustitución; las cofibraciones
-  triviales son estables bajo cambio de base (la condición (1) de Arndt y Kapulkin); `Π` con sus reglas β y η, que lo
-  hacen el adjunto derecho de la sustitución, y que es otra vez un tipo; y los tipos identidad, con su eliminador `J`
-  y la regla de cómputo estricta;
+  triviales son estables bajo cambio de base a lo largo de una fibración (la condición (1) de Arndt y Kapulkin); `Π`
+  con sus reglas β y η, que lo hacen el adjunto derecho de la sustitución, y que es otra vez un tipo; y los tipos
+  identidad, con su eliminador `J` y la regla de cómputo estricta;
 * **sobre el orden de la red** (`netML`): lo mismo para los diagramas de grupoides, con tipos *escindidos*, es decir,
   con levantamientos elegidos que conmutan con las restricciones. En un orden bien fundado, como el de una red, toda
   fibración de Reedy es escindida (`reedySplit`), así que `Π` y `J` valen para ellas (`reedy_pi_type`, `reedy_J`).

@@ -25,7 +25,7 @@ Este proyecto propone uno, demuestra sus propiedades con una computadora y lo en
 ## 2. La propuesta de Belfiore y Bennequin
 
 En 2021, Jean-Claude Belfiore y Daniel Bennequin publicaron *Topos and Stacks of Deep Neural Networks* (BB), un texto
-de 150 páginas. Su idea central es que **toda red neuronal define un topos**.
+de 139 páginas, más la bibliografía. Su idea central es que **toda red neuronal define un topos**.
 
 Un **topos** se puede pensar como un universo de conjuntos que varían. Aquí varían a lo largo de la red: en cada
 punto de la red hay un conjunto, por ejemplo el de las actividades posibles de una capa, y hay reglas que dicen cómo
@@ -50,7 +50,7 @@ X con un significado preciso:
 
 > en X, un punto está **debajo** de otro cuando lo que ve se calcula a partir de lo que ve el de arriba.
 
-Arriba están las entradas y las tangs; abajo, las salidas. Arriba sabe más.
+Arriba de todo sólo hay entradas y tangs, y abajo de todo, salidas y puntas. Arriba sabe más.
 
 ## 4. Lo primero que hicimos: el capítulo 1 de BB, en Lean
 
@@ -158,7 +158,8 @@ log-suma-exp y la derivada como suma sobre caminos.
 
 **Es de este proyecto**, hasta donde encontramos:
 
-* una formalización verificada del capítulo 1 de BB, con sus imprecisiones corregidas y demostradas;
+* una versión formal y verificada de cada enunciado numerado de BB (el capítulo 1 en el núcleo, el resto en la
+  biblioteca `BB`), con sus imprecisiones corregidas y demostradas;
 * la forma precisa del funcionamiento semántico que BB esbozan en §2.3: la familia de particiones de los datos
   como el objeto único del que salen la lógica, la información, la simetría y el aprendizaje;
 * el puente «decidir es información completa» y la pérdida cuyo signo decide, en ese marco;

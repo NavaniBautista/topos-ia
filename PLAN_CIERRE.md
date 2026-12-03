@@ -17,9 +17,10 @@ Las correcciones C1–C9 de esa versión están hechas.
 
 | Pieza | Estado |
 |---|---|
-| Biblioteca `ToposIA` | 27 módulos, unas 5 000 líneas, 626 declaraciones congeladas. Sin `sorry` y con sólo los tres axiomas estándar; oráculo independiente en 400 redes; 63 mutantes, todos detectados. Tiene 10 de los 48 enunciados numerados de BB (4 enteros y 6 en casos particulares) y la parte de BB con datos (F3) |
+| Biblioteca `ToposIA` | 27 módulos, unas 5 000 líneas, 627 declaraciones congeladas. Sin `sorry` y con sólo los tres axiomas estándar; oráculo independiente en 400 redes; 63 mutantes, todos detectados. Tiene 10 de los 48 enunciados numerados de BB (4 enteros y 6 en casos particulares) y la parte de BB con datos (F3) |
 | Biblioteca `BB` | el resto de BB, traído del repositorio anterior sin su historia: 39 módulos, unas 11 000 líneas, 1859 declaraciones congeladas. Una versión formal de cada uno de los 48 enunciados numerados, con sus erratas, hipótesis faltantes y versiones corregidas. Pasa las mismas verificaciones que el núcleo, salvo la mutación |
 | Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR, [MAPA_BB](docs/MAPA_BB.md) y, nuevo, [docs/bb](docs/bb/README.md): la lectura de BB de principio a fin, citando el Lean |
+| Revisión | una revisión de todo el texto por especialidad ([historia/REVISION_EXPERTOS.md](docs/historia/REVISION_EXPERTOS.md)): ningún teorema falso; cinco afirmaciones mayores y trece menores corregidas en la prosa, un contraejemplo nuevo en Lean y la terminología al uso mexicano |
 | Seminario | la sesión 1 está completa y **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
 | Publicación | no hay nada publicado: no hay remoto y todos los commits son locales |
 

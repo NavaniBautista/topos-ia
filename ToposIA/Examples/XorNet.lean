@@ -34,6 +34,10 @@ above the merge layer `2`: BB's fork `a′ → A★ → A ← a` has its arrows 
 from it; the merge function then turns the pair into `d xor n`. Deciding only goes up
 (`decided_mono`) and information only grows up (`mutualInfo_monotone`).
 
+So the data layer `0`, an input and a tip, is neither maximal nor minimal: it lies below the tang,
+and its copy `3` lies below it (`input_tip_not_extremal`). The converses of `isMax_cases` and
+`isMin_cases` fail, and `input_isMax` needs its hypothesis `¬ Tip a`.
+
 * `decided_tang`: the tang decides **every** proposition: its tips are both inputs. This does not
   depend on the merge function.
 * For `P = "d = true"`: the data layer decides `P` (`decided_data`); the merge `2 = d xor n`, below
@@ -70,6 +74,20 @@ namespace XorNet
 abbrev xn : Γ := ofEdges 4 [(0, 2), (1, 2), (0, 3)] (by decide)
 
 lemma conv_two : Conv (G := xn) 2 := by decide
+
+/-- **Not every input is maximal, not every tip is minimal.** The data layer `0` is an input and a
+tip of the merge `2`: it lies below the tang of `2`, and its copy `3` lies below it. -/
+theorem input_tip_not_extremal :
+    Input (G := xn) 0 ∧ Tip (G := xn) 0 ∧
+      ¬ IsMax (lpt (G := xn) 0) ∧ ¬ IsMin (lpt (G := xn) 0) := by
+  refine ⟨by decide, ⟨2, by decide, conv_two⟩, fun h => ?_, fun h => ?_⟩
+  · have e := le_antisymm (tip_le_tang conv_two (by decide : xn.adj 0 2))
+      (h (tip_le_tang conv_two (by decide : xn.adj 0 2)))
+    have e1 := congrArg Subtype.val e
+    simp at e1
+  · have e : (0 : Fin 4) = 3 := eq_of_le_lpt (by unfold Conv; decide)
+      (h (lpt_le_pred (by unfold Conv; decide) (by decide : xn.adj 0 3)))
+    exact absurd e (by decide)
 
 /-- The layers: `2 = d xor n`, `3 = d`; the inputs are given by the data. -/
 def f (b : Fin 4) (_ : Unit) (ins : {b' // xn.adj b' b} → Bool) : Bool :=

@@ -252,7 +252,7 @@ cada par `x < y` sin nada en medio.
 
 ### 2.2 El Thm 1.2 de BB, en su lectura correcta
 
-**Intuición.** Arriba de todo están las entradas y las tangs, y abajo de todo, las salidas y las puntas.
+**Intuición.** Arriba de todo sólo puede haber entradas y tangs, y abajo de todo, sólo salidas y puntas.
 
 **Enunciado.** Los elementos maximales de X son entradas o tangs. Los minimales son salidas o puntas. Si un punto
 está cubierto por dos puntos distintos, es una punta.
@@ -272,7 +272,9 @@ theorem divergence {x y z : X G} (hy : x ⋖ y) (hz : x ⋖ z) :
 ```
 
 > **Lo que NO dice.** No toda entrada es maximal: una entrada que es punta queda debajo de su tang. En `xn`, las
-> entradas 0 y 1 están debajo de `A₂`.
+> entradas 0 y 1 están debajo de `A₂`. Tampoco toda punta es minimal: la entrada 0 alimenta también a su copia 3,
+> que queda debajo de ella (`XorNet.input_tip_not_extremal`). Lo recíproco vale para las salidas (`output_isMin`),
+> para las tangs (`tang_isMax`) y para las entradas que no son puntas (`input_isMax`).
 
 ### 2.3 Imprecisiones de BB §1, con demostración (`ToposIA/Errata.lean`)
 
@@ -683,8 +685,8 @@ theorem cond_natural_iff (x : X G) (Q : Set Ω) :
 
 > **Lo que NO dice.** El hueco no es un efecto de los datos. En el modelo del Lema 2.4 de BB (`λ` es la imagen
 > directa y `τ′` la inversa), que cumple la hipótesis fuerte, (3.16) falla en general
-> (`Propagation.eq_3_16_model_false`, en `BB/Propagation.lean`). Hace falta que `λ` sea un morfismo de álgebras de
-> Heyting, y BB lo suponen sólo para las fibraciones de grupoides.
+> (`Propagation.eq_3_16_model_false`, en `BB/Propagation.lean`). Con la hipótesis fuerte, basta además con que `λ`
+> preserve `⇒` (`Propagation.eq_3_16`), y BB sólo lo afirman para las fibraciones de grupoides (Thm 2.1).
 
 **Ejercicio estrella.** `decided_of_coarsening` con k-medias.
 
@@ -734,8 +736,8 @@ theorem notMem_sup_compl_Iic {x y : α} (h : x < y) : y ∉ LowerSet.Iic x ⊔ (
 ### 6.4 La sombra clásica vive en los puntos minimales
 
 **Enunciado** (Caicedo, en un poset finito). `x ∈ ¬¬U` si y sólo si todo punto minimal debajo de `x` está en `U`.
-Los valores de verdad regulares (`¬¬U = U`) corresponden a los subconjuntos de los puntos minimales: las salidas y
-las puntas (Thm 1.2).
+Los valores de verdad regulares (`¬¬U = U`) corresponden a los subconjuntos de los puntos minimales, que son
+salidas o puntas (Thm 1.2).
 
 ```lean
 theorem mem_compl_compl_iff [WellFoundedLT α] (U : LowerSet α) (x : α) :
@@ -933,7 +935,8 @@ theorem decided_invariant {K : Type*} [Group K] [MulAction K Ω] {y : X G}
     P ∈ Invariance.invariantSets K Ω
 ```
 
-> **Lo que NO dice.** Sólo el caso de grupos. Los *stacks* de BB §2–3 quedan fuera.
+> **Lo que NO dice.** Sólo el caso de grupos, sobre datos. Las pilas de BB §2–3 están en la biblioteca `BB`, sin
+> datos ([bb/cap2.md](bb/cap2.md)).
 
 **Ejercicio estrella.** Los parámetros de una capa equivariante a rotaciones.
 
@@ -944,12 +947,13 @@ theorem decided_invariant {K : Type*} [Group K] [MulAction K Ω] {y : X G}
 ### 9.1 El Lema 1.1 de BB
 
 `lemma_1_1` y `backprop` (cuatro líneas cada uno). La derivada de la actividad de una capa `n` respecto a los pesos
-de la capa `a` es una suma, sobre los caminos de `a` a `n`, de productos de jacobianos parciales (BB, ec. (1.10)). Con una
-energía `F` se compone a la izquierda con `dF` (BB, (1.3)).
+de la capa `a` es una suma, sobre los caminos de `a` a `n`, de productos de jacobianos parciales (BB, ec. (1.10)).
+Con una energía `F` se compone a la izquierda con `dF` (BB, (1.3)).
 
 > **Lo que NO dice.** Es la derivada en modo directo, no el adjunto (el gradiente como VJP). El «Teorema 1.1» de BB
-> («la retropropagación es un flujo de transformaciones naturales») no es un enunciado preciso en el artículo y no
-> está formalizado.
+> («la retropropagación es un flujo de transformaciones naturales») no es un enunciado preciso en el artículo. La
+> biblioteca `BB` demuestra una lectura (`BB.thm_1_1`): con el funcionamiento congelado mientras se da el paso, el
+> paso de gradiente es una transformación natural de la pregavilla de los pesos ([bb/cap1.md](bb/cap1.md), §1.4).
 
 ### 9.2 Decidir como fórmula
 
@@ -1017,12 +1021,13 @@ Problemas abiertos, que pueden ser proyectos para los participantes:
 2. **Ω infinito**: leyes continuas en lugar de muestras finitas.
 3. **El entrenamiento**: que bajar la pérdida lleve a decidir, y la convergencia.
 4. **Del softmax a la asignación dura**: que los átomos suaves tiendan a los duros cuando los puntajes se afilan.
-5. **Los stacks de BB §2–3**, más allá de los grupos.
+5. **Las pilas de BB §2–3 sobre datos**, más allá de los grupos (en la biblioteca `BB` están sin datos).
 6. **Transportar la lógica** de las pregavillas en X a `Sh(C, J)` por `cor_1`.
 7. **El adjunto**: el gradiente como VJP, la retropropagación propiamente dicha.
 8. **Otra pérdida**: `H(P ∣ estados suaves)`, suave en los pesos y nula si y sólo si `y` decide `P` (con soporte
    completo).
-9. **Un enunciado preciso** para el «Teorema 1.1» de BB.
+9. **El «Teorema 1.1» sin congelar**: un ejemplo en que el paso de gradiente, con las actividades recalculadas con
+   todos los pesos, no es natural.
 
 ---
 

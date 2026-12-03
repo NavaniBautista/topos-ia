@@ -76,7 +76,8 @@ Intel i5-13600KF (20 hilos), WSL2 con 54 GB de memoria visible, Linux 6.18. Dici
   ```
 
   Escoge un valor por debajo de la memoria física y de al menos 12 GB: la compilación de `ToposIA` usó a lo más
-  3.4 GB, y la de `BB`, hasta 7.6 GB en un solo proceso (tabla de arriba). Aplica el cambio con `wsl --shutdown` desde Windows.
+  3.4 GB, y la de `BB`, hasta 7.6 GB en un solo proceso (tabla de arriba). Aplica el cambio con `wsl --shutdown`
+  desde Windows.
 * **Compila con `nice`** (`nice lake build`) si quieres que el escritorio siga respondiendo.
 * **Editor**: VS Code con la extensión *Lean 4*. Abre la carpeta desde la terminal de WSL con `code .`.
 

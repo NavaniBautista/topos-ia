@@ -46,8 +46,8 @@ Todos los resultados son sobre una misma red con datos, `N : Net G Ω`:
   el punto decide (sesión 9).
 
 Un ejemplo con ruido, la red `xn`, muestra que nada de esto es vacío: la tang de la fusión decide toda proposición,
-y la fusión `d xor n` no sabe nada del dato. `Γ.topos_ia` (`ToposIA/Main.lean`) reúne 20 de estos enunciados como
-un mapa.
+y, con ruido uniforme, la fusión `d xor n` no sabe nada del dato. `Γ.topos_ia` (`ToposIA/Main.lean`) reúne 20 de
+estos enunciados como un mapa.
 
 ## Compilar y verificar
 
@@ -91,7 +91,7 @@ La biblioteca `BB` (`BB/`, 39 módulos) sigue el orden del artículo. Su índice
 * La biblioteca principal no es todo BB: tiene el capítulo 1, el caso de los grupos de §2.1 y lo que se lee sobre
   datos de §2.3 y §3.1–3.4. El resto está en la biblioteca `BB`, a veces en un modelo o en un caso particular. No
   están formalizados el capítulo 5 y §4.5, que son programas; la sintaxis de la teoría de tipos del Thm 2.3; la
-  teoría de los desdoblamientos universales que sostiene el Thm 4.1, ni las pilas con `Cat` en lugar de grupoides
+  teoría de los despliegues universales que sostiene el Thm 4.1, ni las pilas con `Cat` en lugar de grupoides
   ([docs/bb](docs/bb/README.md)).
 * El espacio de muestras Ω es finito.
 * De la cohomología de la información sólo está la mitad fácil: `H¹` generado por `H` no está demostrado.

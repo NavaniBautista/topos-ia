@@ -73,8 +73,9 @@ copregavillas sobre una subcategoría más chica (Lema 3.3).
 * **Lema 3.1**: `lemma_3_1`, y sobre la subcategoría, `lemma_3_1_A'`. **Demostrado.**
 * **Lema 3.2**: `lemma_3_2`, y su corolario, `cor_lemma_3_2`. **Necesita una hipótesis más**: el paso clave de la
   prueba es que `π^★` conmute con la negación. El Thm 2.1 lo da en grupoides, punto por punto, pero no para las
-  proposiciones globales (`feedforward_global_inf_false`). En el modelo del Lema 2.4, donde valen (2.24) y (2.30), el
-  lema es falso (`lemma_3_2_model_false`).
+  proposiciones globales: en el ejemplo de `feedforward_global_inf_false`, la negación de «es el primer punto» es «es
+  el segundo», cuya imagen es todo, mientras que la negación de la imagen de «es el primero» es vacía. En el modelo
+  del Lema 2.4, donde valen (2.24) y (2.30), el lema es falso (`lemma_3_2_model_false`).
 * **Sobre datos**, el paso de negación vale para `P` si y sólo si ningún estado está *mezclado*, es decir, ningún
   estado tiene a la vez muestras de `P` y de `¬P`, si y sólo si `P` está saturada (`neg_step_iff`;
   `decided_iff_neg_step` en una red). En versión graduada, la masa de las muestras en estados mezclados es un
@@ -158,9 +159,9 @@ theorem theory_coherent {x y : X G} (h : x ≤ y) (ω : Ω) :
     theory N x ω = theory N y ω ∩ {P | Decided N x P}
 ```
 
-La versión aproximada de BB es la verdad graduada, que crece hacia arriba (`truth_monotone`). Y el acuerdo de la p. 59
-tiene una respuesta precisa: la variedad lógica de `P` en `y` (las muestras cuya teoría en `y` contiene `P`) es la
-variedad dinámica (las muestras de `P`) si y sólo si `y` decide `P`.
+La coherencia aproximada que observan BB se mide con la verdad graduada, que crece hacia arriba (`truth_monotone`). Y
+el acuerdo de la p. 59 tiene una respuesta precisa: la variedad lógica de `P` en `y` (las muestras cuya teoría en `y`
+contiene `P`) es la variedad dinámica (las muestras de `P`) si y sólo si `y` decide `P`.
 
 ```lean
 theorem agreement_iff (y : X G) (P : Set Ω) : {ω | P ∈ theory N y ω} = P ↔ Decided N y P
@@ -172,7 +173,7 @@ por una proposición `P`, «una foliación de las actividades» (p. 57), no est�
 ## 3.3 Información semántica: construcciones homológicas (pp. 59–73)
 
 BB definen la información semántica como cohomología: las cocadenas son funciones de las teorías, y el monoide `A_P`
-actúa por condicionamiento, `(Q.φ)(S) = φ(S|Q)`. Es el complejo de barras (3.26)–(3.28) (`BB/InfoCohomology.lean`).
+actúa por condicionamiento, `(Q.φ)(S) = φ(S|Q)`. Es el complejo bar (3.26)–(3.28) (`BB/InfoCohomology.lean`).
 
 ### Grado 0: la Prop 3.4 y una errata en (3.30) (p. 60)
 
@@ -211,7 +212,7 @@ theorem acyclic {z : M} (hz : ∀ m, m * z = z) {n : ℕ} (φ : Cochain M V (n +
 ```
 
 `A_P` es un caso (`absorbing`), en una fibra (`prop_3_6`) y sobre toda la subcategoría, con familias naturales
-(`s_natural_push`, `natural_d`, `prop_3_6_global`). Que el complejo de barras calcule los `Ext` es estándar y no está
+(`s_natural_push`, `natural_d`, `prop_3_6_global`). Que el complejo bar calcule los `Ext` es estándar y no está
 formalizado. Dos primitivos del mismo cociclo difieren en un cociclo (`remark_p61`).
 
 **Una observación crítica.** La decepción no depende de la semántica: es automática. Todo monoide finito,
@@ -225,6 +226,14 @@ theorem acyclic_of_finite {N W : Type*} [CommMonoid N] [Finite N] [AddCommGroup 
 ```
 
 **Demostrado, en el modelo de las funciones de teorías.**
+
+**Pero la cohomología de la información no es trivial en general.** Lo que vuelve acíclica a la de BB en global es
+que el elemento absorbente `P` se transporta de un punto a otro (`prop_3_6_global`). En la cohomología de Shannon
+(Baudot y Bennequin; Vigneaux) no pasa así. En cada variable `X`, las variables más gruesas forman un monoide con `X`
+como elemento absorbente, y ahí la entropía es un coborde (`VigneauxSite.local_coboundary`); pero esos absorbentes
+no se transportan, y en la estructura de información de una red la entropía no es un coborde
+(`network_entropy_class_ne_zero`, la mitad fácil del teorema de Vigneaux; [GUIA.md](../GUIA.md), §7.6). La
+decepción viene de que BB transportan `P`, no de la cohomología misma.
 
 ### Ambigüedad e información mutua: (3.43)–(3.48) (pp. 62–64)
 
@@ -290,7 +299,7 @@ falta es que `π^★` preserve `⇒`. **En un modelo, con esa hipótesis.**
 
 ## 3.4 Construcciones homotópicas (pp. 73–94)
 
-**Qué dicen BB.** En lugar de números, espacios: BB generalizan el complejo de barras a conjuntos simpliciales de
+**Qué dicen BB.** En lugar de números, espacios: BB generalizan el complejo bar a conjuntos simpliciales de
 teorías y proposiciones, y definen *espacios de información* como colímites homotópicos. Proponen una divergencia de
 Kullback–Leibler semántica (pp. 76–77), que sería una distancia bajo la hipótesis de concavidad estricta, la que §3.3
 muestra imposible. Lo que sí tiene enunciados es una **ecuación de Shannon no abeliana**: con `H_Q(S)` el espacio de
