@@ -22,7 +22,7 @@ Las correcciones C1–C9 de esa versión están hechas.
 | Documentos | README, RELATO, GUÍA con las diez sesiones, NOTACION, INSTALAR, [MAPA_BB](docs/MAPA_BB.md) y, nuevo, [docs/bb](docs/bb/README.md): la lectura de BB de principio a fin, citando el Lean |
 | Revisión | una revisión de todo el texto por especialidad ([historia/REVISION_EXPERTOS.md](docs/historia/REVISION_EXPERTOS.md)): ningún teorema falso; cinco afirmaciones mayores y trece menores corregidas en la prosa, un contraejemplo nuevo en Lean y la terminología al uso mexicano |
 | Seminario | la sesión 1 está completa y **pendiente de tu aprobación**; las sesiones 2–10 sólo existen en la GUÍA |
-| Publicación | no hay nada publicado: no hay remoto y todos los commits son locales |
+| Publicación | respaldo privado en GitHub, [NavaniBautista/topos-ia](https://github.com/NavaniBautista/topos-ia) (F2). Nada es público todavía |
 
 ## 2. Lo que cambió al leer BB completo
 
@@ -175,9 +175,9 @@ Cada fricción se anota y se corrige; el resultado entra en v1.1.
 | # | Decisión | Opciones | Recomendación |
 |---|---|---|---|
 | P1 | Dónde | tu cuenta de GitHub (`gh` ya tiene una sesión abierta) / una organización | **decidido**: tu cuenta, github.com/NavaniBautista |
-| P2 | Nombre | `topos-ia`, `topos-ia-core`, otro | `topos-ia` |
-| P3 | Visibilidad | privado primero, público al terminar / público ya | privado primero |
-| P4 | Correo de los commits | dejar `nav@localhost` / reescribirlos con tu correo *noreply* de GitHub | *noreply*: los commits quedan ligados a tu perfil sin exponer tu correo. Reescribir es seguro ahora, porque nada se ha publicado |
+| P2 | Nombre | `topos-ia`, `topos-ia-core`, otro | **decidido**: `topos-ia` |
+| P3 | Visibilidad | privado primero, público al terminar / público ya | **decidido**: privado primero |
+| P4 | Correo de los commits | dejar `nav@localhost` / reescribirlos con tu correo *noreply* de GitHub | **decidido**: dejar `nav@localhost`. Mientras el repositorio sea privado, se puede reescribir después con un push forzado |
 | P5 | Cuánto del archivo se trae | (a) sólo las erratas (F5) / (b) además F9.1–F9.4 / (c) todo, con el Thm 2.3 (F9.5) | **decidido**: (c), todo. Hecho |
 | P6 | Sesiones 5–10 | kits completos / fichas de una página, con los kits escritos durante el seminario | kits completos, para que nadie dependa del autor |
 | P7 | El repositorio anterior | no publicarlo / publicarlo aparte, después de limpiar su historia | no publicarlo: lo útil se trae en F5 y F9, y su historia contiene PDFs de terceros |
@@ -208,7 +208,7 @@ Los esfuerzos son estimaciones. Los de F5 y F9 se ajustan con la medición de F5
 | Fase | Quién | Esfuerzo |
 |---|---|---|
 | F1 | tú | tres lecturas y siete decisiones |
-| F2 | yo, con tu OK | minutos, más la primera corrida de la integración continua |
+| F2 | yo, con tu OK | minutos; hecho. Falta revisar la primera corrida de la integración continua |
 | F3 | yo | dos jornadas; hecho |
 | F4 | yo | tres jornadas |
 | F5 | yo | una jornada; hecho |
@@ -218,4 +218,4 @@ Los esfuerzos son estimaciones. Los de F5 y F9 se ajustan con la medición de F5
 | F9 | yo | con (b), unas cuatro jornadas; F9.5 añade unas dos. Hecho, con (c) |
 | F10 | tú y un colega | una tarde |
 
-Tus puntos de control: F1, F2 y F8. P1 y P5 ya están decididos.
+Tus puntos de control: F1 (P6, P7 y la sesión 1) y F8. P1–P5 ya están decididos.
