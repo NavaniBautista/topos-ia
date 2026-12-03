@@ -137,6 +137,7 @@ def Γ.XTop : Γ → Type  [body#2570356454]
 def Γ.XorNet.P : Set (Bool × Bool)  [body#1023018132]
 def Γ.XorNet.Q : Set (Bool × Bool)  [body#2808249456]
 def Γ.XorNet.f : (b : Fin 4) → Unit → ({ b' // Γ.XorNet.xn.adj b' b } → Bool) → Bool  [body#522270540]
+def Γ.XorNet.info : Γ.XorNet.xn.X → ℝ  [body#3019068016]
 def Γ.XorNet.net : Γ.XorNet.xn.Net (Bool × Bool)  [body#1383315037]
 def Γ.XorNet.unif : Bool × Bool → ℝ  [body#1832635098]
 def Γ.XorNet.xn : Γ  [body#2157150381]
@@ -411,9 +412,9 @@ theorem Γ.XorNet.le_one : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 1 → b = 1
 theorem Γ.XorNet.le_two : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 2 → b = 2
 theorem Γ.XorNet.le_zero : ∀ {b : Fin 4}, Γ.lpt b ≤ Γ.lpt 0 → b = 0 ∨ b = 3
 theorem Γ.XorNet.loss_tang_merge : Γ.decidedLoss Γ.XorNet.net 10 (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P < 0 ∧   1 / 2 ≤ Γ.decidedLoss Γ.XorNet.net 10 (Γ.lpt 2) Γ.XorNet.P
-theorem Γ.XorNet.merge_destroys_information : Γ.lpt 2 ≤ Γ.tang Γ.XorNet.conv_two ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) = Real.log 2 ∧     Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.tang Γ.XorNet.conv_two)) (Γ.labelOf Γ.XorNet.P) = Real.log 2 ∧       Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0 ∧ 0 < Real.log 2
-theorem Γ.XorNet.mutualInfo_data_tang : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.lpt 0)) (Γ.labelOf Γ.XorNet.P) = Real.log 2 ∧   Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.tang Γ.XorNet.conv_two)) (Γ.labelOf Γ.XorNet.P) = Real.log 2
-theorem Γ.XorNet.mutualInfo_xor : Γ.mutualInfo Γ.XorNet.unif (Γ.states Γ.XorNet.net (Γ.lpt 2)) (Γ.labelOf Γ.XorNet.P) = 0
+theorem Γ.XorNet.merge_destroys_information : Γ.lpt 2 ≤ Γ.tang Γ.XorNet.conv_two ∧   Γ.XorNet.info (Γ.lpt 0) = Real.log 2 ∧     Γ.XorNet.info (Γ.tang Γ.XorNet.conv_two) = Real.log 2 ∧ Γ.XorNet.info (Γ.lpt 2) = 0 ∧ 0 < Real.log 2
+theorem Γ.XorNet.mutualInfo_data_tang : Γ.XorNet.info (Γ.lpt 0) = Real.log 2 ∧ Γ.XorNet.info (Γ.tang Γ.XorNet.conv_two) = Real.log 2
+theorem Γ.XorNet.mutualInfo_xor : Γ.XorNet.info (Γ.lpt 2) = 0
 theorem Γ.XorNet.nonvacuous : Γ.Decided Γ.XorNet.net (Γ.lpt 0) Γ.XorNet.P ∧   ¬Γ.Decided Γ.XorNet.net (Γ.lpt 2) Γ.XorNet.P ∧ Γ.Decided Γ.XorNet.net (Γ.tang Γ.XorNet.conv_two) Γ.XorNet.P
 theorem Γ.XorNet.not_decided_xor : ¬Γ.Decided Γ.XorNet.net (Γ.lpt 2) Γ.XorNet.P
 theorem Γ.XorNet.run_0 : ∀ (ω : Bool × Bool), Γ.val (Γ.run Γ.XorNet.net ω) 0 = ω.1

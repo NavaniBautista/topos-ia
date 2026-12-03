@@ -53,9 +53,14 @@ open scoped Classical in
 lemma Hs_nonneg {q : Ω → ℝ} (hq : IsLaw q) (r : Setoid Ω) : 0 ≤ Hs q r :=
   Entropy.H_nonneg hq.nonneg hq.sum_one _
 
-/-- **Refining a partition can only increase its entropy.** -/
+/-- **Refining a partition can only increase its entropy.** For `r` finer than `s`, the chain rule
+(`local_coboundary`) gives `H(r) = H(s) + Σ_c P(c) H(r | c)` over the blocks `c` of `s`, and an
+entropy is never negative. -/
 theorem Hs_antitone {p : Ω → ℝ} (hp : IsLaw p) {r s : Setoid Ω} (h : r ≤ s) : Hs p s ≤ Hs p r := by
-  grind [local_coboundary, act_nonpos, Hs, Hs_nonneg]
+  have hcond : act p s (fun q => -Hs q r) ≤ 0 :=
+    act_nonpos hp s fun q hq => neg_nonpos.2 (Hs_nonneg hq r)
+  rw [local_coboundary hp h]
+  linarith
 
 /-- **Information grows up the site**: a point sees at least as much as every point below it. -/
 theorem entropy_monotone {p : Ω → ℝ} (hp : IsLaw p) {x y : X G} (h : x ≤ y) :

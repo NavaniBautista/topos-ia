@@ -133,16 +133,13 @@ theorem decided_tang (Q : Set (Bool × Bool)) :
 below the tang. Nothing is lost and then recovered: deciding only goes up (`decided_mono`), the data
 layer and the merge are incomparable, and the merge function destroys what the tang knew. -/
 theorem nonvacuous :
-    Decided net (lpt (G := xn) 0) P ∧
-    ¬ Decided net (lpt (G := xn) 2) P ∧
-    Decided net (tang conv_two) P :=
+    Decided net (lpt 0) P ∧ ¬ Decided net (lpt 2) P ∧ Decided net (tang conv_two) P :=
   ⟨decided_data, not_decided_xor, decided_tang P⟩
 
 /-- In particular the layer `2` lies in the open "undecided", a non-trivial truth value of the
 topos. -/
 theorem undecided_nontrivial :
-    lpt (G := xn) 2 ∈ undecided net P ∧
-      tang conv_two ∉ undecided net P :=
+    lpt (G := xn) 2 ∈ undecided net P ∧ tang conv_two ∉ undecided net P :=
   ⟨not_decided_xor, fun h => h (decided_tang P)⟩
 
 /-- **Excluded middle fails at the tang** for the truth value `U = "P is undecided"`: `U` contains
@@ -150,9 +147,7 @@ the merge `2`, which lies below the tang, but not the tang. An instance of
 `DoubleNeg.notMem_sup_compl`: excluded middle fails in the truth values of every poset with two
 comparable points (`DoubleNeg.notMem_sup_compl_Iic`), so this says nothing about the data beyond
 `undecided_nontrivial`. -/
-theorem excluded_middle_fails :
-    tang conv_two ∉ undecided net P ⊔
-      (undecided net P)ᶜ :=
+theorem excluded_middle_fails : tang conv_two ∉ undecided net P ⊔ (undecided net P)ᶜ :=
   DoubleNeg.notMem_sup_compl (lpt_le_tang conv_two) not_decided_xor fun h => h (decided_tang P)
 
 theorem excluded_middle_ne_top :
@@ -209,25 +204,28 @@ lemma Hs_label (q : Bool × Bool → ℝ) :
 theorem entropy_P : Hs unif (labelOf P) = log 2 := by rw [Hs_label, H_data]
 
 open scoped Classical in
+/-- `info y`: what the point `y` of the site knows about the data bit, the mutual information
+`I(states y ; P)` for the uniform law. -/
+noncomputable abbrev info (y : X xn) : ℝ := mutualInfo unif (states net y) (labelOf P)
+
+open scoped Classical in
 /-- **The layer `d xor n` has no information at all about the data** (one-time pad):
 `I(d xor n ; d) = 0`. -/
-theorem mutualInfo_xor :
-    mutualInfo unif (states net (lpt (G := xn) 2)) (labelOf P) = 0 := by
+theorem mutualInfo_xor : info (lpt 2) = 0 := by
   have hk : ∀ ω ω' : Bool × Bool,
       Quotient.mk (states net (lpt (G := xn) 2)) ω =
         Quotient.mk (states net (lpt (G := xn) 2)) ω' ↔
       xor ω.1 ω.2 = xor ω'.1 ω'.2 := by
     intro ω ω'
     rw [Quotient.eq, states_layer, run_2, run_2]
-  unfold mutualInfo condEnt act
+  unfold info mutualInfo condEnt act
   rw [Entropy.avg_congr_ker unif hk]
   simp_rw [Hs_label]
   rw [avg_xor_data, H_data, sub_self]
 
 /-- **The data layer and the tang have full information**: `I = H(d) = log 2`. -/
-theorem mutualInfo_data_tang :
-    mutualInfo unif (states net (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states net (tang conv_two)) (labelOf P) = log 2 := by
+theorem mutualInfo_data_tang : info (lpt 0) = log 2 ∧ info (tang conv_two) = log 2 := by
+  unfold info
   rw [mutualInfo_of_decided _ isLaw_unif decided_data,
       mutualInfo_of_decided _ isLaw_unif (decided_tang P),
     entropy_P]
@@ -237,12 +235,8 @@ theorem mutualInfo_data_tang :
 and the data layer carry `log 2` of information about the data bit; the merge `d xor n` carries none
 (one-time pad). This agrees with `mutualInfo_monotone`: information only grows up the site, and here
 it drops from the tang down to the merge. -/
-theorem merge_destroys_information :
-    lpt (G := xn) 2 ≤ tang conv_two ∧
-    mutualInfo unif (states net (lpt (G := xn) 0)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states net (tang conv_two)) (labelOf P) = log 2 ∧
-    mutualInfo unif (states net (lpt (G := xn) 2)) (labelOf P) = 0 ∧
-    0 < log (2 : ℝ) :=
+theorem merge_destroys_information : lpt (G := xn) 2 ≤ tang conv_two ∧ info (lpt 0) = log 2 ∧
+    info (tang conv_two) = log 2 ∧ info (lpt 2) = 0 ∧ 0 < log (2 : ℝ) :=
   ⟨lpt_le_tang conv_two, mutualInfo_data_tang.1, mutualInfo_data_tang.2, mutualInfo_xor,
     log_pos one_lt_two⟩
 
@@ -276,9 +270,7 @@ lemma run_3 (ω : Bool × Bool) : val (run net ω) 3 = ω.1 := by
 decides `d xor n`, a property of the pair; the tang, whose tips are both inputs, decides it
 (`decided_tang`). -/
 theorem synergy :
-    ¬ Decided net (lpt (G := xn) 0) Q ∧
-    ¬ Decided net (lpt (G := xn) 1) Q ∧
-    Decided net (tang conv_two) Q := by
+    ¬ Decided net (lpt 0) Q ∧ ¬ Decided net (lpt 1) Q ∧ Decided net (tang conv_two) Q := by
   refine ⟨?_, ?_, decided_tang Q⟩
   · rw [decided_iff_separates]
     intro h
@@ -306,8 +298,7 @@ lemma hardness_ten : 2 * Real.log (Fintype.card (Bool × Bool)) < 10 := by
 and at least `1/2` at the merge `d xor n` (exactly `log 4 / 10 − 1/2` and `1/2 + log 2 / 10`,
 checked by the oracle). -/
 theorem loss_tang_merge :
-    decidedLoss net 10 (tang conv_two) P < 0 ∧
-    1 / 2 ≤ decidedLoss net 10 (lpt (G := xn) 2) P :=
+    decidedLoss net 10 (tang conv_two) P < 0 ∧ 1 / 2 ≤ decidedLoss net 10 (lpt 2) P :=
   ⟨(decidedLoss_neg_iff_of_card _ hardness_ten _ P).2 (decided_tang P),
    half_le_decidedLoss _ (by norm_num) not_decided_xor⟩
 
