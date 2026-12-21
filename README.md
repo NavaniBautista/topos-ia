@@ -1,30 +1,56 @@
-# Topos-IA: el topos de una red neuronal, formalizado en Lean 4
+<p align="center">
+  <a href="Seminario/Sesion01/NOTAS.md"><img src="docs/imagenes/portada.png" width="100%" alt="Topos-IA. Cuatro pares de dato y ruido se agrupan según la copia del dato o según el resultado de aplicar XOR."></a>
+</p>
 
-Jorge Navani Bautista Serrano, investigador independiente.
+<p align="center">
+  <strong><a href="Seminario/Sesion01/NOTAS.md">Empezar la primera sesión</a></strong> &nbsp;·&nbsp;
+  <a href="docs/RELATO.md">Introducción</a> &nbsp;·&nbsp;
+  <a href="docs/bb/README.md">Artículo en español</a> &nbsp;·&nbsp;
+  <a href="ToposIA/Main.lean#L90">Teorema principal</a> &nbsp;·&nbsp;
+  <a href="docs/INSTALAR.md">Instalación</a>
+</p>
 
-**Qué es.** Una formalización en Lean 4 y Mathlib de *Topos and Stacks of Deep Neural Networks* (Belfiore–Bennequin,
-arXiv:2106.14587). Una red neuronal define un sitio y un topos, y su funcionamiento es una pregavilla en ese sitio.
-Los datos que recorren la red se leen de dos maneras: como lógica (qué decide cada capa) y como información (cuánto
-sabe). La biblioteca principal, `ToposIA`, formaliza esa parte, la que se lee sobre una red con datos. La biblioteca
-`BB` tiene una versión formal de cada uno de los 48 enunciados numerados del artículo. Las dos corrigen, con
-demostración, las imprecisiones de BB. Todo está demostrado, sin `sorry` y con sólo los axiomas estándar.
+**¿Puede una capa olvidar lo que sus entradas sabían juntas?** En la figura, cada par contiene un dato y un bit de ruido. Arriba, el color de cada grupo identifica el dato. Abajo, cada resultado de la operación XOR reúne una muestra azul y otra morada. Si los cuatro pares son equiprobables, observar esa salida aporta **cero información** sobre el dato.
 
-**Para quién.** Para un seminario de diez sesiones con público mixto, de matemáticas y de aprendizaje automático.
-Basta con álgebra lineal y órdenes parciales: el topos se construye en el camino.
+Puedes [repetir el cálculo con Python](Seminario/Sesion01/laboratorio.py), [leer la demostración en Lean](ToposIA/Examples/XorNet.lean#L239-L257) y después cambiar la probabilidad del ruido. El laboratorio permite comparar los dos casos.
 
-**Por dónde empezar.**
+```sh
+python3 Seminario/Sesion01/laboratorio.py
+```
 
-* [docs/RELATO.md](docs/RELATO.md): lo que hacemos aquí, de principio a fin, en lenguaje llano. Empieza por aquí.
-* [docs/MAPA_BB.md](docs/MAPA_BB.md): qué dice cada parte de BB y qué está demostrado.
-* [docs/bb/](docs/bb/README.md): BB de principio a fin, en español, citando el Lean de cada resultado.
-* [docs/GUIA.md](docs/GUIA.md): la teoría en el orden del seminario. Cada resultado trae su intuición, su enunciado,
-  su enunciado en Lean y lo que NO dice.
-* [docs/NOTACION.md](docs/NOTACION.md): la notación de BB, la de las notas y la de Lean, y un glosario
-  español–inglés.
-* [docs/INSTALAR.md](docs/INSTALAR.md): instalación, con espacio y tiempos medidos.
-* [Seminario/](Seminario/): las notas, los ejercicios y los laboratorios de cada sesión.
-* [PLAN_CIERRE.md](PLAN_CIERRE.md) es el plan vigente para terminar y publicar. Los planes, análisis y auditorías
-  anteriores están en [docs/historia/](docs/historia/).
+## El topos de una red neuronal
+
+**Jorge Navani Bautista Serrano** · Investigador independiente
+
+**Topos-IA** formaliza en Lean 4 y Mathlib resultados de [*Topos and Stacks of Deep Neural Networks*](https://arxiv.org/abs/2106.14587), de Belfiore y Bennequin. Una red neuronal define un sitio y un topos. Su funcionamiento se describe mediante una pregavilla. Con datos sobre la red se puede preguntar qué proposiciones decide cada capa y cuánta información conserva.
+
+La biblioteca [ToposIA](ToposIA/) desarrolla la teoría para una red con datos. La biblioteca [BB](BB/) contiene una versión formal de cada uno de los 48 enunciados numerados del artículo. El [mapa de resultados](docs/MAPA_BB.md) distingue las demostraciones, las correcciones y los casos particulares. Las dos bibliotecas se verifican sin `sorry` y con los axiomas estándar de Lean.
+
+## Tres redes para explorar
+
+<p align="center">
+  <a href="ToposIA/Examples/XorNet.lean"><img src="docs/imagenes/ruido.png" width="265" alt="Red con ruido. El dato llega a una copia y también a una fusión XOR."></a>
+  <a href="ToposIA/Examples/TipNet.lean"><img src="docs/imagenes/puntas.png" width="265" alt="Red con puntas dependientes. La capa 1 copia la entrada y la capa 2 calcula su conjunción."></a>
+  <a href="ToposIA/Errata.lean"><img src="docs/imagenes/residual.png" width="265" alt="Bloque residual de cuatro capas con una conexión directa desde 1 hasta 3."></a>
+</p>
+
+1. **[Dato y ruido](ToposIA/Examples/XorNet.lean)**. La capa 3 copia el dato. La 2 recibe el dato y el ruido, pero solo devuelve si son distintos. ¿Qué puede decidir cada una?
+2. **[Puntas dependientes](ToposIA/Examples/TipNet.lean)**. La capa 1 copia la 0. La 2 calcula la conjunción de ambas. ¿Puede valer 1 la capa 2 cuando la 0 vale 0?
+3. **[Bloque residual](ToposIA/Errata.lean)**. Hay dos caminos de la capa 1 a la 3. ¿Qué condiciones impone el atajo al describir la red como una pregavilla?
+
+## Por dónde empezar
+
+El [seminario](Seminario/README.md) está pensado para un público mixto de matemáticas y aprendizaje automático. Para empezar basta con álgebra lineal y órdenes parciales.
+
+| Si quieres… | Abre |
+| --- | --- |
+| Entender la pregunta sin instalar Lean | [El relato](docs/RELATO.md) y la [guía de las diez sesiones](docs/GUIA.md) |
+| Trabajar la primera sesión completa | [Notas](Seminario/Sesion01/NOTAS.md) · [Demostración](Seminario/Sesion01/Demo.lean) · [Ocho ejercicios](Seminario/Sesion01/Ejercicios.lean) · [Soluciones](Seminario/Sesion01/Soluciones.lean) |
+| Seguir el artículo por su numeración | [Lectura en español](docs/bb/README.md) · [Mapa de resultados](docs/MAPA_BB.md) · [Índice en Lean](BB/Paper.lean) |
+| Traducir la notación entre el artículo y Lean | [Notación y glosario español–inglés](docs/NOTACION.md) |
+| Reproducir la verificación | [Instalación](docs/INSTALAR.md) · [Procedimiento](scripts/verify.sh) · [Ejecuciones en GitHub](https://github.com/NavaniBautista/topos-ia/actions/workflows/verify.yml) |
+
+La primera sesión tiene el material práctico completo. La [guía](docs/GUIA.md) desarrolla el recorrido de diez sesiones. El [plan de cierre](PLAN_CIERRE.md) y el [archivo de revisiones](docs/historia/) documentan el trabajo pendiente y las decisiones anteriores.
 
 ## Qué se demuestra
 
